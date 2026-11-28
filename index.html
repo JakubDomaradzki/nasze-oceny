@@ -268,6 +268,18 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
+.ccpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ccchip{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text)}
+.ccchip button{background:none;border:0;padding:0 6px;height:22px;min-height:0;font-size:16px;line-height:1;color:var(--muted);cursor:pointer}.ccchip button:hover{color:var(--r,#d33)}
+.ccpick select{width:auto;max-width:220px;padding:6px 8px;font-size:13px}
+.gccl{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.aflag img.flag+img.flag{margin-left:4px}
+.ah1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.aflag{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;line-height:1;height:auto;min-height:0}
+.aflag img.flag{width:1.25em;height:.94em;margin:0;border-radius:4px}.aflag:hover img.flag{box-shadow:0 0 0 2px var(--accent)}
+.aflag-add{font-size:13px;vertical-align:middle;margin-left:0}
+.aflagbox{display:flex;gap:8px;align-items:center;margin:8px 0 2px;flex-wrap:wrap}.aflagbox select{width:auto;max-width:260px}
+img.flag.fedit{cursor:pointer}img.flag.fedit:hover{box-shadow:0 0 0 2px var(--accent)}
 .ysw{display:flex;align-items:center;gap:8px;margin:4px 0 16px;flex-wrap:wrap}
 .yarr{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-size:20px;font-weight:600}
 .yarr span{font-size:14px;color:var(--muted);font-weight:600}.yarr:hover{border-color:var(--accent)}.yarr.off{opacity:.35;pointer-events:none}
@@ -1518,9 +1530,29 @@ const DZ_GENRE = {'Rap/Hip Hop':'Hip-hop','Alternative':'Alternatywa','Electro':
   'Blues':'Blues','Dancehall/Ragga':'Dancehall','Reggaeton':'Reggaeton','Disco':'Disco','Trance':'Elektronika','Chill Out/Trip-Hop/Lounge':'Trip-hop','Dirty South':'Hip-hop',
   'East Coast':'Hip-hop','West Coast':'Hip-hop','Contemporary R&B':'R&B','Hard Rock':'Rock','Kids':'Dla dzieci','Brazilian Music':'Latin','Chanson':'Singer-songwriter','Pop internationale':'Pop'};
 const artKey = n => simp(n);
-const countryOf = n => (S.artMeta && S.artMeta.get(artKey(n))) || null;
+const countryOf = n => (S.artMeta && S.artMeta.get(artKey(n))) || null; // np. "PL" albo kilka: "GB,US"
+const ccList = v => String(v || '').split(',').map(x => x.trim()).filter(x => /^[A-Z]{2}$/.test(x));
+const countriesOf = n => ccList(countryOf(n));
+const ccName = c => COUNTRY_N[c] || c;
+// wybór kilku krajów: flagi z × + lista "dodaj kraj" (max 3)
+function ccPickHtml(list, label){
+  return `<div class="ccpick" data-cc="${list.join(',')}">${list.map(c => `<span class="ccchip">${flagHtml(c)}${esc(ccName(c))}<button type="button" data-ccx="${c}" aria-label="Usuń ${esc(ccName(c))}">×</button></span>`).join('')}
+    ${list.length < 3 ? `<select data-ccadd aria-label="${esc(label || 'Dodaj kraj')}"><option value="">${list.length ? '+ dodaj kraj' : '- wybierz kraj -'}</option>${[...COUNTRIES].sort((x, y) => x[1].localeCompare(y[1], 'pl')).filter(([c]) => !list.includes(c)).map(([c, n]) => `<option value="${c}">${flagEmoji(c)} ${n}</option>`).join('')}</select>` : ''}</div>`;
+}
+function bindCcPick(box, onChange){
+  const redraw = list => { const lab = (box.querySelector('[data-ccadd]') || {}).ariaLabel; box.outerHTML = ccPickHtml(list, lab); };
+  box.querySelectorAll('[data-ccx]').forEach(b => b.onclick = () => { const list = ccList(box.dataset.cc).filter(c => c !== b.dataset.ccx); const par = box.parentNode, idx = [...par.children].indexOf(box); redraw(list); const nb = par.children[idx]; bindCcPick(nb, onChange); onChange && onChange(list, nb); });
+  const sel = box.querySelector('[data-ccadd]'); if(sel) sel.onchange = () => { if(!sel.value) return; const list = [...ccList(box.dataset.cc), sel.value].slice(0, 3); const par = box.parentNode, idx = [...par.children].indexOf(box); redraw(list); const nb = par.children[idx]; bindCcPick(nb, onChange); onChange && onChange(list, nb); };
+}
+async function saveCountries(name, list){
+  const v = list.length ? list.join(',') : null;
+  const { error } = await sb.from('artist_meta').upsert({name:artKey(name), country:v, updated_by:S.user.id, updated_at:new Date().toISOString()}, {onConflict:'name'});
+  if(error){ toast(/check|violates/i.test(error.message || '') && list.length > 1 ? 'Kilka krajów wymaga uruchomienia update13.sql w Supabase' : errMsg(error), true); return false; }
+  v ? S.artMeta.set(artKey(name), v) : S.artMeta.delete(artKey(name)); return true;
+}
 const flagEmoji = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
 // obrazek zamiast emoji - flagi-emoji nie działają na Windowsie
+const flagsHtml = v => ccList(v).map(c => flagHtml(c)).join('');
 const flagHtml = c => c ? `<img class="flag" src="https://flagcdn.com/${c.toLowerCase()}.svg" alt="${flagEmoji(c)}" title="${esc(COUNTRY_N[c] || c)}" loading="lazy">` : '';
 // kilka gatunków w jednym polu, oddzielone przecinkami: "Alt-pop, Rap" (max 3, razem do 40 znaków)
 const genresOf = v => String((v && v.genre !== undefined ? v.genre : v) || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1534,7 +1566,7 @@ const usedGenres = () => { const m = new Map(); for(const a of S.albums.values()
   return [...m.values()].sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pl')); };
 const genreChip = a => S.hasGenre && a.genre ? genresOf(a.genre).map(g => `<span class="gchip">${esc(g)}</span>`).join('') : '';
 function artistLinks(artist, flags){
-  const parts = artistParts(artist), fl = n => flags ? flagHtml(countryOf(n)) : '';
+  const parts = artistParts(artist), fl = n => flags ? flagsHtml(countryOf(n)) : '';
   if(parts.length < 2) return `${fl(artist) || fl(parts[0] || artist)}<a class="alink" href="${artistHref(artist)}">${esc(artist)}</a>`;
   if(flags) return parts.map(p => `${fl(p)}<a class="alink" href="${artistHref(p)}">${esc(p)}</a>`).join(', ');
   let html = esc(artist);
@@ -2244,7 +2276,7 @@ function drawGenrePanel(a){
       <div class="gsug" id="gSug">${sugL.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <button type="button" class="linkbtn" id="gMore" aria-expanded="false">Więcej gatunków ▾</button><div class="gmore" id="gMoreBox" hidden>${moreHtml}</div>
       <span class="muted small">Nie ma na liście? Wpisz własny w polu wyżej.</span>` : ''}
-    ${S.artMeta ? parts.map((p, i) => `<label>Kraj: ${esc(p)}<select data-ci="${i}">${cOpts(countryOf(p))}</select></label>`).join('') : ''}
+    ${S.artMeta ? parts.map((p, i) => `<div class="gccl" data-ci="${i}"><span>Kraj: ${esc(p)} <span class="gnote">- można kilka</span></span>${ccPickHtml(countriesOf(p), 'Kraj: ' + p)}</div>`).join('') : ''}
     <div class="btns"><button type="button" class="btn-p sm" id="gSave">Zapisz</button><button type="button" class="sm" id="gX">Anuluj</button><span class="muted small" id="gHint"></span></div></div>`;
   const gIn = document.getElementById('gIn');
   // dotknięcie gatunku dodaje go / usuwa z listy
@@ -2265,17 +2297,16 @@ function drawGenrePanel(a){
         sug.insertAdjacentHTML('afterbegin', `<button type="button" class="chip" data-g="${esc(x)}">${esc(x)}</button>`); sug.firstChild.onclick = () => togG(x); });
       syncChips();
       hint.textContent = 'Podpowiedź z Deezera - popraw, jeśli nie pasuje'; }); }
-  if(S.artMeta) parts.forEach(async (p, i) => { if(countryOf(p)) return; const c = await mbCountryHint(p); const sel = box.querySelector(`[data-ci="${i}"]`);
-    if(c && sel && sel.isConnected && !sel.value){ if(!COUNTRY_N[c]) sel.insertAdjacentHTML('beforeend', `<option value="${c}">${flagEmoji(c)} ${c}</option>`); sel.value = c; hint.textContent = 'Podpowiedzi z Deezera i MusicBrainz - sprawdź i zapisz'; } });
+  box.querySelectorAll('.gccl .ccpick').forEach(cp => bindCcPick(cp));
+  if(S.artMeta) parts.forEach(async (p, i) => { if(countryOf(p)) return; const c = await mbCountryHint(p); const cp = box.querySelector(`[data-ci="${i}"] .ccpick`);
+    if(c && cp && cp.isConnected && !ccList(cp.dataset.cc).length){ const par = cp.parentNode; cp.outerHTML = ccPickHtml([c], 'Kraj: ' + p); bindCcPick(par.querySelector('.ccpick')); hint.textContent = 'Podpowiedzi z Deezera i MusicBrainz - sprawdź i zapisz'; } });
   document.getElementById('gSave').onclick = async () => {
     const btn = document.getElementById('gSave'); btn.disabled = true; let err = null;
     if(gIn){ const g = genreNorm(gIn.value);
       if(g !== (a.genre || null)){ const { error } = await sb.from('albums').update({genre:g}).eq('id', a.id); if(error) err = error; else a.genre = g; } }
-    if(S.artMeta){ const rows = [];
-      box.querySelectorAll('[data-ci]').forEach(sel => { const p = parts[+sel.dataset.ci], c = sel.value || null; if(c !== countryOf(p)) rows.push({name:artKey(p), country:c, updated_by:S.user.id, updated_at:new Date().toISOString()}); });
-      if(rows.length){ const { error } = await sb.from('artist_meta').upsert(rows, {onConflict:'name'}); if(error) err = error;
-        else rows.forEach(r => r.country ? S.artMeta.set(r.name, r.country) : S.artMeta.delete(r.name)); } }
     if(err){ btn.disabled = false; return toast(errMsg(err), true); }
+    if(S.artMeta) for(const el of box.querySelectorAll('.gccl')){ const p = parts[+el.dataset.ci], L = ccList(el.querySelector('.ccpick').dataset.cc);
+      if(L.join(',') !== countriesOf(p).join(',') && !(await saveCountries(p, L))){ btn.disabled = false; return; } }
     toast('Zapisano'); S.gOpen = null; render();
   };
 }
@@ -2376,6 +2407,10 @@ function viewAlbum(arg){
   initTracks(a).then(() => { markRaters(a); drawCalc(a);
     if(S.goTrk === id){ S.goTrk = null; const t = document.getElementById('trk'); if(t) t.scrollIntoView({block:'start', behavior:'smooth'}); } });
   const gB = document.getElementById('gB'); if(gB) gB.onclick = () => { S.gOpen = S.gOpen === id ? null : id; render(); };
+  // flaga przy wykonawcy też otwiera okienko gatunku i kraju
+  if(S.artMeta) app.querySelectorAll('.ainfo .artist img.flag, .artist img.flag').forEach(f => { f.classList.add('fedit'); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Zmień kraj';
+    const go = e => { e.preventDefault(); e.stopPropagation(); S.gOpen = id; render(); const p = document.getElementById('gPanel'); if(p) p.scrollIntoView({block:'nearest', behavior:'smooth'}); };
+    f.onclick = go; f.onkeydown = e => { if(e.key === 'Enter' || e.key === ' ') go(e); }; });
   if(S.gOpen === id) drawGenrePanel(a);
   else if(!S.afPage) S.afPage = new Set();
   if(S.gOpen !== id && !S.afPage.has(id)){ S.afPage.add(id); const jobs = [];
@@ -3517,7 +3552,11 @@ function viewArtist(name){
   const nR = rated.reduce((s, x) => s + x.st.n, 0);
   const fans = [...S.profiles.values()].map(p => { const rs = (S.byUser.get(p.id) || []).filter(r => !isHidden(r) && list.some(a => a.id === r.album_id));
     return {p, n:rs.length, avg:rs.length ? rs.reduce((s, r) => s + r.score, 0) / rs.length : null}; }).filter(x => x.n).sort((a, b) => b.avg - a.avg);
-  app.innerHTML = `<div class="hello">${list[0] ? coverHtml(list.find(a => safeUrl(a.cover_url)) || list[0], 'c64') : ''}<div><h1>${esc(shown)}</h1>
+  const cc = countryOf(shown), ccs = ccList(cc);
+  const flagEl = S.artMeta ? (cc ? `<button type="button" class="aflag" id="aFlag" title="${esc(ccs.map(ccName).join(', '))} - zmień" aria-label="Kraj: ${esc(ccs.map(ccName).join(', '))}. Zmień">${flagsHtml(cc)}</button>`
+    : `<button type="button" class="gchip add aflag-add" id="aFlag">+ kraj</button>`) : '';
+  app.innerHTML = `<div class="hello">${list[0] ? coverHtml(list.find(a => safeUrl(a.cover_url)) || list[0], 'c64') : ''}<div><h1 class="ah1">${cc ? flagEl : ''}${esc(shown)}${cc ? '' : flagEl}</h1>
+    ${S.aFlagOpen === simp(shown) ? `<div class="aflagbox" id="aFlagBox">${ccPickHtml(ccs, 'Kraj wykonawcy ' + shown)}<button type="button" class="sm" id="aFlagX">Gotowe</button></div>` : ''}
     <p class="sub" style="margin:2px 0 0">${list.length} ${pl(list.length,'wydawnictwo','wydawnictwa','wydawnictw')} w bazie · ${ocen(nR)}${aavg != null ? ' · średnia wykonawcy <b>' + avgN(aavg) + '</b>' : ''}</p></div></div>
     <div class="home">
       <div class="hmain">
@@ -3529,6 +3568,12 @@ function viewArtist(name){
         <section class="card"><h2>Uzupełnij</h2><p class="small muted" style="margin-top:0">Brakuje jakiejś płyty? Pobierz dyskografię z Deezera i zaznacz, co dodać.</p><button id="adisco">+ Dodaj albumy ${esc(shown)}</button></section>
       </aside>
     </div>`;
+  const af = document.getElementById('aFlag'); if(af) af.onclick = () => { S.aFlagOpen = S.aFlagOpen === simp(shown) ? null : simp(shown); render(); const sel = document.querySelector('#aFlagBox [data-ccadd]'); if(sel) sel.focus(); };
+  const ax = document.getElementById('aFlagX'); if(ax) ax.onclick = () => { S.aFlagOpen = null; render(); };
+  const abox = document.querySelector('#aFlagBox .ccpick');
+  if(abox) bindCcPick(abox, async (list, nb) => { nb.querySelectorAll('select,button').forEach(x => x.disabled = true);
+    if(await saveCountries(shown, list)){ toast(list.length ? 'Zapisano: ' + list.map(ccName).join(', ') : 'Usunięto kraj'); const h = document.querySelector('.ah1'); render(); }
+    else render(); });
   document.getElementById('adisco').onclick = () => { S.disco = {q:shown, artists:null, artist:null, items:null, show:{Singiel:false, Kompilacja:false}, auto:true}; location.hash = '#/dodaj/dyskografia'; };
 }
 
@@ -4055,7 +4100,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.11 · v81'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '28.11 · v83'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
