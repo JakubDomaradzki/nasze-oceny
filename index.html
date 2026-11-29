@@ -269,8 +269,9 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
-.duelgo{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13.5px;font-weight:650}
-.duelgo:hover{border-color:var(--accent)}
+.pstats>a.duelgo{align-self:center;display:grid;place-items:center;width:52px;height:52px;padding:0;margin:0 -6px 0 0;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.pstats>a.duelgo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pstats>a.duelgo:hover{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .duelw{max-width:760px;margin:0 auto}.duelstart{display:grid;gap:12px;justify-items:start}
 .duelhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.duelhead h1{margin-bottom:6px}
 .duelbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 18px}.duelbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
@@ -1627,6 +1628,8 @@ function listenLinks(a){
     ['YouTube Music','#ff0000',`https://music.youtube.com/search?q=${q}`]]
     .map(([l, c, u]) => `<a class="lk" href="${u}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M8 6.2v7.6l6-3.8z" fill="${l === 'Spotify' ? '#000' : '#fff'}"/></svg>${l}</a>`).join('')}</div>`;
 }
+// dwa skrzyżowane miecze (Pojedynek albumów)
+const SWORDS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg>';
 const GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>';
@@ -2886,7 +2889,10 @@ function duelLoad(){ if(S.duel !== undefined) return S.duel; try { S.duel = JSON
 function duelSave(){ try { S.duel ? localStorage.setItem(duelKey(), JSON.stringify(S.duel)) : localStorage.removeItem(duelKey()); } catch(e){} }
 function duelNew(mode){
   const pool = duelPool(mode); for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  S.duel = {mode, ids:pool.slice(0, DUEL_N), ans:{}, hist:[], at:Date.now()}; duelSave();
+  // każdy album z inną oceną - wtedy kolejność wg ocen jest jednoznaczna
+  const used = new Set(), ids = [];
+  for(const id of pool){ const v = myRating(id).score; if(used.has(v)) continue; used.add(v); ids.push(id); if(ids.length >= DUEL_N) break; }
+  S.duel = {mode, ids, ans:{}, hist:[], at:Date.now()}; duelSave();
 }
 const pairKey = (x, y) => x < y ? x + '|' + y : y + '|' + x;
 // sortowanie przez scalanie; gdy brakuje odpowiedzi na parę - zwraca tę parę jako pytanie
@@ -2913,11 +2919,11 @@ const rankTxt = r => r.lo === r.hi ? r.lo + '.' : r.lo + '-' + r.hi + '.';
 function viewDuel(){
   const D = duelLoad();
   if(!D){ // ekran startowy
-    const mode = S.duelMode || 'year', n = duelPool(mode).length;
+    const mode = S.duelMode || 'year', n = new Set(duelPool(mode).map(id => myRating(id).score)).size; // tyle różnych ocen
     app.innerHTML = `<div class="duelw"><h1>Pojedynek albumów</h1>
       <p class="sub">Dostajesz ${DUEL_N} albumów, które już oceniłeś. Za każdym razem widzisz dwie okładki i wybierasz na czuja, który album wolisz - bez żadnych ocen. Z Twoich wyborów powstaje ranking 1-${DUEL_N}, a na końcu zobaczysz, gdzie nie zgadza się on z Twoimi ocenami.</p>
       <div class="card duelstart"><span class="muted small">Z jakich albumów losować?</span>${segHtml('dmode', mode, [['year', 'Rok ' + DUEL_Y], ['all', 'Wszystkie lata']])}
-        <p class="small muted" style="margin:0">${n >= 4 ? `Do wylosowania: <b>${n}</b> ${pl(n, 'oceniony album', 'ocenione albumy', 'ocenionych albumów')}${n < DUEL_N ? ` - zagrasz na ${n}` : ''}. Zwykle to ok. ${n >= DUEL_N ? '20-25' : 'kilkanaście'} wyborów.` : `Masz za mało ocenionych albumów (${n}) - potrzeba co najmniej 4.`}</p>
+        <p class="small muted" style="margin:0">${n >= 4 ? `Każdy album w grze ma inną ocenę - masz <b>${n}</b> ${pl(n, 'różną ocenę', 'różne oceny', 'różnych ocen')}${n < DUEL_N ? `, więc zagrasz na ${n} albumach` : ''}. Zwykle to ok. ${n >= DUEL_N ? '20-25' : 'kilkanaście'} wyborów.` : `Za mało albumów z różnymi ocenami (${n}) - potrzeba co najmniej 4.`}</p>
         <button type="button" class="btn-p" id="dgo" ${n >= 4 ? '' : 'disabled'}>Zagraj</button></div></div>`;
     bindSeg('dmode', v => { S.duelMode = v; render(); });
     document.getElementById('dgo').onclick = () => { duelNew(mode); render(); };
@@ -3030,10 +3036,10 @@ function viewPerson(id){
   const recent = (S.byUser.get(id) || []).filter(r => S.albums.has(r.album_id)).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 24);
   const favs = favsOf(id);
   const what = S.f.kind === 'singles' ? 'singli' : 'albumów';
-  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div>${isMe ? `<a class="duelgo" href="#/gra"><span aria-hidden="true">⚔️</span> Pojedynek albumów</a>` : ''}<div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
+  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats"><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats">${isMe ? `<a class="duelgo" href="#/gra" title="Pojedynek albumów - wybierz lepszy z pary" aria-label="Pojedynek albumów">${SWORDS}</a>` : ''}<a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -4395,7 +4401,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v87'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v89'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
