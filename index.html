@@ -296,6 +296,18 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .duelcon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.duelcon:last-of-type{border-bottom:0}
 .duelcon>span{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:520px){.duelsum b{font-size:21px}.duelsum div{padding:10px}}
+.modal.newsm{width:min(480px,100%);gap:0;padding:0;overflow:hidden;border:0;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.newshead{display:grid;gap:3px;padding:22px 22px 18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#22c55e 0%,#15803d 45%,#14532d 100%)}
+.newshead h2{margin:0;font-size:26px;letter-spacing:-.6px;color:#fff}.newshead>span:last-child{font-size:13.5px;color:rgba(255,255,255,.78)}
+.newstag{justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;margin-bottom:4px}
+.newslist{display:grid;overflow:auto;padding:2px 22px}
+.newsit{padding:11px 0 11px 16px;border-bottom:1px solid var(--line);position:relative}.newsit:last-child{border-bottom:0}
+.newsit::before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.newsit>span{display:grid;gap:2px}.newsit b{font-size:15px;font-weight:700}.newsit>span>span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.newsfoot{padding:4px 22px 18px}
+@media (max-height:720px){.newshead{padding:16px 20px 14px}.newshead h2{font-size:22px}.newstag{display:none}.newslist{padding:0 20px}.newsit{padding:8px 0 8px 14px}.newsit::before{top:15px}
+  .newsit b{font-size:14px}.newsit>span>span{font-size:12.5px;line-height:1.35}.newsfoot{padding:4px 20px 14px}}
+.newsfoot .btn-p{width:100%}
 .wcard{grid-column:1/-1}
 .wmap{position:relative;width:100%}.wmap svg{display:block;width:100%;height:auto}
 .wmap.wload{aspect-ratio:2.05;border-radius:12px;background:var(--soft);animation:wpulse 1.4s ease-in-out infinite}@keyframes wpulse{50%{opacity:.55}}
@@ -1951,7 +1963,7 @@ function render(){
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
 async function safeLoad(){
-  try { await loadData(); setTimeout(() => autoFillMeta(false), 4000); }
+  try { await loadData(); setTimeout(() => autoFillMeta(false), 4000); setTimeout(showNews, 900); }
   catch(e){ console.error(e); toast('Nie udało się pobrać danych: ' + errMsg(e), true); }
 }
 
@@ -3011,6 +3023,37 @@ async function makeDuelImage(D, order, R){
   ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText(new Date().toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'}), W - P, fy + 12);
   const missing = order.filter((id, i) => !covers[i] && safeUrl(S.albums.get(id).cover_url)).length;
   return new Promise(res => c.toBlob(b => res({blob:b, missing}), 'image/png'));
+}
+/* ===== "Co nowego" - okienko pokazywane raz na profil (pamiętane w profiles.news_seen, a bez update14.sql - na tym urządzeniu)
+   Nowy wpis: dopisz na POCZĄTEK listy NEWS z nowym id (data). ===== */
+const NEWS = [
+  {id:'2026-11-29', title:'Nowości z weekendu', items:[
+    ['⚔️', 'Pojedynek albumów', 'Miecze obok średniej na Twoim profilu. Wybierasz lepszy album z pary i sprawdzasz, czy wybory zgadzają się z Twoimi ocenami.', '#/gra'],
+    ['🔎', 'Filtry w rankingach', 'Ranking wszech czasów i lat zawęzisz do gatunku i kraju, np. polski hip-hop 2026.', '#/ranking'],
+    ['🗺️', 'Mapa wykonawców', 'Statystyki → Przegląd: skąd pochodzą wykonawcy, których słuchamy, i średnia dla każdego kraju.', '#/statystyki/przeglad'],
+    ['👥', 'Kto ile dał', 'W Statystykach → Top 10 albumów 2026 kliknij „3 oceny” pod albumem, żeby zobaczyć oceny każdej osoby.', '#/statystyki'],
+    ['📅', 'Plan słuchania', 'Przeciągnij okładkę z listy do posłuchania na dzień w kalendarzu. Na telefonie dotknij dnia, żeby zobaczyć jego albumy.', '#/plan']]}
+];
+function showNews(){
+  if(!S.user || document.querySelector('.newsbg') || /^#\/(gra)/.test(location.hash)) return;
+  let local = ''; try { local = localStorage.getItem('oceny_news_' + S.user.id) || ''; } catch(e){}
+  const me = S.profiles.get(S.user.id) || {}, seen = [local, me.news_seen || ''].sort().pop();
+  const fresh = NEWS.filter(n => n.id > seen); if(!fresh.length) return;
+  const show = seen ? fresh.slice(0, 2) : fresh.slice(0, 1); // nowa osoba widzi tylko najnowszy wpis
+  const bg = document.createElement('div'); bg.className = 'modal-bg newsbg';
+  bg.innerHTML = `<div class="modal newsm" role="dialog" aria-modal="true" aria-labelledby="newsT">
+    <div class="newshead"><span class="newstag">Nowa wersja aplikacji</span><h2 id="newsT">Co nowego?</h2><span>${show.map(n => esc(n.title) + ' · ' + esc(fullDate(n.id) || n.id)).join(' / ')}</span></div>
+    <div class="newslist">${show.flatMap(n => n.items).map(([ic, t, d]) => `<div class="newsit"><span><b>${esc(t)}</b><span>${esc(d)}</span></span></div>`).join('')}</div>
+    <div class="newsfoot"><button type="button" class="btn-p" id="newsOk">Super, zamknij</button></div></div>`;
+  document.body.appendChild(bg);
+  const done = () => { bg.remove(); document.removeEventListener('keydown', k); const v = NEWS[0].id;
+    try { localStorage.setItem('oceny_news_' + S.user.id, v); } catch(e){}
+    if(me.news_seen !== undefined){ me.news_seen = v; sb.from('profiles').update({news_seen:v}).eq('id', S.user.id).then(({error}) => { if(error) console.warn('news_seen', error.message); }); } };
+  const k = e => { if(e.key === 'Escape') done(); };
+  document.addEventListener('keydown', k);
+  bg.onclick = e => { if(e.target === bg) done(); };
+  bg.querySelector('#newsOk').onclick = done;
+  bg.querySelector('#newsOk').focus();
 }
 function viewPerson(id){
   const p = S.profiles.get(id);
@@ -4401,7 +4444,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v89'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v90'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
