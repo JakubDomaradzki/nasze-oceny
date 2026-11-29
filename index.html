@@ -268,6 +268,11 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
+.whob{background:none;border:0;padding:2px 0;margin:0;height:auto;min-height:0;font:inherit;font-size:inherit;color:var(--muted);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.whob i{font-style:normal;font-size:.8em;display:inline-block;transition:transform .15s}.whob.on{color:var(--accent)}.whob.on i{transform:rotate(180deg)}
+.whol{display:grid;gap:4px;padding:6px 10px 10px 58px;border-bottom:1px solid var(--line)}
+.whor{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
+.whor:hover{background:var(--soft)}.whor span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ccpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ccchip{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text)}
 .ccchip button{background:none;border:0;padding:0 6px;height:22px;min-height:0;font-size:16px;line-height:1;color:var(--muted);cursor:pointer}.ccchip button:hover{color:var(--r,#d33)}
@@ -3330,6 +3335,20 @@ function drawTrackEditor(a){
 
 /* ----- statystyki ----- */
 const MONTHS = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+// "3 oceny" w statystykach: kliknięcie rozwija pod wierszem, kto i ile dał
+const whoSub = (a, n) => `<button type="button" class="whob" data-who="${a.id}" aria-expanded="false">${ocen(n)} <i>▾</i></button>`;
+function whoListHtml(id){
+  const all = S.byAlbum.get(id) || [], vis = all.filter(r => !isHidden(r)).sort((x, y) => y.score - x.score), hid = all.length - vis.length;
+  return `<div class="whol">${vis.map(r => `<a class="whor" href="#/osoba/${r.user_id}">${avatar(r.user_id, 24)}<span>${esc(pname(r.user_id))}${r.user_id === S.user.id ? ' <small class="muted">(Ty)</small>' : ''}</span>${badge(r.score, 'sm')}</a>`).join('')}
+    ${hid ? `<div class="muted small">+ ${hid} ${pl(hid, 'ukryta ocena', 'ukryte oceny', 'ukrytych ocen')} (album tygodnia)</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-who]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const row = b.closest('.mrow'), nx = row && row.nextElementSibling, open = nx && nx.classList.contains('whol');
+  if(open) nx.remove(); else if(row) row.insertAdjacentHTML('afterend', whoListHtml(+b.dataset.who));
+  b.setAttribute('aria-expanded', !open); b.classList.toggle('on', !open);
+}, true);
 function statRow(i, a, right, sub, mv = ''){
   return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i}${mv}</span>${coverHtml(a, 'c48')}
     <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span>${sub ? `<small>${sub}</small>` : ''}</span><span class="r2">${right}</span></a>`;
@@ -3531,12 +3550,12 @@ function statsYear(tabs){
       ${div ? `<div class="tile2"><div class="l">Najbardziej podzielił</div><div class="s" style="margin-top:8px"><a class="link" href="#/album/${div.a.id}">${esc(div.a.title)}</a></div><div class="s muted">rozrzut ±${num(div.sd)}</div></div>` : ''}
     </div>
     <div class="sgrid">
-      <section class="card"><h2>Top 10 albumów ${y}</h2>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), ocen(x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
+      <section class="card"><h2>Top 10 albumów ${y}</h2>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div style="display:grid;gap:18px;align-content:start">
         <section class="card"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
           return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>
-        ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), ocen(x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
+        ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
       </div>
     </div>`;
   document.getElementById('sy').onchange = e => { T.year = +e.target.value; render(); };
@@ -4100,7 +4119,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.11 · v83'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v84'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
