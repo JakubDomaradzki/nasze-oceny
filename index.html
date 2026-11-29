@@ -3421,8 +3421,19 @@ function topoToPaths(topo){
     if(g.id === '010' || !g.arcs) continue;
     const polys = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [];
     let d = '';
-    for(const poly of polys) for(const r of poly){ const pts = ring(r).map(proj);
-      d += pts.map(([x, y], i) => { x *= K; y *= K; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join('') + 'Z'; }
+    const path = pts => pts.map(([x, y], i) => (i ? 'L' : 'M') + (x * K).toFixed(1) + ' ' + (y * K).toFixed(1)).join('') + 'Z';
+    for(const poly of polys) for(const r of poly){
+      // kraje przechodzące przez 180. południk (Rosja, Fidżi): długości "rozwinięte" w jeden ciąg,
+      // potem druga kopia przesunięta o 360° - nadmiar obcina clipPath (inaczej przez mapę idą poziome paski)
+      let raw = ring(r), off = 0, prev = null, cross = false;
+      raw = raw.map(([lo, la]) => { if(prev != null){ const dl = lo + off - prev; if(dl > 180){ off -= 360; cross = true; } else if(dl < -180){ off += 360; cross = true; } } prev = lo + off; return [lo + off, la]; });
+      const pts = raw.map(proj);
+      for(const [lo0, la] of raw) for(const lo of [lo0, lo0 - 360, lo0 + 360]) if(Math.abs(lo) <= 180){ const [x, y] = proj([lo, la]).map(v => v * K); if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      d += path(pts);
+      if(cross){ const mx = Math.max(...raw.map(p => p[0])), mn = Math.min(...raw.map(p => p[0]));
+        if(mx > 180) d += path(raw.map(([lo, la]) => proj([lo - 360, la])));
+        if(mn < -180) d += path(raw.map(([lo, la]) => proj([lo + 360, la]))); }
+    }
     out.push({cc:N_ISO[String(g.id).padStart(3, '0')] || null, name:(g.properties && g.properties.name) || '', d});
   }
   return {paths:out, vb:[x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(0)).join(' ')};
@@ -3441,8 +3452,9 @@ async function drawWorldMap(box, agg, kindAlbums){
   let W; try { W = await loadWorld(); } catch(e){ if(box.isConnected) box.innerHTML = '<div class="muted small">Nie udało się wczytać mapy - sprawdź internet i odśwież. Lista krajów jest niżej.</div>'; return; }
   if(!box.isConnected) return;
   const by = new Map(agg.list.map(x => [x.cc, x])), max = Math.max(1, ...agg.list.map(x => x.albums)), lg = v => Math.log(1 + v) / Math.log(1 + max);
-  box.innerHTML = `<div class="wmap"><svg viewBox="${W.vb}" role="img" aria-label="Mapa krajów wykonawców">${W.paths.map(p => { const x = p.cc && by.get(p.cc);
-      return `<path d="${p.d}" ${x ? `data-mc="${p.cc}" style="fill:${mapFill(lg(x.albums))}" class="on"` : ''}><title>${esc(x ? ccName(p.cc) + ': ' + x.albums + ' ' + pl(x.albums, 'album', 'albumy', 'albumów') : p.name)}</title></path>`; }).join('')}</svg>
+  const vb = W.vb.split(' ').map(Number);
+  box.innerHTML = `<div class="wmap"><svg viewBox="${W.vb}" role="img" aria-label="Mapa krajów wykonawców"><defs><clipPath id="wclip"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"/></clipPath></defs><g clip-path="url(#wclip)">${W.paths.map(p => { const x = p.cc && by.get(p.cc);
+      return `<path d="${p.d}" ${x ? `data-mc="${p.cc}" style="fill:${mapFill(lg(x.albums))}" class="on"` : ''}><title>${esc(x ? ccName(p.cc) + ': ' + x.albums + ' ' + pl(x.albums, 'album', 'albumy', 'albumów') : p.name)}</title></path>`; }).join('')}</g></svg>
     <div class="wtip" hidden></div></div>
     <div class="wleg"><span>1</span><i style="background:linear-gradient(90deg, ${mapFill(0)}, ${mapFill(.5)}, ${mapFill(1)})"></i><span>${max} ${pl(max, 'album', 'albumy', 'albumów')}</span></div>`;
   const tip = box.querySelector('.wtip'), wm = box.querySelector('.wmap');
@@ -4224,7 +4236,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v85'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v86'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
