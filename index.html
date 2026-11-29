@@ -187,6 +187,7 @@ h2{font-size:17px;letter-spacing:-.2px;color:var(--text);margin:0 0 12px;font-we
 .filters label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px;font-weight:600}
 .filters select,.filters input{width:auto;min-width:130px;padding:6px 9px}
 .filters input[type=search]{min-width:220px}
+.filters select.fon{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.fclr{align-self:end;padding:0 0 8px;font-size:13px}
 .filters input[type=checkbox]{min-width:0;width:16px;height:16px}
 .bulkbar{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:6px;border-top:1px solid var(--line)}
 
@@ -268,6 +269,19 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
+.wcard{grid-column:1/-1}
+.wmap{position:relative;width:100%}.wmap svg{display:block;width:100%;height:auto}
+.wmap.wload{aspect-ratio:2.05;border-radius:12px;background:var(--soft);animation:wpulse 1.4s ease-in-out infinite}@keyframes wpulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.wmap.wload{animation:none}}
+.wmap path{fill:var(--soft);stroke:var(--card);stroke-width:.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wmap path.on{cursor:pointer;transition:filter .12s}.wmap path.on:hover,.wmap path.sel{filter:brightness(.82);stroke:var(--text);stroke-width:1.2}
+.wtip{position:absolute;transform:translate(-50%,-100%);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:0 10px 28px rgba(0,0,0,.22);display:grid;gap:2px;font-size:13px;min-width:150px;pointer-events:auto;z-index:5}
+.wtip.below{transform:translate(-50%,24px)}.wtip b{display:inline-flex;align-items:center;font-size:14px}.wtip span{color:var(--muted)}.wtip span b{color:var(--text)}
+.wleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:8px 0 4px}.wleg i{flex:0 1 180px;height:8px;border-radius:99px}
+.wlist{display:grid;gap:2px;margin-top:10px}
+@media (min-width:900px){.wbody{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:28px;align-items:start}.wside .wlist{margin-top:0;max-height:440px;overflow:auto}}
+.mcrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
+.mcrow:hover{background:var(--soft)}.mcrow .n{color:var(--muted);font-weight:700;text-align:right}.mcrow .mcn{display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap}.mcrow small{color:var(--muted)}
 .whob{background:none;border:0;padding:2px 0;margin:0;height:auto;min-height:0;font:inherit;font-size:inherit;color:var(--muted);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .whob i{font-style:normal;font-size:.8em;display:inline-block;transition:transform .15s}.whob.on{color:var(--accent)}.whob.on i{transform:rotate(180deg)}
 .whol{display:grid;gap:4px;padding:6px 10px 10px 58px;border-bottom:1px solid var(--line)}
@@ -1149,7 +1163,7 @@ const S = {
   byAlbum:new Map(), byUser:new Map(), loadedAt:0,
   favs:[], listen:[], weekly:[], missing:false, prevSeen:0, actPrev:null,
   st:{who:'all', kind:'albums', year:new Date().getFullYear()},
-  f:{min:2, type:'all', kind:'albums'}, af:{q:'', f:'all', sort:'added', limit:120, kind:'albums'},
+  f:{min:2, type:'all', kind:'albums', genre:'', country:''}, af:{q:'', f:'all', sort:'added', limit:120, kind:'albums'},
   home:{year:new Date().getFullYear(), all:false, edit:false},
   rand:{src:'unrated', from:'', to:'', kind:'albums', min:75, genre:'', last:null},
 };
@@ -1387,10 +1401,12 @@ function moveHtml(id, pos, mv){
   const d = m.from - m.to; if(!d) return '';
   return `<span class="mv ${d > 0 ? 'up' : 'dn'}" role="button" tabindex="0" data-tip="${esc(what)}|${d > 0 ? '▲ awans' : '▼ spadek'} z ${m.from}. na ${m.to}. miejsce" title="${esc(what)} ${m.day ? 'album przesunął się' : '- od tamtej pory album przesunął się'} z ${m.from}. na ${m.to}. miejsce">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`;
 }
-function rankList({year = null, min = S.f.min, type = S.f.type, kind = S.f.kind, at = null} = {}){
+function rankList({year = null, min = S.f.min, type = S.f.type, kind = S.f.kind, at = null, genre = '', country = ''} = {}){
   const out = [];
   for(const a of S.albums.values()){
     if(year != null && a.year !== year) continue;
+    if(genre && !genresOf(a.genre).some(g => simp(g) === simp(genre))) continue;
+    if(country && !albumCountries(a).includes(country)) continue;
     if(!kindOk(a, kind)) continue;
     if(hiddenAlbum(a.id)) continue;
     if(kind === 'albums' && type !== 'all' && typeGroup(a.type) !== type) continue;
@@ -2041,18 +2057,36 @@ function rowHtml({a, st}, i, _arr, mvs){
     <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${[a.year ?? '-', a.type, ocen(st.n)].filter(Boolean).map(esc).join(' · ')}</small></span>
     <span class="sc">${badge(st.avg, 'big')}${myPill(a.id)}</span></a>`;
 }
+// gatunek i kraj w rankingach (tylko te, które są w bazie)
+const albumCountries = a => [...new Set(artistParts(a.artist).flatMap(p => countriesOf(p)))];
+const rf = () => ({genre:S.f.genre, country:S.f.country});
+function filterOpts(){
+  const G = new Map(), C = new Map();
+  for(const a of S.albums.values()){ if(!kindOk(a, S.f.kind)) continue;
+    if(S.hasGenre) for(const g of genresOf(a.genre)){ const k = simp(g), x = G.get(k) || {v:g, n:0}; x.n++; G.set(k, x); }
+    if(S.artMeta) for(const c of albumCountries(a)){ const x = C.get(c) || {v:c, n:0}; x.n++; C.set(c, x); } }
+  return {G:[...G.values()].sort((x, y) => y.n - x.n || x.v.localeCompare(y.v, 'pl')), C:[...C.values()].sort((x, y) => y.n - x.n || ccName(x.v).localeCompare(ccName(y.v), 'pl'))};
+}
 function filtersHtml(){
-  const maxN = Math.max(1, S.profiles.size);
+  const maxN = Math.max(1, S.profiles.size), {G, C} = filterOpts();
+  if(S.f.genre && !G.some(x => simp(x.v) === simp(S.f.genre))) G.unshift({v:S.f.genre, n:0});
+  if(S.f.country && !C.some(x => x.v === S.f.country)) C.unshift({v:S.f.country, n:0});
   return `<div class="filters">
     ${segHtml('fkind', S.f.kind)}
     <label>Min. liczba ocen<select id="fmin">${Array.from({length:maxN}, (_, i) => i + 1).map(n => `<option value="${n}" ${S.f.min === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label>
     <label ${S.f.kind === 'singles' ? 'hidden' : ''}>Typ<select id="ftype">${[['all','Wszystkie'],['LP','LP'],['EP','EP'],['Inne','Inne']].map(([v, l]) => `<option value="${v}" ${S.f.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${G.length ? `<label>Gatunek<select id="fgen" class="${S.f.genre ? 'fon' : ''}"><option value="">Wszystkie</option>${G.map(x => `<option value="${esc(x.v)}" ${simp(x.v) === simp(S.f.genre) ? 'selected' : ''}>${esc(x.v)} (${x.n})</option>`).join('')}</select></label>` : ''}
+    ${C.length ? `<label>Kraj<select id="fcc" class="${S.f.country ? 'fon' : ''}"><option value="">Wszystkie</option>${C.map(x => `<option value="${x.v}" ${x.v === S.f.country ? 'selected' : ''}>${flagEmoji(x.v)} ${esc(ccName(x.v))} (${x.n})</option>`).join('')}</select></label>` : ''}
+    ${S.f.genre || S.f.country ? `<button type="button" class="linkbtn fclr" id="fclr">Wyczyść gatunek i kraj ×</button>` : ''}
   </div>`;
 }
 function bindFilters(){
   document.getElementById('fmin').onchange = e => { S.f.min = +e.target.value; render(); };
   document.getElementById('ftype').onchange = e => { S.f.type = e.target.value; render(); };
   bindSeg('fkind', v => { S.f.kind = v; render(); });
+  const fg = document.getElementById('fgen'); if(fg) fg.onchange = e => { S.f.genre = e.target.value; render(); };
+  const fc = document.getElementById('fcc'); if(fc) fc.onchange = e => { S.f.country = e.target.value; render(); };
+  const fx = document.getElementById('fclr'); if(fx) fx.onclick = () => { S.f.genre = ''; S.f.country = ''; render(); };
 }
 function listHtml(list, mvs){
   return list.length ? `<div class="list">${list.map((x, i) => rowHtml(x, i, null, mvs)).join('')}</div>`
@@ -2070,10 +2104,10 @@ function blindNote(){
   return n ? `<p class="note" style="margin:-6px 0 14px">🔒 Ukrywanie ocen: ${n} ${pl(n,'album nieoceniony przez Ciebie jest ukryty','albumy nieocenione przez Ciebie są ukryte','albumów nieocenionych przez Ciebie jest ukrytych')}. <a class="link" href="#/konto">Zmień w ustawieniach</a></p>` : '';
 }
 function viewRanking(){
-  const list = rankList();
+  const list = rankList(rf());
   app.innerHTML = `<h1>${S.f.kind === 'singles' ? 'Ranking singli' : 'Ranking wszech czasów'}</h1>
     <p class="sub">${(() => { const n = [...S.albums.values()].filter(a => kindOk(a, S.f.kind)).length; return S.f.kind === 'singles' ? `${n} ${pl(n,'singiel','single','singli')}` : `${n} ${pl(n,'album','albumy','albumów')}`; })()} w bazie · kolejność według średniej grupy</p>
-    ${rankTabs('ranking')}${filtersHtml()}${blindNote()}${listHtml(list, rankMoves(list, t => rankList({at:t})))}
+    ${rankTabs('ranking')}${filtersHtml()}${blindNote()}${listHtml(list, rankMoves(list, t => rankList({...rf(), at:t})))}
     ${list.length ? `<p class="note">${moveNote()} Najedź na strzałkę, żeby zobaczyć szczegóły.</p>` : ''}`;
   bindFilters();
 }
@@ -2085,7 +2119,7 @@ function viewYears(arg){
   const y = arg ? parseInt(arg) : null;
   if(!y){
     const cards = ys.map(yr => {
-      const l = rankList({year:yr}); const t = l[0];
+      const l = rankList({...rf(), year:yr}); const t = l[0];
       return `<a class="ycard" href="#/lata/${yr}">${t ? coverHtml(t.a) : '<span class="cover c64 noimg"><i>?</i></span>'}
         <div class="yt"><div class="yy">${yr}</div>
         ${t ? `<div><b>${esc(t.a.title)}</b></div><div class="muted">${esc(t.a.artist)}</div>` : '<div class="muted">brak ocen</div>'}
@@ -2096,7 +2130,7 @@ function viewYears(arg){
       ${rankTabs('lata')}${filtersHtml()}${blindNote()}<div class="years">${cards || '<div class="empty">Brak albumów z rokiem.</div>'}</div>`;
     bindFilters(); return;
   }
-  const list = rankList({year:y}), mvs = rankMoves(list, t => rankList({year:y, at:t}));
+  const list = rankList({...rf(), year:y}), mvs = rankMoves(list, t => rankList({...rf(), year:y, at:t}));
   app.innerHTML = `<h1>Najlepsze ${S.f.kind === 'singles' ? 'single' : 'albumy'} ${y}</h1><p class="sub">${list.length} ${S.f.kind === 'singles' ? pl(list.length,'oceniony singiel','ocenione single','ocenionych singli') : pl(list.length,'oceniony album','ocenione albumy','ocenionych albumów')}</p>
     ${(() => { // przełącznik roku: strzałki do sąsiednich lat + lista wszystkich (zamiast pastylki na każdy rok)
       const all = years.has(y) ? ys : [...ys, y].sort((a, b) => b - a), i = all.indexOf(y), newer = all[i - 1], older = all[i + 1];
@@ -3360,6 +3394,68 @@ function viewStats(arg){
     .map(([k, l]) => `<a class="chip ${tab === k ? 'on' : ''}" href="#/statystyki${k === 'podsumowanie' ? '' : '/' + k}">${l}</a>`).join('')}</div>`;
   ({przeglad:statsOverview, piosenki:statsSongs, zgodnosc:statsCompat, kontrowersyjne:statsControversial, podsumowanie:statsYear})[tab](tabs);
 }
+/* ----- mapa świata (Statystyki → Przegląd) -----
+   Kształty krajów: world-atlas (Natural Earth 1:110m) z jsDelivr, wczytywane raz przy pierwszym otwarciu. */
+const ISO_N = {PL:616,US:840,GB:826,CA:124,AU:36,IE:372,NZ:554,DE:276,FR:250,IT:380,ES:724,PT:620,NL:528,BE:56,CH:756,AT:40,SE:752,NO:578,DK:208,FI:246,IS:352,
+  CZ:203,SK:703,UA:804,LT:440,LV:428,EE:233,BY:112,RU:643,HU:348,RO:642,BG:100,HR:191,RS:688,SI:705,GR:300,TR:792,IL:376,JP:392,KR:410,CN:156,TW:158,IN:356,
+  PH:608,ID:360,TH:764,BR:76,AR:32,MX:484,CO:170,CL:152,PR:630,JM:388,CU:192,NG:566,GH:288,ZA:710,KE:404,EG:818,MA:504,
+  LU:442,BA:70,MK:807,ME:499,AL:8,MD:498,GE:268,AM:51,AZ:31,KZ:398,CY:196,MT:470,VN:704,MY:458,SG:702,PK:586,IR:364,IQ:368,SA:682,AE:784,LB:422,
+  VE:862,PE:604,UY:858,EC:218,BO:68,PY:600,DO:214,HT:332,TT:780,BS:44,BB:52,CM:120,CI:384,SN:686,ML:466,ET:231,TZ:834,UG:800,ZW:716,CD:180,AO:24,DZ:12,TN:788};
+const N_ISO = Object.fromEntries(Object.entries(ISO_N).map(([a, n]) => [String(n).padStart(3, '0'), a]));
+let worldP = null;
+function loadWorld(){
+  if(!worldP) worldP = fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => { if(!r.ok) throw new Error('mapa ' + r.status); return r.json(); })
+    .then(topoToPaths).catch(e => { worldP = null; throw e; });
+  return worldP;
+}
+// TopoJSON -> ścieżki SVG w odwzorowaniu Natural Earth (bez Antarktydy)
+function topoToPaths(topo){
+  const tr = topo.transform, arcs = topo.arcs.map(arc => { let x = 0, y = 0;
+    return arc.map(pt => tr ? (x += pt[0], y += pt[1], [x * tr.scale[0] + tr.translate[0], y * tr.scale[1] + tr.translate[1]]) : pt); });
+  const arcPts = i => i >= 0 ? arcs[i] : arcs[~i].slice().reverse();
+  const ring = idx => { const out = []; idx.forEach((i, k) => { const p = arcPts(i); out.push(...(k ? p.slice(1) : p)); }); return out; };
+  const proj = ([lo, la]) => { const l = lo * Math.PI / 180, f = la * Math.PI / 180, f2 = f * f, f4 = f2 * f2;
+    return [l * (0.8707 - 0.131979 * f2 + f4 * (-0.013791 + f4 * (0.003971 * f2 - 0.001529 * f4))), -f * (1.007226 + f2 * (0.015085 + f4 * (-0.044475 + 0.028874 * f2 - 0.005916 * f4)))]; };
+  const K = 300, out = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for(const g of topo.objects.countries.geometries){
+    if(g.id === '010' || !g.arcs) continue;
+    const polys = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [];
+    let d = '';
+    for(const poly of polys) for(const r of poly){ const pts = ring(r).map(proj);
+      d += pts.map(([x, y], i) => { x *= K; y *= K; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join('') + 'Z'; }
+    out.push({cc:N_ISO[String(g.id).padStart(3, '0')] || null, name:(g.properties && g.properties.name) || '', d});
+  }
+  return {paths:out, vb:[x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(0)).join(' ')};
+}
+// dane: kraj -> albumy (z ocenami R), średnia ocen
+function countryAgg(R){
+  const m = new Map(), byA = new Map();
+  for(const r of R){ const o = byA.get(r.album_id) || {sum:0, n:0}; o.sum += r.score; o.n++; byA.set(r.album_id, o); }
+  let noC = 0;
+  for(const [aid, o] of byA){ const a = S.albums.get(aid), cs = albumCountries(a); if(!cs.length){ noC++; continue; }
+    for(const c of cs){ const x = m.get(c) || {cc:c, albums:0, sum:0, n:0}; x.albums++; x.sum += o.sum; x.n += o.n; m.set(c, x); } }
+  return {list:[...m.values()].map(x => ({...x, avg:x.sum / x.n})).sort((a, b) => b.albums - a.albums || b.avg - a.avg), noC};
+}
+const mapFill = t => `color-mix(in srgb, var(--accent) ${Math.round(18 + 82 * t)}%, var(--soft))`;
+async function drawWorldMap(box, agg, kindAlbums){
+  let W; try { W = await loadWorld(); } catch(e){ if(box.isConnected) box.innerHTML = '<div class="muted small">Nie udało się wczytać mapy - sprawdź internet i odśwież. Lista krajów jest niżej.</div>'; return; }
+  if(!box.isConnected) return;
+  const by = new Map(agg.list.map(x => [x.cc, x])), max = Math.max(1, ...agg.list.map(x => x.albums)), lg = v => Math.log(1 + v) / Math.log(1 + max);
+  box.innerHTML = `<div class="wmap"><svg viewBox="${W.vb}" role="img" aria-label="Mapa krajów wykonawców">${W.paths.map(p => { const x = p.cc && by.get(p.cc);
+      return `<path d="${p.d}" ${x ? `data-mc="${p.cc}" style="fill:${mapFill(lg(x.albums))}" class="on"` : ''}><title>${esc(x ? ccName(p.cc) + ': ' + x.albums + ' ' + pl(x.albums, 'album', 'albumy', 'albumów') : p.name)}</title></path>`; }).join('')}</svg>
+    <div class="wtip" hidden></div></div>
+    <div class="wleg"><span>1</span><i style="background:linear-gradient(90deg, ${mapFill(0)}, ${mapFill(.5)}, ${mapFill(1)})"></i><span>${max} ${pl(max, 'album', 'albumy', 'albumów')}</span></div>`;
+  const tip = box.querySelector('.wtip'), wm = box.querySelector('.wmap');
+  const show = (el, ev) => { const x = by.get(el.dataset.mc); if(!x) return;
+    wm.querySelectorAll('path.sel').forEach(p => p.classList.remove('sel')); el.classList.add('sel');
+    tip.innerHTML = `<b>${flagHtml(x.cc)}${esc(ccName(x.cc))}</b><span>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')} · ${ocen(x.n)}</span><span>średnio <b>${avgN(x.avg)}</b></span>${kindAlbums ? `<a class="link small" href="#/ranking" data-mgo="${x.cc}">Ranking tego kraju →</a>` : ''}`;
+    tip.hidden = false; const r = wm.getBoundingClientRect(), px = (ev.clientX || r.left + r.width / 2) - r.left, py = (ev.clientY || r.top + r.height / 2) - r.top;
+    tip.style.left = Math.min(Math.max(px, 90), r.width - 90) + 'px'; tip.style.top = Math.max(py - 12, 0) + 'px'; tip.classList.toggle('below', py < 90);
+    const go = tip.querySelector('[data-mgo]'); if(go) go.onclick = e => { S.f.country = go.dataset.mgo; S.f.genre = ''; S.f.kind = 'albums'; }; };
+  wm.querySelectorAll('[data-mc]').forEach(el => { el.onmouseenter = ev => { if(matchMedia('(hover:hover)').matches) show(el, ev); }; el.onclick = ev => { ev.stopPropagation(); show(el, ev); }; });
+  wm.onmouseleave = () => { if(matchMedia('(hover:hover)').matches){ tip.hidden = true; wm.querySelectorAll('path.sel').forEach(p => p.classList.remove('sel')); } };
+  wm.onclick = e => { if(!e.target.closest('[data-mc],.wtip')){ tip.hidden = true; wm.querySelectorAll('path.sel').forEach(p => p.classList.remove('sel')); } };
+}
 function statsOverview(tabs){
   const T = S.st, who = T.who === 'all' || S.profiles.has(T.who) ? T.who : 'all';
   const R = visRatings().filter(r => (who === 'all' || r.user_id === who) && kindOk(S.albums.get(r.album_id), T.kind));
@@ -3391,6 +3487,7 @@ function statsOverview(tabs){
   for(const r of R){ const d = new Date(r.created_at || r.updated_at); const o = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if(o) o.n++; }
   const mmax = Math.max(1, ...months.map(x => x.n));
   const whoName = who === 'all' ? 'Cała grupa' : pname(who);
+  const CA = S.artMeta ? countryAgg(R) : null;
   app.innerHTML = `<h1>Statystyki</h1><p class="sub">${esc(whoName)} · ${T.kind === 'singles' ? 'single' : 'albumy'}</p>${tabs}
     <div class="who-pick"><a href="javascript:void 0" class="all ${who === 'all' ? 'on' : ''}" data-w="all">Cała grupa</a>${people.map(p => `<a href="javascript:void 0" data-w="${esc(p.id)}" class="${who === p.id ? 'on' : ''}">${avatar(p.id, 24)}${esc(p.display_name || p.username)}</a>`).join('')}
       <span style="margin-left:auto">${segHtml('skind', T.kind)}</span></div>
@@ -3409,6 +3506,11 @@ function statsOverview(tabs){
             return `<a class="hitem" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span>
               <span class="r2">${who === 'all' ? `<span title="${esc(pname(r.user_id))}">${avatar(r.user_id, 24)}</span>` : ''}${selB.lock ? lockBadge('sm', a.id) : badge(r.score, 'sm')}</span></a>`; }).join('')}</div></div>`
         : (R.length ? '<p class="note">Kliknij pasek, żeby zobaczyć albumy z danego przedziału.</p>' : '')}</section>
+      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliście' : 'które ocenił(a) ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
+        <div class="wbody"><div id="wmapBox"><div class="wmap wload"></div></div>
+        <div class="wside">${CA.list.length ? `<div class="wlist">${CA.list.slice(0, S.st.mapAll ? 99 : 8).map((x, i) => `<a class="mcrow" href="#/ranking" data-mgo="${x.cc}"><span class="n">${i + 1}</span><span class="mcn">${flagHtml(x.cc)}<b>${esc(ccName(x.cc))}</b></span><small>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')}</small>${badge(x.avg, 'sm')}</a>`).join('')}</div>
+          ${CA.list.length > 8 ? `<button type="button" class="linkbtn" id="wmore">${S.st.mapAll ? 'Mniej ▴' : `Wszystkie kraje (${CA.list.length}) ▾`}</button>` : ''}` : '<div class="empty">Brak albumów z uzupełnionym krajem.</div>'}</div></div>
+        ${CA.noC ? `<p class="note">${CA.noC} ${pl(CA.noC, 'album bez kraju wykonawcy', 'albumy bez kraju wykonawcy', 'albumów bez kraju wykonawcy')} - <a class="link" href="#/konto">uzupełnij w Ustawieniach</a>.</p>` : ''}</section>` : ''}
       <section class="card"><h2>Ulubieni wykonawcy</h2>${arts.length ? arts.map((o, i) => `<div class="srow"><span class="n">${i + 1}</span>
         <span><a class="alink" href="${artistHref(o.name)}"><b>${esc(o.name)}</b></a><br><small>${o.albums.size} ${pl(o.albums.size,'album','albumy','albumów')} · ${ocen(o.n)}</small></span>${badge(o.avg, 'sm')}</div>`).join('')
         + (minA === 2 ? '<p class="note">Wykonawcy z min. 2 ocenionymi albumami.</p>' : '') : '<div class="empty">Brak danych.</div>'}</section>
@@ -3421,6 +3523,9 @@ function statsOverview(tabs){
   const keepY = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
   app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { T.bucket = T.bucket === b.dataset.b ? null : b.dataset.b; keepY(); });
   const hc = document.getElementById('hclose'); if(hc) hc.onclick = () => { T.bucket = null; keepY(); };
+  if(CA){ const mb = document.getElementById('wmapBox'); if(mb && CA.list.length) drawWorldMap(mb, CA, T.kind === 'albums'); else if(mb) mb.remove();
+    app.querySelectorAll('.mcrow[data-mgo]').forEach(a => a.onclick = () => { S.f.country = a.dataset.mgo; S.f.genre = ''; S.f.kind = T.kind; });
+    const wm = document.getElementById('wmore'); if(wm) wm.onclick = () => { S.st.mapAll = !S.st.mapAll; keepY(); }; }
 }
 async function statsSongs(tabs){
   const T = S.st, who = T.who === 'all' || S.profiles.has(T.who) ? T.who : 'all';
@@ -4119,7 +4224,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v84'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v85'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
