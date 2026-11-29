@@ -269,6 +269,32 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
+.duelgo{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13.5px;font-weight:650}
+.duelgo:hover{border-color:var(--accent)}
+.duelw{max-width:760px;margin:0 auto}.duelstart{display:grid;gap:12px;justify-items:start}
+.duelhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.duelhead h1{margin-bottom:6px}
+.duelbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 18px}.duelbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.duelpair{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.duelcard{display:grid;gap:10px;padding:10px;border-radius:20px;background:var(--card);border:2px solid var(--line);cursor:pointer;text-align:left;height:auto;min-height:0;font:inherit;color:var(--text);transition:transform .12s,border-color .12s,box-shadow .12s}
+.duelcard:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.duelcard:active{transform:scale(.98)}.duelcard.win{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent);transform:scale(1.02)}
+.duelcard .cover{width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+.duelt{display:grid;gap:2px;min-width:0}.duelt b{font-size:16px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.duelt span{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duelvs{font-weight:800;font-size:15px;color:var(--muted);text-transform:uppercase}
+.duelfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+@media (hover:none){.duelkeys{display:none}}
+@media (max-width:520px){.duelpair{gap:8px}.duelvs{font-size:12px}.duelcard{padding:7px;border-radius:16px;gap:7px}.duelt b{font-size:14px}.duelt span{font-size:12px}}
+.duelsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
+.duelsum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:2px}.duelsum b{font-size:26px;font-variant-numeric:tabular-nums}.duelsum span{font-size:12.5px;color:var(--muted)}
+.duelres{padding-top:8px;padding-bottom:8px;margin-bottom:16px}
+.duelrow{display:grid;grid-template-columns:30px 48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;border-radius:12px}
+.duelrow .rk{font-weight:800;font-size:18px;text-align:center;color:var(--muted)}.duelrow .meta{display:grid;min-width:0}.duelrow .meta b,.duelrow .meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duelrow .meta>span{color:var(--muted);font-size:13.5px}
+.duelrow.bad{background:color-mix(in srgb,#e5484d 10%,transparent);box-shadow:inset 4px 0 0 #e5484d}.duelrow.bad .rk{color:#e5484d}
+.duelmiss{color:#e5484d;font-weight:700;font-size:12.5px}
+.duelcon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.duelcon:last-of-type{border-bottom:0}
+.duelcon>span{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:520px){.duelsum b{font-size:21px}.duelsum div{padding:10px}}
 .wcard{grid-column:1/-1}
 .wmap{position:relative;width:100%}.wmap svg{display:block;width:100%;height:auto}
 .wmap.wload{aspect-ratio:2.05;border-radius:12px;background:var(--soft);animation:wpulse 1.4s ease-in-out infinite}@keyframes wpulse{50%{opacity:.55}}
@@ -1913,11 +1939,11 @@ function render(){
   pingActive();
   if(page !== lastPage){ S.lexp = null; S.recOpen = null; } // rozwinięta lista „do posłuchania” zwija się po zmianie strony
   // listy (rankingi), formularze i aktywność zostają węższe - tam szerokość tylko rozciąga puste miejsce
-  app.classList.toggle('narrow', ['ranking','lata','konto','import','dodaj','aktywnosc','edytuj','porownaj'].includes(page));
+  app.classList.toggle('narrow', ['ranking','lata','konto','import','dodaj','aktywnosc','edytuj','porownaj','gra'].includes(page));
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
   const V = {staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
-             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan}[page] || viewHome;
+             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
@@ -2847,6 +2873,139 @@ async function fillLfm(){
         : `Ostatnio: ${lfmTrackHtml(t)}${t.at ? ` <span class="muted">· ${timeAgo(new Date(t.at).toISOString())}</span>` : ''}`;
       el.classList.add('lfmnow'); el.classList.toggle('live', t.now); }); }
 }
+/* ===== Pojedynek albumów: 10 moich ocenionych albumów, wybieram lepszy z pary (bez widocznych ocen),
+   z odpowiedzi powstaje ranking 1-10 (sortowanie przez scalanie), na końcu porównanie z moimi ocenami ===== */
+const DUEL_N = 10, DUEL_Y = new Date().getFullYear();
+const duelKey = () => 'oceny_duel_' + (S.user ? S.user.id : '');
+function duelPool(mode){
+  return (S.byUser.get(S.user.id) || []).map(r => ({r, a:S.albums.get(r.album_id)}))
+    .filter(x => x.a && kindOk(x.a, 'albums') && (mode === 'all' || x.a.year === DUEL_Y)).map(x => x.a.id);
+}
+function duelLoad(){ if(S.duel !== undefined) return S.duel; try { S.duel = JSON.parse(localStorage.getItem(duelKey()) || 'null'); } catch(e){ S.duel = null; }
+  if(S.duel && S.duel.ids.some(id => !S.albums.has(id) || !myRating(id))) S.duel = null; return S.duel; }
+function duelSave(){ try { S.duel ? localStorage.setItem(duelKey(), JSON.stringify(S.duel)) : localStorage.removeItem(duelKey()); } catch(e){} }
+function duelNew(mode){
+  const pool = duelPool(mode); for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  S.duel = {mode, ids:pool.slice(0, DUEL_N), ans:{}, hist:[], at:Date.now()}; duelSave();
+}
+const pairKey = (x, y) => x < y ? x + '|' + y : y + '|' + x;
+// sortowanie przez scalanie; gdy brakuje odpowiedzi na parę - zwraca tę parę jako pytanie
+function duelSort(ids, ans){
+  const better = (x, y) => { const k = pairKey(x, y); if(!(k in ans)) throw {need:[x, y]}; return ans[k] === x; };
+  const ms = L => { if(L.length < 2) return L; const m = L.length >> 1, A = ms(L.slice(0, m)), B = ms(L.slice(m)), out = [];
+    while(A.length && B.length) out.push(better(A[0], B[0]) ? A.shift() : B.shift()); return out.concat(A, B); };
+  try { return {order:ms(ids.slice())}; } catch(e){ if(e && e.need) return {need:e.need}; throw e; }
+}
+// porównanie z ocenami: miejsce wg ocen (przy remisie zakres miejsc), "błędy" i sprzeczne wybory
+function duelResult(D, order){
+  const sc = id => myRating(id).score;
+  const byScore = order.slice().sort((x, y) => sc(y) - sc(x));
+  const rng = id => { const v = sc(id), lo = byScore.findIndex(x => sc(x) === v) + 1, hi = byScore.length - [...byScore].reverse().findIndex(x => sc(x) === v); return [lo, hi]; };
+  const rows = order.map((id, i) => { const pos = i + 1, [lo, hi] = rng(id), ok = pos >= lo && pos <= hi;
+    return {id, pos, lo, hi, ok, diff:ok ? 0 : pos < lo ? lo - pos : -(pos - hi)}; }); // diff>0: w grze wyżej niż wg ocen
+  const contra = Object.entries(D.ans).map(([k, w]) => { const [x, y] = k.split('|').map(Number), l = w === x ? y : x; return {w, l, gap:sc(l) - sc(w)}; })
+    .filter(c => c.gap > 0).sort((p, q) => q.gap - p.gap);
+  let con = 0, dis = 0;
+  for(let i = 0; i < order.length; i++) for(let j = i + 1; j < order.length; j++){ const d = sc(order[i]) - sc(order[j]); if(d > 0) con++; else if(d < 0) dis++; }
+  return {rows, contra, okN:rows.filter(r => r.ok).length, agree:con + dis ? Math.round(con / (con + dis) * 100) : 100};
+}
+const rankTxt = r => r.lo === r.hi ? r.lo + '.' : r.lo + '-' + r.hi + '.';
+function viewDuel(){
+  const D = duelLoad();
+  if(!D){ // ekran startowy
+    const mode = S.duelMode || 'year', n = duelPool(mode).length;
+    app.innerHTML = `<div class="duelw"><h1>Pojedynek albumów</h1>
+      <p class="sub">Dostajesz ${DUEL_N} albumów, które już oceniłeś. Za każdym razem widzisz dwie okładki i wybierasz na czuja, który album wolisz - bez żadnych ocen. Z Twoich wyborów powstaje ranking 1-${DUEL_N}, a na końcu zobaczysz, gdzie nie zgadza się on z Twoimi ocenami.</p>
+      <div class="card duelstart"><span class="muted small">Z jakich albumów losować?</span>${segHtml('dmode', mode, [['year', 'Rok ' + DUEL_Y], ['all', 'Wszystkie lata']])}
+        <p class="small muted" style="margin:0">${n >= 4 ? `Do wylosowania: <b>${n}</b> ${pl(n, 'oceniony album', 'ocenione albumy', 'ocenionych albumów')}${n < DUEL_N ? ` - zagrasz na ${n}` : ''}. Zwykle to ok. ${n >= DUEL_N ? '20-25' : 'kilkanaście'} wyborów.` : `Masz za mało ocenionych albumów (${n}) - potrzeba co najmniej 4.`}</p>
+        <button type="button" class="btn-p" id="dgo" ${n >= 4 ? '' : 'disabled'}>Zagraj</button></div></div>`;
+    bindSeg('dmode', v => { S.duelMode = v; render(); });
+    document.getElementById('dgo').onclick = () => { duelNew(mode); render(); };
+    return;
+  }
+  const st = duelSort(D.ids, D.ans), asked = Object.keys(D.ans).length;
+  if(st.need){ // pytanie
+    let [x, y] = st.need; if((x * 7 + y * 13 + asked) % 2) [x, y] = [y, x]; // losowo lewa/prawa
+    const card = (id, side) => { const a = S.albums.get(id);
+      return `<button type="button" class="duelcard" data-pick="${id}" data-side="${side}" aria-label="Wybieram: ${esc(a.title)} - ${esc(a.artist)}">${coverHtml(a, 'cfull')}<span class="duelt"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span></button>`; };
+    const maxQ = Math.max(asked + 1, D.ids.length <= 1 ? 0 : Math.ceil(D.ids.length * Math.log2(D.ids.length) - D.ids.length + 1));
+    app.innerHTML = `<div class="duelw"><div class="duelhead"><h1>Który wolisz?</h1><span class="muted small">${D.mode === 'all' ? 'Wszystkie lata' : 'Rok ' + DUEL_Y} · wybór ${asked + 1}</span></div>
+      <div class="duelbar" aria-hidden="true"><i style="width:${Math.min(96, asked / maxQ * 100)}%"></i></div>
+      <div class="duelpair">${card(x, 'l')}<span class="duelvs" aria-hidden="true">vs</span>${card(y, 'r')}</div>
+      <div class="duelfoot"><button type="button" class="sm" id="dundo" ${D.hist.length ? '' : 'disabled'}>↶ Cofnij</button><span class="muted small duelkeys">← → na klawiaturze</span><button type="button" class="sm" id="dquit">Przerwij grę</button></div></div>`;
+    const pick = id => { const el = app.querySelector(`[data-pick="${id}"]`); if(!el || app.dataset.busy) return; app.dataset.busy = '1'; el.classList.add('win');
+      const k = pairKey(x, y); D.ans[k] = id; D.hist.push(k); duelSave(); setTimeout(() => { delete app.dataset.busy; render(); }, 180); };
+    app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pick(+b.dataset.pick));
+    document.getElementById('dundo').onclick = () => { const k = D.hist.pop(); if(k){ delete D.ans[k]; duelSave(); render(); } };
+    document.getElementById('dquit').onclick = () => { if(confirmQuit()){ S.duel = null; duelSave(); render(); } };
+    duelKeys = e => { if(route().page !== 'gra' || e.target.closest('input,textarea,select')) return;
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); pick(x); } else if(e.key === 'ArrowRight'){ e.preventDefault(); pick(y); }
+      else if(e.key === 'Backspace' && D.hist.length){ e.preventDefault(); document.getElementById('dundo').click(); } };
+    return;
+  }
+  duelKeys = null;
+  // wynik
+  const R = duelResult(D, st.order), sc = id => myRating(id).score;
+  app.innerHTML = `<div class="duelw"><h1>Twój ranking z pojedynków</h1>
+    <p class="sub">${D.mode === 'all' ? 'Wszystkie lata' : 'Rok ' + DUEL_Y} · ${asked} ${pl(asked, 'wybór', 'wybory', 'wyborów')}</p>
+    <div class="duelsum"><div><b>${R.agree}%</b><span>zgodności z Twoimi ocenami</span></div><div><b>${R.okN}/${R.rows.length}</b><span>albumów na swoim miejscu</span></div><div><b>${R.contra.length}</b><span>${pl(R.contra.length, 'wybór wbrew ocenom', 'wybory wbrew ocenom', 'wyborów wbrew ocenom')}</span></div></div>
+    <div class="card duelres">${R.rows.map(r => { const a = S.albums.get(r.id);
+      return `<a class="duelrow ${r.ok ? '' : 'bad'}" href="#/album/${a.id}"><span class="rk">${r.pos}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span>
+        ${r.ok ? '' : `<small class="duelmiss">${r.diff > 0 ? '▲' : '▼'} wg ocen ${rankTxt(r)} miejsce</small>`}</span>${badge(sc(r.id), 'big')}</a>`; }).join('')}
+      <p class="note">Na czerwono: albumy, które w pojedynkach wylądowały na innym miejscu niż wynikałoby z Twoich ocen. ▲ - wybierałeś go chętniej, niż go oceniłeś; ▼ - odwrotnie.</p></div>
+    ${R.contra.length ? `<div class="card"><h2>Wybory wbrew ocenom</h2>${R.contra.map(c => { const w = S.albums.get(c.w), l = S.albums.get(c.l);
+      return `<div class="duelcon"><span><b>${esc(w.title)}</b> ${badge(sc(c.w), 'sm')}</span><span class="muted">wygrał z</span><span><b>${esc(l.title)}</b> ${badge(sc(c.l), 'sm')}</span><span class="muted small">różnica ${num(c.gap)}</span></div>`; }).join('')}
+      <p class="note">Może któraś ocena jest do poprawki? Kliknij album w rankingu wyżej, żeby go otworzyć.</p></div>` : `<div class="card"><p style="margin:0">🎯 Ani jednego wyboru wbrew ocenom - Twoje oceny idealnie zgadzają się z tym, co naprawdę wolisz.</p></div>`}
+    <div class="btns" style="margin-top:16px"><button type="button" class="btn-p" id="dshare">Udostępnij grafikę</button><button type="button" id="dagain">Zagraj jeszcze raz</button><a class="link" href="#/osoba/${S.user.id}" style="margin-left:auto">Wróć do profilu</a></div></div>`;
+  document.getElementById('dagain').onclick = () => { const m = D.mode; S.duelMode = m; S.duel = null; duelSave(); render(); };
+  document.getElementById('dshare').onclick = () => openShareImg(() => makeDuelImage(D, st.order, R), `Pojedynek ${D.mode === 'all' ? '' : DUEL_Y + ' '}- ${pname(S.user.id)}`, 'Grafika z wynikiem pojedynku albumów', 'Pojedynek albumów');
+}
+let duelKeys = null;
+document.addEventListener('keydown', e => { if(duelKeys) duelKeys(e); });
+const confirmQuit = () => window.confirm('Przerwać grę? Wybory z tej gry przepadną.');
+async function makeDuelImage(D, order, R){
+  const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
+  const covers = await Promise.all(order.map(id => safeCover(S.albums.get(id).cover_url)));
+  const logo = await safeCover(new URL('icon-192.png', location.href).href);
+  const W = 1080, P = 64, rowH = 124, headH = 300, H = headH + order.length * rowH + 130, RED = '#ff6b55';
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#101215'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W * .15, 0, 0, W * .15, 0, W); g.addColorStop(0, '#7c5cff33'); g.addColorStop(1, '#10121500'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#9097a3'; ctx.font = `600 30px ${F}`; ctx.fillText(pname(S.user.id), P, P + 30);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(D.mode === 'all' ? 'Pojedynek' : `Pojedynek · ${DUEL_Y}`, P, P + 128);
+  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`ranking z wyborów w parach · ${R.agree}% zgodności z ocenami · ${R.okN}/${order.length} na miejscu`, P, P + 172);
+  ctx.font = `600 24px ${F}`; ctx.fillStyle = RED; ctx.fillText('●', P, P + 214); ctx.fillStyle = '#9097a3'; ctx.fillText(' inne miejsce, niż wynika z ocen (pod tytułem: miejsce wg ocen)', P + 18, P + 214);
+  const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
+  R.rows.forEach((r, i) => {
+    const a = S.albums.get(r.id), y = headH + i * rowH, cy = y + rowH / 2, sc = Math.round(myRating(r.id).score);
+    if(!r.ok){ ctx.fillStyle = 'rgba(255,107,85,.10)'; rrect(ctx, P - 16, y + 6, W - 2 * P + 32, rowH - 12, 18); ctx.fill(); ctx.fillStyle = RED; ctx.fillRect(P - 16, y + 18, 5, rowH - 36); }
+    else if(i){ ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(P, y, W - 2 * P, 2); }
+    ctx.textAlign = 'center'; ctx.font = `800 46px ${F}`; ctx.fillStyle = r.ok ? (medal[i] || '#6b717c') : RED; ctx.fillText(String(i + 1), P + 28, cy + 16);
+    const cx = P + 76, cs = 92, ccy = cy - cs / 2;
+    ctx.save(); rrect(ctx, cx, ccy, cs, cs, 12); ctx.clip();
+    if(covers[i]) ctx.drawImage(covers[i], cx, ccy, cs, cs);
+    else { const gg = ctx.createLinearGradient(cx, ccy, cx + cs, ccy + cs); gg.addColorStop(0, '#8f96a3'); gg.addColorStop(1, '#4d535e'); ctx.fillStyle = gg; ctx.fillRect(cx, ccy, cs, cs);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 44px ${F}`; ctx.textAlign = 'center'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), cx + cs / 2, cy + 16); }
+    ctx.restore();
+    const tx = cx + cs + 28, tw = W - P - 150 - tx;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `700 36px ${F}`; ctx.fillText(wrapLines(ctx, a.title, tw, 1)[0] || '', tx, cy - (r.ok ? 4 : 14));
+    ctx.fillStyle = '#a7adb7'; ctx.font = `500 28px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, tw, 1)[0] || '', tx, cy + (r.ok ? 34 : 22));
+    if(!r.ok){ ctx.fillStyle = RED; ctx.font = `700 24px ${F}`; ctx.fillText(`${r.diff > 0 ? '▲' : '▼'} wg ocen: ${rankTxt(r)} miejsce`, tx, cy + 54); }
+    const bw = 112, bh = 76, bx = W - P - bw, by = cy - bh / 2;
+    rrect(ctx, bx, by, bw, bh, 16); ctx.fillStyle = SC(sc); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(sc), bx + bw / 2, cy + 3); ctx.textBaseline = 'alphabetic';
+  });
+  const fy = H - 64; ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(P, fy - 40, W - 2 * P, 2);
+  if(logo){ ctx.save(); rrect(ctx, P, fy - 18, 44, 44, 11); ctx.clip(); ctx.drawImage(logo, P, fy - 18, 44, 44); ctx.restore(); }
+  ctx.textAlign = 'left'; ctx.font = `800 30px ${F}`; ctx.fillStyle = '#3fbf60'; const n1 = (CONFIG.SITE_NAME || '').split(' ')[0] || '';
+  ctx.fillText(n1, P + (logo ? 58 : 0), fy + 14); const w1 = ctx.measureText(n1 + ' ').width;
+  ctx.fillStyle = '#ffffff'; ctx.fillText((CONFIG.SITE_NAME || '').split(' ').slice(1).join(' '), P + (logo ? 58 : 0) + w1, fy + 14);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText(new Date().toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'}), W - P, fy + 12);
+  const missing = order.filter((id, i) => !covers[i] && safeUrl(S.albums.get(id).cover_url)).length;
+  return new Promise(res => c.toBlob(b => res({blob:b, missing}), 'image/png'));
+}
 function viewPerson(id){
   const p = S.profiles.get(id);
   if(!p){ app.innerHTML = '<div class="card">Nie ma takiej osoby.</div>'; return; }
@@ -2871,7 +3030,7 @@ function viewPerson(id){
   const recent = (S.byUser.get(id) || []).filter(r => S.albums.has(r.album_id)).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 24);
   const favs = favsOf(id);
   const what = S.f.kind === 'singles' ? 'singli' : 'albumów';
-  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
+  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div>${isMe ? `<a class="duelgo" href="#/gra"><span aria-hidden="true">⚔️</span> Pojedynek albumów</a>` : ''}<div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
     <div class="pstats"><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
@@ -4181,7 +4340,7 @@ function noteMyTrack(albumId, hadScore, hasScore){
 function drawNowBubble(){
   let el = document.getElementById('nowb');
   const o = S.user && S.myNow, a = o && S.albums.get(o.album_id);
-  const m = (location.hash || '').match(/^#\/album\/(\d+)/), onIt = a && ((m && +m[1] === a.id) || /^#\/plan/.test(location.hash || '')); // na stronie tego albumu dymek niepotrzebny
+  const m = (location.hash || '').match(/^#\/album\/(\d+)/), onIt = a && ((m && +m[1] === a.id) || /^#\/(plan|gra)/.test(location.hash || '')); // na stronie tego albumu dymek niepotrzebny
   if(!a || onIt){ if(el) el.remove(); return; }
   if(!el){ el = document.createElement('div'); el.id = 'nowb'; document.body.appendChild(el); }
   if(el.dataset.id === String(a.id) && el.dataset.n === String(o.n)) return;
@@ -4236,7 +4395,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v86'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.11 · v87'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
