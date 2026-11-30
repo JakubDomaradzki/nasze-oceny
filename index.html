@@ -275,9 +275,9 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .favm{width:min(520px,100%);gap:10px;max-height:min(calc(100vh - 32px),760px);max-height:min(calc(100dvh - 32px),760px)}
 .favm h2{display:flex;align-items:center;gap:8px}.favst svg{width:22px;height:22px;fill:#f5b301;stroke:#f5b301;stroke-width:1.4;stroke-linejoin:round;display:block}
 .favl{overflow:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
-.favs{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.favs:last-child{border-bottom:0}.favs>span{display:grid;min-width:0}.favs b,.favs small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.favs b{font-size:15px;font-weight:650}.favs b::before{content:"★ ";color:#f5b301}.favs small{color:var(--muted);font-size:12.5px}
+.fsong{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.fsong:last-child{border-bottom:0}.fsong>.favx{display:grid;min-width:0}.fsong>:last-child{justify-self:end;width:auto}.fsong .favx b,.fsong .favx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsong .favx b{font-size:15px;font-weight:650}.fsong .favx b::before{content:"★ ";color:#f5b301}.fsong .favx small{color:var(--muted);font-size:12.5px}
 .favg{padding:10px 0;border-bottom:1px solid var(--line)}.favg:last-child{border-bottom:0}
 .favh{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;color:inherit;text-decoration:none;margin-bottom:4px}
 .favh>span{display:grid;min-width:0}.favh b,.favh span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favh span span{color:var(--muted);font-size:13px}
@@ -3125,7 +3125,7 @@ async function openFavSongs(uid, scrollTo){
     .sort((x, y) => y.sc - x.sc || y.as - x.as || x.t.localeCompare(y.t, 'pl', {sensitivity:'base'}));
   bg.querySelector('#favT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${rows.length}</span>`);
   setTimeout(() => { if(scrollTo) box.scrollTop = scrollTo; }, 0);
-  box.innerHTML = L.map(x => `<a class="favs" href="#/album/${x.id}">${coverHtml(x.a, 'c40')}<span><b>${esc(x.t)}</b><small>${esc(x.a.title)} · ${esc(x.a.artist)}</small></span>${x.sc >= 0 ? badge(x.sc, 'sm') : '<span></span>'}</a>`).join('');
+  box.innerHTML = L.map(x => `<a class="fsong" href="#/album/${x.id}">${coverHtml(x.a, 'c40')}<span class="favx"><b>${esc(x.t)}</b><small>${esc(x.a.title)} · ${esc(x.a.artist)}</small></span>${x.sc >= 0 ? badge(x.sc, 'sm') : '<span></span>'}</a>`).join('');
 }
 function viewPerson(id){
   const p = S.profiles.get(id);
@@ -4514,7 +4514,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v98'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v99'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
