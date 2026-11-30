@@ -465,6 +465,11 @@ main.planw{max-width:1400px}
 .ptop .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:3px}
 .ptop .seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-weight:650;font-size:13.5px;color:var(--muted)}
 .ptop .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pshare{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--muted);min-height:0;cursor:pointer}
+.pshare svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pshare:hover{color:var(--accent);border-color:var(--accent)}
+.pshare-w{display:inline-flex;gap:7px;width:auto;height:36px;padding:0 12px;margin-left:4px;font-weight:650;font-size:13.5px;color:var(--text)}
+.pti-r{display:inline-flex;align-items:center;gap:10px}
+@media (max-width:720px){.pshare-w span{display:none}.pshare-w{width:36px;padding:0;justify-content:center}}
 .pnav{margin-left:auto;display:flex;align-items:center;gap:8px}.pnav b{font-size:15.5px;min-width:150px;text-align:center}
 .pnav button{min-width:38px;padding:6px 10px;font-weight:800}
 .plgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
@@ -1646,6 +1651,7 @@ const GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5-7.5-4z"/></svg>';
+const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.5-9.6-9.2C.9 7.6 3.3 4 6.9 4c2.1 0 3.7 1.1 5.1 3 1.4-1.9 3-3 5.1-3 3.6 0 6 3.6 4.5 7.3-2 4.7-9.6 9.2-9.6 9.2z"/></svg>';
 
 /* ulubione i do posłuchania */
@@ -2819,7 +2825,7 @@ function seenLabel(t){
 }
 function peopleSide(rows){
   const nm = id => esc(pname(id));
-  const seen = [...S.profiles.values()].filter(p => p.id !== S.user.id).map(p => ({p, ...lastSeenOf(p)})).sort((a, b) => b.t - a.t).slice(0, 8);
+  const seen = [...S.profiles.values()].filter(p => p.id !== S.user.id).map(p => ({p, ...lastSeenOf(p)})).sort((a, b) => b.t - a.t); // wszyscy, od ostatnio aktywnych
   return `<section class="card"><h2>Ostatnio online</h2>
       ${seen.map(x => { const l0 = seenLabel(x.t), on = x.real && l0 === 'online', lab = x.real || !x.t ? l0 : 'ocena ' + (l0 === 'online' ? 'teraz' : l0);
         return `<a class="psr" href="#/osoba/${x.p.id}"><span class="pav">${avatar(x.p.id, 30)}</span><span class="nm">${nm(x.p.id)}<small class="pnow" data-listen="${esc(x.p.id)}" data-mode="mini" ${x.p.lastfm && CONFIG.LASTFM_KEY ? `data-lfm="${esc(x.p.lastfm)}"` : ''}></small></span><span class="pseen ${on ? 'on' : ''}" title="${x.real ? 'ostatnio na stronie' : 'ostatnia ocena'}">${lab}</span></a>`; }).join('')}</section>`;
@@ -4444,7 +4450,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.11 · v90'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v92'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -4675,7 +4681,7 @@ function viewPlan(){
       || `<p class="muted small" style="margin:6px 2px">${pool.length ? 'Nic nie pasuje.' : 'Wszystko z listy jest już w planie. Dodaj albumy do posłuchania - pojawią się tutaj.'}</p>`}</div>
     <p class="ptip">${mob ? 'Przytrzymaj okładkę i przeciągnij na dzień' : 'Przeciągnij album na dzień · z kalendarza z powrotem tutaj, żeby usunąć z planu'}</p></div>`;
   app.innerHTML = `<div class="ptop"><h1>Plan słuchania</h1><div class="seg" role="tablist"><button type="button" class="${V.mode === 'week' ? 'on' : ''}" data-pm="week">Tydzień</button><button type="button" class="${V.mode === 'month' ? 'on' : ''}" data-pm="month">Miesiąc</button></div>
-      <div class="pnav"><button type="button" data-pn="-1" aria-label="Wstecz">‹</button><b>${title}</b><button type="button" data-pn="1" aria-label="Dalej">›</button>${(V.mode === 'week' ? ws === pWeek(t) : dOf(V.at).getMonth() === new Date().getMonth()) ? '' : '<button type="button" class="ptoday" data-pn="0">Dziś</button>'}</div></div>
+      <div class="pnav"><button type="button" data-pn="-1" aria-label="Wstecz">‹</button><b>${title}</b><button type="button" data-pn="1" aria-label="Dalej">›</button>${(V.mode === 'week' ? ws === pWeek(t) : dOf(V.at).getMonth() === new Date().getMonth()) ? '' : '<button type="button" class="ptoday" data-pn="0">Dziś</button>'}${V.mode === 'week' && [...Array(7)].some((_, i) => planOn(addDays(ws, i)).length) ? `<button type="button" class="pshare pshare-w" data-pshare="week" data-ws="${ws}" title="Udostępnij plan tygodnia jako grafikę" aria-label="Udostępnij plan tygodnia jako grafikę">${SHARE}<span>Udostępnij</span></button>` : ''}</div></div>
     <div class="plgrid ${V.mode}">${mob ? '' : tray}<div class="pcal">${body}</div></div>${mob ? tray : ''}`;
   // sterowanie
   app.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { V.mode = b.dataset.pm; render(); });
@@ -4759,13 +4765,73 @@ function bindPlanDrag(){
   app.querySelectorAll('[data-drag] img').forEach(im => { im.draggable = false; });
 }
 // karta „Dziś w planie” na stronie głównej
+// udostępnianie planu: dzień (karta „Dziś w planie”) i tydzień (kalendarz)
+document.addEventListener('click', e => { const b = e.target.closest('[data-pshare]'); if(!b) return; e.preventDefault();
+  if(b.dataset.pshare === 'day'){ const t = todayS();
+    openShareImg(() => makePlanImage('day', [t]), `Plan na dziś - ${t}`, 'Grafika z planem słuchania na dziś', 'Plan na dziś'); }
+  else { const ws = b.dataset.ws, days = [...Array(7)].map((_, i) => addDays(ws, i));
+    openShareImg(() => makePlanImage('week', days), `Plan na tydzień - ${ws}`, 'Grafika z planem słuchania na tydzień', 'Plan na tydzień'); }
+});
+async function makePlanImage(kind, days){
+  const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
+  const D = days.map(d => ({d, ids:planOn(d).map(p => p.album_id).filter(id => S.albums.has(id))}));
+  const all = D.flatMap(x => x.ids), covers = new Map(await Promise.all([...new Set(all)].map(async id => [id, await safeCover(S.albums.get(id).cover_url)])));
+  const logo = await safeCover(new URL('icon-192.png', location.href).href);
+  const W = 1080, P = 64, day = kind === 'day', t = todayS();
+  const cs = day ? 150 : 104, rowH = cs + (day ? 34 : 22), dayHead = 0, emptyH = 58, headH = 300;
+  let H = headH + 110; for(const x of D) H += day ? x.ids.length * rowH : (x.ids.length ? Math.max(x.ids.length * rowH, 150) + 16 : emptyH);
+  if(day && !all.length) H += 120;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f1412'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W * .9, 0, 0, W * .9, 0, W * 1.1); g.addColorStop(0, '#22c55e55'); g.addColorStop(.5, '#14532d22'); g.addColorStop(1, '#0f141200'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const d0 = dOf(days[0]), d6 = dOf(days[days.length - 1]);
+  const sub = day ? d0.toLocaleDateString('pl-PL', {weekday:'long', day:'numeric', month:'long'})
+    : `${d0.getDate()} ${d0.getMonth() === d6.getMonth() ? '' : MON_GEN[d0.getMonth()] + ' '}- ${d6.getDate()} ${MON_GEN[d6.getMonth()]} ${d6.getFullYear()}`;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#86efac'; ctx.font = `600 30px ${F}`; ctx.fillText(pname(S.user.id), P, P + 30);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(day ? 'Plan na dziś' : 'Plan na tydzień', P, P + 128);
+  ctx.fillStyle = '#a3b3aa'; ctx.font = `500 32px ${F}`; ctx.fillText(sub.charAt(0).toUpperCase() + sub.slice(1) + ` · ${all.length} ${pl(all.length, 'album', 'albumy', 'albumów')}`, P, P + 180);
+  let y = headH;
+  const albumRow = (id, y) => { const a = S.albums.get(id), cx = day ? P : P + 150, cy = y + (rowH - cs) / 2;
+    ctx.save(); rrect(ctx, cx, cy, cs, cs, day ? 16 : 12); ctx.clip();
+    const im = covers.get(id);
+    if(im) ctx.drawImage(im, cx, cy, cs, cs); else { const gg = ctx.createLinearGradient(cx, cy, cx + cs, cy + cs); gg.addColorStop(0, '#8f96a3'); gg.addColorStop(1, '#4d535e'); ctx.fillStyle = gg; ctx.fillRect(cx, cy, cs, cs);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 ${Math.round(cs / 2.4)}px ${F}`; ctx.textAlign = 'center'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), cx + cs / 2, cy + cs / 2 + cs / 7); ctx.textAlign = 'left'; }
+    ctx.restore();
+    const tx = cx + cs + 30, tw = W - P - tx, mid = cy + cs / 2;
+    ctx.fillStyle = '#ffffff'; ctx.font = `700 ${day ? 42 : 34}px ${F}`; ctx.fillText(wrapLines(ctx, a.title, tw, 1)[0] || '', tx, mid - (day ? 14 : 8));
+    ctx.fillStyle = '#b5c2ba'; ctx.font = `500 ${day ? 32 : 27}px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, tw, 1)[0] || '', tx, mid + (day ? 28 : 26));
+    const meta = [a.year, a.type, S.hasGenre && a.genre ? genresOf(a.genre).join(', ') : ''].filter(Boolean).join(' · ');
+    if(meta){ ctx.fillStyle = '#7d8b83'; ctx.font = `500 ${day ? 25 : 22}px ${F}`; ctx.fillText(wrapLines(ctx, meta, tw, 1)[0] || '', tx, mid + (day ? 66 : 56)); }
+  };
+  if(day){ if(!all.length){ ctx.fillStyle = '#7d8b83'; ctx.font = `500 34px ${F}`; ctx.fillText('Na dziś nic nie zaplanowano.', P, y + 60); y += 120; }
+    D[0].ids.forEach(id => { albumRow(id, y); y += rowH; }); }
+  else for(const x of D){ const dd = dOf(x.d), isT = x.d === t, w = WD[(dd.getDay() + 6) % 7], lab = w.charAt(0).toUpperCase() + w.slice(1);
+    if(!x.ids.length){
+      ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(P, y, W - 2 * P, 2);
+      ctx.fillStyle = isT ? '#4ade80' : '#5f6b64'; ctx.font = `700 28px ${F}`; ctx.fillText(`${lab} ${dd.getDate()}`, P, y + 38);
+      ctx.fillStyle = '#4b5550'; ctx.font = `500 26px ${F}`; ctx.fillText('-', P + 150, y + 38); y += emptyH; continue; }
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(P, y, W - 2 * P, 2);
+    // dzień w lewej kolumnie, albumy obok
+    ctx.fillStyle = isT ? '#4ade80' : '#ffffff'; ctx.font = `800 34px ${F}`; ctx.fillText(lab, P, y + 50);
+    ctx.font = `800 52px ${F}`; ctx.fillText(String(dd.getDate()), P, y + 104);
+    if(isT){ ctx.fillStyle = '#4ade80'; ctx.font = `700 22px ${F}`; ctx.fillText('dziś', P, y + 134); }
+    const y0 = y; x.ids.forEach(id => { albumRow(id, y + 6); y += rowH; }); y = Math.max(y, y0 + 150) + 16; }
+  const fy = H - 64; ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(P, fy - 40, W - 2 * P, 2);
+  if(logo){ ctx.save(); rrect(ctx, P, fy - 18, 44, 44, 11); ctx.clip(); ctx.drawImage(logo, P, fy - 18, 44, 44); ctx.restore(); }
+  ctx.textAlign = 'left'; ctx.font = `800 30px ${F}`; ctx.fillStyle = '#3fbf60'; const n1 = (CONFIG.SITE_NAME || '').split(' ')[0] || '';
+  ctx.fillText(n1, P + (logo ? 58 : 0), fy + 14); const w1 = ctx.measureText(n1 + ' ').width;
+  ctx.fillStyle = '#ffffff'; ctx.fillText((CONFIG.SITE_NAME || '').split(' ').slice(1).join(' '), P + (logo ? 58 : 0) + w1, fy + 14);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText('plan słuchania', W - P, fy + 12);
+  return new Promise(res => c.toBlob(b => res({blob:b, missing:0}), 'image/png'));
+}
 function planTodayHtml(inner){
   if(!S.plan) return '';
   const L = planOn(todayS()); if(!L.length) return '';
-  if(inner) return `<div class="ptodayin only-m"><div class="pti-h"><b>${CAL}Dziś w planie</b><a class="link small" href="#/plan">Kalendarz →</a></div>
+  if(inner) return `<div class="ptodayin only-m"><div class="pti-h"><b>${CAL}Dziś w planie</b><span class="pti-r"><button type="button" class="pshare" data-pshare="day" aria-label="Udostępnij plan na dziś jako grafikę" title="Udostępnij grafikę">${SHARE}</button><a class="link small" href="#/plan">Kalendarz →</a></span></div>
     ${L.map(p => { const a = S.albums.get(p.album_id), r = myRating(a.id);
       return `<a class="arch" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><span><b>${esc(a.title)}</b></span><span class="muted">${esc(a.artist)}</span></div>${r ? `<span class="psc2" style="background:${col(Math.round(r.score))}">${isHidden(r) ? '🔒' : num(r.score)}</span>` : ''}</a>`; }).join('')}</div>`;
-  return `<section class="card ptodaycard only-d"><div class="shead"><h2>Dziś w planie</h2><a class="link small" href="#/plan">Kalendarz →</a></div>
+  return `<section class="card ptodaycard only-d"><div class="shead"><h2>Dziś w planie</h2><span class="pti-r"><button type="button" class="pshare" data-pshare="day" aria-label="Udostępnij plan na dziś jako grafikę" title="Udostępnij grafikę">${SHARE}</button><a class="link small" href="#/plan">Kalendarz →</a></span></div>
     ${L.map(p => { const a = S.albums.get(p.album_id), r = myRating(a.id);
       return `<a class="arch" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><span><b>${esc(a.title)}</b></span><span class="muted">${esc(a.artist)}</span></div>${r ? `<span class="psc2" style="background:${col(Math.round(r.score))}">${isHidden(r) ? '🔒' : num(r.score)}</span>` : ''}</a>`; }).join('')}</section>`;
 }
