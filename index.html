@@ -468,6 +468,11 @@ main.planw{max-width:1400px}
 .pshare{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--muted);min-height:0;cursor:pointer}
 .pshare svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pshare:hover{color:var(--accent);border-color:var(--accent)}
 .pshare-w{display:inline-flex;gap:7px;width:auto;height:36px;padding:0 12px;margin-left:4px;font-weight:650;font-size:13.5px;color:var(--text)}
+.psheet{width:min(440px,100%);gap:14px}
+.psdays{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.psd{height:46px;min-height:0;padding:0 4px;border-radius:12px;font-weight:650;font-size:14px;background:var(--soft);border:1px solid var(--line);color:var(--text)}
+.psd.big{grid-column:span 2;font-size:15.5px}.psd.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.psother{display:grid;gap:6px}.psrow{display:flex;gap:8px}.psrow input{flex:1;min-width:0}
 .pti-r{display:inline-flex;align-items:center;gap:10px}
 @media (max-width:720px){.pshare-w span{display:none}.pshare-w{width:36px;padding:0;justify-content:center}}
 .pnav{margin-left:auto;display:flex;align-items:center;gap:8px}.pnav b{font-size:15.5px;min-width:150px;text-align:center}
@@ -810,6 +815,7 @@ main.feedw{max-width:780px}
 @media (max-width:820px){.cols .rate{order:-1}}
 @keyframes pop{50%{transform:scale(1.3)}}
 .listen{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.listen .aoty{align-self:center;margin-left:6px;font-size:12.5px;font-weight:600;color:var(--muted);text-decoration:none;letter-spacing:.2px}.listen .aoty:hover{color:var(--text);text-decoration:underline}
 .lk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
 .lk i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .lk .pl{width:18px;height:18px;flex:none}
@@ -1619,13 +1625,13 @@ const flagEmoji = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch
 // obrazek zamiast emoji - flagi-emoji nie działają na Windowsie
 const flagsHtml = v => ccList(v).map(c => flagHtml(c)).join('');
 const flagHtml = c => c ? `<img class="flag" src="https://flagcdn.com/${c.toLowerCase()}.svg" alt="${flagEmoji(c)}" title="${esc(COUNTRY_N[c] || c)}" loading="lazy">` : '';
-// kilka gatunków w jednym polu, oddzielone przecinkami: "Alt-pop, Rap" (max 3, razem do 40 znaków)
+// kilka gatunków w jednym polu, oddzielone przecinkami: "Alt-pop, Rap" (max 3, razem do 100 znaków)
 const genresOf = v => String((v && v.genre !== undefined ? v.genre : v) || '').split(',').map(x => x.trim()).filter(Boolean);
 function genreNorm(v){
   const out = [], seen = new Set();
   for(const g of String(v || '').split(/\s*[,;]\s*/)){ const t = g.trim().replace(/\s+/g, ' '); if(!t || seen.has(simp(t))) continue; seen.add(simp(t)); out.push(t); }
-  let r = out.slice(0, 3).join(', '); while(r.length > 40 && r.includes(', ')) r = r.slice(0, r.lastIndexOf(', '));
-  return r.slice(0, 40) || null;
+  let r = out.slice(0, 3).join(', '); while(r.length > 100 && r.includes(', ')) r = r.slice(0, r.lastIndexOf(', '));
+  return r.slice(0, 100) || null;
 }
 const usedGenres = () => { const m = new Map(); for(const a of S.albums.values()) for(const g of genresOf(a.genre)){ const k = simp(g), x = m.get(k) || {name:g, n:0}; x.n++; m.set(k, x); }
   return [...m.values()].sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, 'pl')); };
@@ -1643,7 +1649,7 @@ function listenLinks(a){
   const q = encodeURIComponent(a.artist + ' ' + a.title);
   return `<div class="listen">${[['Spotify','#1db954',`https://open.spotify.com/search/${q}`],['Apple Music','#fa2d48',`https://music.apple.com/pl/search?term=${q}`],
     ['YouTube Music','#ff0000',`https://music.youtube.com/search?q=${q}`]]
-    .map(([l, c, u]) => `<a class="lk" href="${u}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M8 6.2v7.6l6-3.8z" fill="${l === 'Spotify' ? '#000' : '#fff'}"/></svg>${l}</a>`).join('')}</div>`;
+    .map(([l, c, u]) => `<a class="lk" href="${u}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M8 6.2v7.6l6-3.8z" fill="${l === 'Spotify' ? '#000' : '#fff'}"/></svg>${l}</a>`).join('')}<a class="aoty" href="https://www.albumoftheyear.org/search/?q=${q}" target="_blank" rel="noopener" title="Szukaj tego albumu na Album of the Year">AOTY ↗</a></div>`;
 }
 // dwa skrzyżowane miecze (Pojedynek albumów)
 const SWORDS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg>';
@@ -2358,7 +2364,7 @@ function drawGenrePanel(a){
     + (custom.length ? `<div class="ggrp"><span>Wpisane przez Was</span>${custom.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '');
   const cOpts = cur => `<option value="">- nie wiem -</option>` + [...COUNTRIES].sort((x, y) => x[1].localeCompare(y[1], 'pl')).map(([c, n]) => `<option value="${c}" ${c === cur ? 'selected' : ''}>${flagEmoji(c)} ${n}</option>`).join('');
   box.innerHTML = `<div class="gpanel">
-    ${S.hasGenre ? `<label>Gatunek <span class="gnote">- możesz wybrać do 3, np. Alt-pop, Rap</span><input id="gIn" maxlength="40" value="${esc(a.genre || '')}" placeholder="np. Alt-pop, Rap" autocomplete="off"></label>
+    ${S.hasGenre ? `<label>Gatunek <span class="gnote">- możesz wybrać do 3, np. Alt-pop, Rap</span><input id="gIn" maxlength="100" value="${esc(a.genre || '')}" placeholder="np. Alt-pop, Rap" autocomplete="off"></label>
       <div class="gsug" id="gSug">${sugL.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <button type="button" class="linkbtn" id="gMore" aria-expanded="false">Więcej gatunków ▾</button><div class="gmore" id="gMoreBox" hidden>${moreHtml}</div>
       <span class="muted small">Nie ma na liście? Wpisz własny w polu wyżej.</span>` : ''}
@@ -2369,7 +2375,7 @@ function drawGenrePanel(a){
   const syncChips = () => { if(!gIn) return; const cur = new Set(genresOf(gIn.value).map(simp)); box.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', cur.has(simp(b.dataset.g)))); };
   const togG = g => { const L = genresOf(gIn.value), i = L.findIndex(x => simp(x) === simp(g));
     if(i >= 0) L.splice(i, 1); else { if(L.length >= 3) return toast('Maksymalnie 3 gatunki', true); L.push(g); }
-    const v = L.join(', '); if(v.length > 40) return toast('Za długo - maks. 40 znaków razem', true); gIn.value = v; syncChips(); };
+    const v = L.join(', '); if(v.length > 100) return toast("Za długo - maks. 100 znaków razem", true); gIn.value = v; syncChips(); };
   box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => togG(b.dataset.g));
   if(gIn){ gIn.oninput = syncChips; syncChips(); }
   const gm = document.getElementById('gMore'); if(gm) gm.onclick = () => { const b = document.getElementById('gMoreBox'), op = b.hidden; b.hidden = !op; gm.setAttribute('aria-expanded', op); gm.textContent = op ? 'Mniej ▴' : 'Więcej gatunków ▾'; };
@@ -2482,7 +2488,9 @@ function viewAlbum(arg){
     S.recOpen = S.recOpen === id ? null : id; render(); if(S.recOpen){ const p = document.getElementById('recP'); if(p) p.scrollIntoView({block:'nearest', behavior:'smooth'}); } };
   if(document.getElementById('recP')) bindRecPanel(a);
   const pd = document.getElementById('planD');
-  pd.onclick = () => { try { pd.showPicker(); } catch(e){} };
+  // telefon: iOS wpisuje dzisiejszą datę od razu po otwarciu kalendarza, więc zamiast tego własne okienko z wyborem dnia
+  if(matchMedia('(pointer:coarse)').matches){ pd.style.pointerEvents = 'none'; pd.tabIndex = -1; const pb = document.getElementById('planB'); pb.tabIndex = 0; pb.onclick = () => planSheet(id); }
+  else pd.onclick = () => { try { pd.showPicker(); } catch(e){} };
   pd.onchange = async () => { if(!S.plan){ toast('Plan zadziała po uruchomieniu update10.sql w Supabase', true); return; }
     const v = pd.value; if(!v){ if(planOf(id) && await unPlan(id)){ toast('Usunięto z planu'); render(); } return; }
     if(v < todayS()){ toast('Ten dzień już minął - wybierz dziś albo później', true); pd.value = planOf(id) ? planOf(id).day : ''; return; }
@@ -2580,7 +2588,7 @@ function albumFormHtml(a, isNew){
         <label>Typ<select id="fty">${TYPES.map(t => `<option ${t === (a.type || 'LP') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       </div>
       ${S.hasRel ? `<label>Data premiery (opcjonalnie)<input id="fd" type="date" value="${esc(a.release_date || '')}"></label>` : ''}
-      ${S.hasGenre ? `<label>Gatunek (opcjonalnie, kilka oddziel przecinkiem)<input id="fg" maxlength="40" value="${esc(a.genre || '')}" placeholder="np. Alt-pop, Rap" autocomplete="off"></label>` : ''}
+      ${S.hasGenre ? `<label>Gatunek (opcjonalnie, kilka oddziel przecinkiem)<input id="fg" maxlength="100" value="${esc(a.genre || '')}" placeholder="np. Alt-pop, Rap" autocomplete="off"></label>` : ''}
       <label>Okładka - link do obrazka (https://…)<input id="fc" value="${esc(a.cover_url || '')}" placeholder="wklej link albo wgraj plik poniżej"></label>
       <div class="preview"><span id="fcp">${coverHtml(a, 'c64')}</span>
         <label style="flex:1">albo wgraj plik z komputera / telefonu<input type="file" id="ff" accept="image/*"></label></div>
@@ -3239,15 +3247,15 @@ function mapB(x, c = 80){
   return 100;
 }
 /* ----- kalkulator oceny (suwaki) ----- */
-const CALC_DEF = {bonus:0.3, kara:0.15, frac:25, center:80, stretch:100, mode:'B'};
+const CALC_DEF = {bonus:0.3, kara:0.15, frac:25, center:80, stretch:100};
 function calcCfg(){ if(!S.calc){ let v = {}; try { v = JSON.parse(localStorage.getItem('oceny_calc') || '{}') || {}; } catch(e){} S.calc = Object.assign({}, CALC_DEF, v); } return S.calc; }
 function calcSave(){ try { localStorage.setItem('oceny_calc', JSON.stringify(S.calc)); } catch(e){} }
-function calcAnchors(c, mode){
-  if(mode === 'A') return [[0,0],[60,55],[c-12,c-16],[c-6,c-9],[c-2,c-4],[c,c],[c+2,c+4],[c+4,c+7],[c+6,c+9],[c+8,c+11],[95,97],[100,100]];
-  return [[0,0],[50,40],[60,50],[c-12,c-20],[c-6,c-12],[c-2,c-6],[c,c-3],[c+2,c+1],[c+4,c+6],[c+6,c+9],[c+8,c+11],[95,97],[100,100]];
+// przelicznik symetryczny wokół środka
+function calcAnchors(c){
+  return [[0,0],[60,55],[c-12,c-16],[c-6,c-9],[c-2,c-4],[c,c],[c+2,c+4],[c+4,c+7],[c+6,c+9],[c+8,c+11],[95,97],[100,100]];
 }
 function calcMap(x){
-  const C = calcCfg(), A = calcAnchors(C.center, C.mode); let y = 100;
+  const C = calcCfg(), A = calcAnchors(C.center); let y = 100;
   for(let i = 0; i < A.length - 1; i++) if(x <= A[i + 1][0]){ const [x0, y0] = A[i], [x1, y1] = A[i + 1]; y = y0 + (x - x0) * (y1 - y0) / (x1 - x0); break; }
   return x + (C.stretch / 100) * (y - x);
 }
@@ -3335,7 +3343,6 @@ function drawCalc(a){
     </div>
     <div>
       ${Object.entries(SL).map(([k, v]) => `<div class="cset"><label for="cs-${k}">${v.l}</label><input type="range" id="cs-${k}" min="${v.min}" max="${v.max}" step="${v.step}" value="${C[k]}"><output id="co-${k}">${v.f(C[k])}</output></div>`).join('')}
-      <div class="cset"><label for="cs-mode">Przelicznik</label><select id="cs-mode" style="grid-column:1/3"><option value="B" ${C.mode === 'B' ? 'selected' : ''}>B: obniżony środek (mniej ocen 80+)</option><option value="A" ${C.mode === 'A' ? 'selected' : ''}>A: symetryczny</option></select></div>
       <div id="cchW">${calcChart(d.res)}</div>
       <div class="btns"><button type="button" id="creset">Przywróć domyślne</button><span class="note" style="margin:0">Ustawienia zapamiętują się na tym urządzeniu.</span></div>
     </div></div>`;
@@ -3343,7 +3350,6 @@ function drawCalc(a){
   const tx = document.getElementById('ctxt'); if(tx) tx.oninput = () => { S.calcText[a.id] = tx.value; refreshCalc(a); };
   for(const k of Object.keys(SL)){ const el = document.getElementById('cs-' + k);
     el.oninput = () => { C[k] = parseFloat(el.value); document.getElementById('co-' + k).textContent = SL[k].f(C[k]); calcSave(); refreshCalc(a); }; }
-  document.getElementById('cs-mode').onchange = e => { C.mode = e.target.value; calcSave(); refreshCalc(a); };
   document.getElementById('creset').onclick = () => { S.calc = Object.assign({}, CALC_DEF); calcSave(); drawCalc(a); refreshCalc(a); };
   bindPut();
 }
@@ -4450,7 +4456,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v92'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v95'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -4824,6 +4830,27 @@ async function makePlanImage(kind, days){
   ctx.fillStyle = '#ffffff'; ctx.fillText((CONFIG.SITE_NAME || '').split(' ').slice(1).join(' '), P + (logo ? 58 : 0) + w1, fy + 14);
   ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText('plan słuchania', W - P, fy + 12);
   return new Promise(res => c.toBlob(b => res({blob:b, missing:0}), 'image/png'));
+}
+function planSheet(id){
+  if(!S.plan){ toast('Plan zadziała po uruchomieniu update10.sql w Supabase', true); return; }
+  const cur = planOf(id), t = todayS(), a = S.albums.get(id);
+  const days = [...Array(14)].map((_, i) => addDays(t, i));
+  const lab = (d, i) => i === 0 ? 'Dziś' : i === 1 ? 'Jutro' : WD[(dOf(d).getDay() + 6) % 7] + ' ' + dOf(d).getDate() + '.' + String(dOf(d).getMonth() + 1).padStart(2, '0');
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal psheet" role="dialog" aria-modal="true" aria-label="Zaplanuj odsłuch">
+    <div class="shead" style="margin:0"><h2 style="margin:0">Kiedy posłuchasz?</h2><button type="button" class="link" data-x>Zamknij</button></div>
+    <div class="muted small">${esc(a.title)} - ${esc(a.artist)}${cur ? ` · teraz: ${esc(pDayLabel(cur.day))}` : ''}</div>
+    <div class="psdays">${days.map((d, i) => `<button type="button" class="psd ${cur && cur.day === d ? 'on' : ''} ${i < 2 ? 'big' : ''}" data-d="${d}">${lab(d, i)}</button>`).join('')}</div>
+    <div class="psother"><label class="small muted" for="psDate">Inny dzień</label><div class="psrow"><input type="date" id="psDate" min="${t}" value="${cur && cur.day > addDays(t, 13) ? cur.day : ''}"><button type="button" class="btn-p sm" id="psSave">Zaplanuj</button></div></div>
+    ${cur ? '<button type="button" class="btn-d sm" id="psDel">Usuń z planu</button>' : ''}</div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]')) close(); };
+  const go = async d => { if(!d) return toast('Wybierz dzień', true); if(d < t) return toast('Ten dzień już minął - wybierz dziś albo później', true);
+    if(await setPlan(id, d)){ close(); toast(`Zaplanowano na ${pDayLabel(d)}`); render(); } };
+  bg.querySelectorAll('[data-d]').forEach(b => b.onclick = () => go(b.dataset.d));
+  bg.querySelector('#psSave').onclick = () => go(bg.querySelector('#psDate').value);
+  const del = bg.querySelector('#psDel'); if(del) del.onclick = async () => { if(await unPlan(id)){ close(); toast('Usunięto z planu'); render(); } };
 }
 function planTodayHtml(inner){
   if(!S.plan) return '';
