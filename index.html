@@ -3084,26 +3084,43 @@ function showNews(){
 }
 /* ----- ulubione piosenki (★ w trackliście) - okienko z profilu ----- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-favs]'); if(b){ e.preventDefault(); openFavSongs(b.dataset.favs); } });
-async function openFavSongs(uid){
+// po wejściu w album z listy i cofnięciu - okienko wraca (z tym samym przewinięciem)
+window.addEventListener('hashchange', () => { const F = S.favBack; if(!F) return;
+  if(location.hash === F.hash){ S.favBack = null; setTimeout(() => openFavSongs(F.uid, F.scroll), 60); }
+  else if(!/^#\/album\//.test(location.hash)) S.favBack = null; });
+async function openFavSongs(uid, scrollTo){
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal favm" role="dialog" aria-modal="true" aria-labelledby="favT"><div class="shead" style="margin:0"><h2 id="favT" style="margin:0"><span class="favst">${STAR}</span>Ulubione piosenki</h2><button type="button" class="link" data-x>Zamknij</button></div>
     <div class="muted small">${uid === S.user.id ? 'Utwory, którym dałeś ★ w trackliście albumu' : esc(pname(uid)) + ' - utwory oznaczone ★'}</div><div class="favl"><div class="muted small" style="padding:20px 0">Wczytuję…</div></div></div>`;
   document.body.appendChild(bg);
   const close = () => { bg.remove(); document.removeEventListener('keydown', k); }, k = e => { if(e.key === 'Escape') close(); };
-  document.addEventListener('keydown', k); bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]') || e.target.closest('a[href]')) close(); };
+  document.addEventListener('keydown', k);
+  bg.onclick = e => { const a = e.target.closest('a[href]');
+    if(a) S.favBack = {uid, hash:location.hash, scroll:bg.querySelector('.favl').scrollTop};
+    if(e.target === bg || e.target.closest('[data-x]') || a) close(); };
   const box = bg.querySelector('.favl');
-  const { data, error } = await sb.from('track_ratings').select('album_id,position,score,updated_at').eq('user_id', uid).eq('fav', true).limit(1000);
-  if(error){ box.innerHTML = `<div class="err">${esc(errMsg(error))}</div>`; return; }
-  const rows = (data || []).filter(r => S.albums.has(Number(r.album_id)));
+  S.favCache = S.favCache || {};
+  let C = S.favCache[uid];
+  if(!C || Date.now() - C.at > 120000){
+    const { data, error } = await sb.from('track_ratings').select('album_id,position,score,updated_at').eq('user_id', uid).eq('fav', true).limit(1000);
+    if(error){ box.innerHTML = `<div class="err">${esc(errMsg(error))}</div>`; return; }
+    C = S.favCache[uid] = {at:Date.now(), rows:data || [], titles:null}; }
+  const rows = C.rows.filter(r => S.albums.has(Number(r.album_id)));
   if(!rows.length){ box.innerHTML = `<div class="empty">${uid === S.user.id ? 'Nie masz jeszcze ulubionych piosenek - kliknij ★ przy utworze w trackliście albumu.' : 'Brak ulubionych piosenek.'}</div>`; return; }
-  const ids = [...new Set(rows.map(r => Number(r.album_id)))], titles = new Map();
-  for(let i = 0; i < ids.length; i += 150){ const { data:t } = await sb.from('tracks').select('album_id,position,title').in('album_id', ids.slice(i, i + 150));
-    (t || []).forEach(x => titles.set(Number(x.album_id) + '|' + x.position, x.title)); }
+  const ids = [...new Set(rows.map(r => Number(r.album_id)))];
+  // tytuły: po 40 albumów i stronami po 1000 wierszy (Supabase zwraca max 1000 naraz - wcześniej część tytułów się nie mieściła)
+  if(!C.titles){ const titles = new Map();
+    for(let i = 0; i < ids.length; i += 40){ const chunk = ids.slice(i, i + 40);
+      for(let from = 0; ; from += 1000){ const { data:t, error } = await sb.from('tracks').select('album_id,position,title').in('album_id', chunk).order('album_id').order('position').range(from, from + 999);
+        if(error) break; (t || []).forEach(x => titles.set(Number(x.album_id) + '|' + x.position, x.title)); if(!t || t.length < 1000) break; } }
+    C.titles = titles; }
+  const titles = C.titles;
   if(!bg.isConnected) return;
   // pogrupowane po albumie, najnowsze gwiazdki na górze
   const by = new Map(); for(const r of rows){ const id = Number(r.album_id), g = by.get(id) || {id, last:'', L:[]}; g.L.push(r); if((r.updated_at || '') > g.last) g.last = r.updated_at || ''; by.set(id, g); }
   const G = [...by.values()].sort((a, b) => b.last.localeCompare(a.last));
   bg.querySelector('#favT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${rows.length}</span>`);
+  setTimeout(() => { if(scrollTo) box.scrollTop = scrollTo; }, 0);
   box.innerHTML = G.map(g => { const a = S.albums.get(g.id);
     return `<div class="favg"><a class="favh" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span></a>
       ${g.L.sort((x, y) => x.position - y.position).map(r => `<div class="favr"><span class="n">${r.position}</span><span class="t">${esc(titles.get(g.id + '|' + r.position) || 'Utwór ' + r.position)}</span>${r.score != null ? badge(r.score, 'sm') : '<span></span>'}</div>`).join('')}</div>`; }).join('');
@@ -3573,7 +3590,7 @@ async function toggleFavTrack(a, pos){
   try { return await trQueue(() => toggleFavTrack_(a, pos)); }
   catch(e){ console.error(e); toast('Nie udało się zapisać - sprawdź internet i spróbuj jeszcze raz', true); }
 }
-async function toggleFavTrack_(a, pos){
+async function toggleFavTrack_(a, pos){ S.favCache = null;
   const T = await trackData(a), uid = S.user.id; if(!T || T.state !== 'ok') throw new Error('brak tracklisty');
   const mine = T.ratings.filter(r => r.user_id === uid);
   const cur = mine.find(r => r.position === pos), on = !(cur && cur.fav);
@@ -4495,7 +4512,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v96'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v97'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
