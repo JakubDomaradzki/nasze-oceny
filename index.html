@@ -269,9 +269,21 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .gpanel{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-6px 0 18px;max-width:460px}
 .gpanel label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.gpanel .btns{align-items:center}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsep{margin:0 5px;color:var(--muted)}.gnote{font-weight:500}
-.pstats>a.duelgo{align-self:center;display:grid;place-items:center;width:52px;height:52px;padding:0;margin:0 -6px 0 0;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
-.pstats>a.duelgo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pstats>a.duelgo:hover{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.pstats>.duelgo.favgo{color:#e0a800;cursor:pointer;min-height:0}.pstats>.duelgo.favgo svg{fill:#f5b301;stroke:#f5b301;stroke-width:1.4}
+.pstats>.duelgo.favgo:hover{color:#f5b301;border-color:#f5b301}
+.pstats>.duelgo+.duelgo{margin-left:-18px}
+.favm{width:min(520px,100%);gap:10px;max-height:min(84vh,760px)}
+.favm h2{display:flex;align-items:center;gap:8px}.favst svg{width:22px;height:22px;fill:#f5b301;stroke:#f5b301;stroke-width:1.4;stroke-linejoin:round;display:block}
+.favl{overflow:auto;margin:0 -6px;padding:0 6px}
+.favg{padding:10px 0;border-bottom:1px solid var(--line)}.favg:last-child{border-bottom:0}
+.favh{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;color:inherit;text-decoration:none;margin-bottom:4px}
+.favh>span{display:grid;min-width:0}.favh b,.favh span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favh span span{color:var(--muted);font-size:13px}
+.favr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.favr .n{text-align:center;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}.favr .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.favr .t::before{content:"★ ";color:#f5b301}
+.pstats>.duelgo{align-self:center;display:grid;place-items:center;width:52px;height:52px;padding:0;margin:0 -6px 0 0;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.pstats>.duelgo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pstats>.duelgo:hover{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .duelw{max-width:760px;margin:0 auto}.duelstart{display:grid;gap:12px;justify-items:start}
 .duelhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.duelhead h1{margin-bottom:6px}
 .duelbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 18px}.duelbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
@@ -1658,6 +1670,7 @@ const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2
 const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg>';
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5-7.5-4z"/></svg>';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.5-9.6-9.2C.9 7.6 3.3 4 6.9 4c2.1 0 3.7 1.1 5.1 3 1.4-1.9 3-3 5.1-3 3.6 0 6 3.6 4.5 7.3-2 4.7-9.6 9.2-9.6 9.2z"/></svg>';
 
 /* ulubione i do posłuchania */
@@ -3069,6 +3082,32 @@ function showNews(){
   bg.querySelector('#newsOk').onclick = done;
   bg.querySelector('#newsOk').focus();
 }
+/* ----- ulubione piosenki (★ w trackliście) - okienko z profilu ----- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-favs]'); if(b){ e.preventDefault(); openFavSongs(b.dataset.favs); } });
+async function openFavSongs(uid){
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal favm" role="dialog" aria-modal="true" aria-labelledby="favT"><div class="shead" style="margin:0"><h2 id="favT" style="margin:0"><span class="favst">${STAR}</span>Ulubione piosenki</h2><button type="button" class="link" data-x>Zamknij</button></div>
+    <div class="muted small">${uid === S.user.id ? 'Utwory, którym dałeś ★ w trackliście albumu' : esc(pname(uid)) + ' - utwory oznaczone ★'}</div><div class="favl"><div class="muted small" style="padding:20px 0">Wczytuję…</div></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); }, k = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', k); bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]') || e.target.closest('a[href]')) close(); };
+  const box = bg.querySelector('.favl');
+  const { data, error } = await sb.from('track_ratings').select('album_id,position,score,updated_at').eq('user_id', uid).eq('fav', true).limit(1000);
+  if(error){ box.innerHTML = `<div class="err">${esc(errMsg(error))}</div>`; return; }
+  const rows = (data || []).filter(r => S.albums.has(Number(r.album_id)));
+  if(!rows.length){ box.innerHTML = `<div class="empty">${uid === S.user.id ? 'Nie masz jeszcze ulubionych piosenek - kliknij ★ przy utworze w trackliście albumu.' : 'Brak ulubionych piosenek.'}</div>`; return; }
+  const ids = [...new Set(rows.map(r => Number(r.album_id)))], titles = new Map();
+  for(let i = 0; i < ids.length; i += 150){ const { data:t } = await sb.from('tracks').select('album_id,position,title').in('album_id', ids.slice(i, i + 150));
+    (t || []).forEach(x => titles.set(Number(x.album_id) + '|' + x.position, x.title)); }
+  if(!bg.isConnected) return;
+  // pogrupowane po albumie, najnowsze gwiazdki na górze
+  const by = new Map(); for(const r of rows){ const id = Number(r.album_id), g = by.get(id) || {id, last:'', L:[]}; g.L.push(r); if((r.updated_at || '') > g.last) g.last = r.updated_at || ''; by.set(id, g); }
+  const G = [...by.values()].sort((a, b) => b.last.localeCompare(a.last));
+  bg.querySelector('#favT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${rows.length}</span>`);
+  box.innerHTML = G.map(g => { const a = S.albums.get(g.id);
+    return `<div class="favg"><a class="favh" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span></a>
+      ${g.L.sort((x, y) => x.position - y.position).map(r => `<div class="favr"><span class="n">${r.position}</span><span class="t">${esc(titles.get(g.id + '|' + r.position) || 'Utwór ' + r.position)}</span>${r.score != null ? badge(r.score, 'sm') : '<span></span>'}</div>`).join('')}</div>`; }).join('');
+}
 function viewPerson(id){
   const p = S.profiles.get(id);
   if(!p){ app.innerHTML = '<div class="card">Nie ma takiej osoby.</div>'; return; }
@@ -3096,7 +3135,7 @@ function viewPerson(id){
   app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats">${isMe ? `<a class="duelgo" href="#/gra" title="Pojedynek albumów - wybierz lepszy z pary" aria-label="Pojedynek albumów">${SWORDS}</a>` : ''}<a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats">${isMe ? `<a class="duelgo" href="#/gra" title="Pojedynek albumów - wybierz lepszy z pary" aria-label="Pojedynek albumów">${SWORDS}</a>` : ''}<button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -4456,7 +4495,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v95'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v96'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
