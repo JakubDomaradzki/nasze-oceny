@@ -481,6 +481,13 @@ main.planw{max-width:1400px}
 .ptop .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:3px}
 .ptop .seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-weight:650;font-size:13.5px;color:var(--muted)}
 .ptop .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lchance{margin:-4px 0 16px;max-width:560px}
+.lchr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13.5px;color:var(--muted);font-weight:600}
+.lchp{font-weight:800;font-size:13.5px;padding:2px 10px;border-radius:999px;color:#fff;font-variant-numeric:tabular-nums}
+.lcht{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#df5235,#dcae1d 50%,#3fa64d)}
+.lcht::after{content:"";position:absolute;inset:0;border-radius:99px;background:var(--soft);opacity:.78;clip-path:inset(0 0 0 var(--p))}
+.lchk{position:absolute;top:50%;left:var(--p);width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--c);transform:translate(-50%,-50%);z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lcha{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);opacity:.85;margin-top:5px}
 .pshare{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--muted);min-height:0;cursor:pointer}
 .pshare svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pshare:hover{color:var(--accent);border-color:var(--accent)}
 .pshare-w{display:inline-flex;gap:7px;width:auto;height:36px;padding:0 12px;margin-left:4px;font-weight:650;font-size:13.5px;color:var(--text)}
@@ -1589,6 +1596,41 @@ function compat(u1, u2){
 const pctCol = p => p == null ? 'var(--none)' : p >= 70 ? 'var(--g)' : p >= 50 ? 'var(--y)' : 'var(--r)'; // te same progi co oceny
 const pctBadge = (c, cls = 'sm') => `<span class="score ${cls}${pctCol(c.pct) === 'var(--y)' ? ' yl' : ''}" style="background:${pctCol(c.pct)}" title="${c.n} wspólnych albumów">${c.pct == null ? '-' : c.pct + '%'}</span>`;
 const sd = a => { if(a.length < 2) return 0; const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); };
+/* ---------- „Szansa, że Ci się spodoba” (album, którego jeszcze nie oceniłem) ----------
+   przewidywana ocena = średnia ważona z: ocen innych (przesuniętych o to, o ile zwykle oceniam inaczej niż oni,
+   waga = zgodność gustu × liczba wspólnych albumów), mojej średniej dla wykonawcy i dla gatunku.
+   Szansa = prawdopodobieństwo, że wyjdzie powyżej mojej typowej oceny; przy małej liczbie danych bliżej 50%. */
+function likeChance(a){
+  const me = S.user.id; if(myRating(a.id)) return null;
+  const mine = (S.byUser.get(me) || []).filter(r => !isHidden(r) && S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)));
+  if(mine.length < 8) return null;
+  const myVals = mine.map(r => r.score), myMean = myVals.reduce((x, y) => x + y, 0) / myVals.length, mySd = Math.max(6, sd(myVals));
+  const parts = [];
+  for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === me || isHidden(r)) continue;
+    const c = compat(me, r.user_id); if(c.n < 3) continue;
+    const off = c.pairs.reduce((x, p) => x + (p.a - p.b), 0) / c.n, sim = Math.max(0.05, (c.pct || 0) / 100);
+    parts.push({v:r.score + off, w:sim * sim * c.n / (c.n + 6) * 2}); }
+  const ak = artistParts(a.artist).map(simp), aS = mine.filter(r => artistParts(S.albums.get(r.album_id).artist).some(p => ak.includes(simp(p)))).map(r => r.score);
+  if(aS.length) parts.push({v:aS.reduce((x, y) => x + y, 0) / aS.length, w:Math.min(1.6, 0.6 * aS.length)});
+  const gk = genresOf(a.genre).map(simp);
+  if(gk.length){ const gS = mine.filter(r => genresOf(S.albums.get(r.album_id).genre).some(g => gk.includes(simp(g)))).map(r => r.score);
+    if(gS.length >= 3) parts.push({v:gS.reduce((x, y) => x + y, 0) / gS.length, w:Math.min(0.6, 0.1 * gS.length)}); }
+  const W = parts.reduce((x, p) => x + p.w, 0); if(!parts.length || W < 0.15) return null;
+  const pred = parts.reduce((x, p) => x + p.v * p.w, 0) / W;
+  const z = (pred - myMean) / (mySd * 0.85), phi = 1 / (1 + Math.exp(-1.702 * z)); // ≈ rozkład normalny
+  const conf = W / (W + 0.8), pct = 50 + (phi * 100 - 50) * conf;
+  return Math.max(3, Math.min(97, Math.round(pct)));
+}
+const chanceCol = p => { const R = [223,82,53], Y = [220,174,29], G = [63,166,77], mx = (A, B, t) => `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
+  return p < 50 ? mx(R, Y, p / 50) : mx(Y, G, (p - 50) / 50); };
+function chanceHtml(a){
+  if(!me().is_admin) return ''; // na razie tylko admin (test)
+  const p = likeChance(a); if(p == null) return '';
+  const c = chanceCol(p);
+  return `<div class="lchance" style="--p:${p}%;--c:${c}"><div class="lchr"><span>Szansa, że Ci się spodoba</span><span class="lchp" style="background:${c}">${p}%</span></div>
+    <div class="lcht" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Szansa, że Ci się spodoba: ${p}%"><span class="lchk"></span></div>
+    <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
+}
 /* ---------- wykonawcy ---------- */
 const artistParts = a => String(a || '').split(/\s*(?:,|&| x | feat\.? | ft\.? | with )\s*/i).map(x => x.trim()).filter(Boolean);
 const artistAlbums = name => { const k = simp(name); return [...S.albums.values()].filter(a => simp(a.artist) === k || artistParts(a.artist).some(p => simp(p) === k)); };
@@ -2448,6 +2490,7 @@ function viewAlbum(arg){
           <div class="ranks">${pos >= 0 ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
         </div>
       </div>
+      ${chanceHtml(a)}
       ${listenLinks(a)}
       <div class="abtns">
         <button id="lisB" class="ab ${inListen(id) ? 'on' : ''}" aria-pressed="${inListen(id)}">${BOOKMARK}<span>${inListen(id) ? 'Na liście<span class="hide-xs"> do posłuchania</span>' : 'Do posłuchania'}</span></button>
@@ -4516,7 +4559,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v100'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.11 · v102'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
