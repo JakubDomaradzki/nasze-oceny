@@ -426,6 +426,8 @@ tr.cl:hover td{background:var(--soft)}
 .seg button{border:none;border-radius:0;background:transparent;padding:7px 14px;font-weight:600;color:var(--muted)}
 .seg{padding:3px;gap:2px;border-radius:12px;background:var(--soft)}
 .seg button{border-radius:9px!important;padding:6px 14px}
+.seg.seg-xs{padding:2px;gap:1px;border-radius:9px;align-self:center}.seg.seg-xs button{padding:3px 10px;font-size:12.5px;border-radius:7px!important;min-height:0;height:auto;line-height:1.5}
+.topsh{flex-wrap:wrap;gap:8px}.topshr{display:inline-flex;align-items:center;gap:8px}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px var(--line)}
 .av{flex:none;position:relative}
 .av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
@@ -3965,14 +3967,17 @@ function statsYear(tabs){
   // do topki liczą się albumy z min. 3 ocenami (na początku roku, gdy takich nie ma - z mniejszą liczbą)
   let minNote = 3, albums = ranked('albums', 3); while(!albums.length && minNote > 1){ minNote--; albums = ranked('albums', minNote); }
   const singles = ranked('singles', 1), hero = albums[0];
-  const mvA = rankMoves(albums.slice(0, 10), t => ranked('albums', minNote, t)), mvS = rankMoves(singles.slice(0, 5), t => ranked('singles', 1, t));
+  // przełącznik w Top 10: wszystkie / LP / EP
+  const tt = T.topType || 'all', allAlb = albums;
+  if(tt !== 'all'){ albums = allAlb.filter(x => x.a.type === tt); }
+  const mvA = rankMoves(albums.slice(0, 10), t => ranked('albums', minNote, t).filter(x => tt === 'all' || x.a.type === tt)), mvS = rankMoves(singles.slice(0, 5), t => ranked('singles', 1, t));
   const yR = R.filter(r => S.albums.get(r.album_id).year === y);
   const per = [...S.profiles.values()].map(p => { const rs = yR.filter(r => r.user_id === p.id && !isSingle(S.albums.get(r.album_id))).sort((a, b) => b.score - a.score);
     return {p, top:rs[0], n:rs.length, avg:rs.length ? rs.reduce((s, r) => s + r.score, 0) / rs.length : null}; }).filter(x => x.top);
   const actY = R.filter(r => new Date(r.created_at || r.updated_at).getFullYear() === y);
   const act = [...S.profiles.values()].map(p => ({p, n:actY.filter(r => r.user_id === p.id).length})).sort((a, b) => b.n - a.n)[0];
   const gen = per.filter(x => x.n >= 3).sort((a, b) => b.avg - a.avg);
-  const div = albums.filter(x => x.st.n >= 3).map(x => ({...x, sd:sd(x.st.rs.map(r => r.score))})).sort((a, b) => b.sd - a.sd)[0];
+  const div = allAlb.filter(x => x.st.n >= 3).map(x => ({...x, sd:sd(x.st.rs.map(r => r.score))})).sort((a, b) => b.sd - a.sd)[0];
   const added = [...S.albums.values()].filter(a => new Date(a.created_at).getFullYear() === y).length;
   const nm = p => esc(p.display_name || p.username);
   app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i wasza aktywność w tym roku.</p>${tabs}
@@ -3990,7 +3995,7 @@ function statsYear(tabs){
       ${div ? `<div class="tile2"><div class="l">Najbardziej podzielił</div><div class="s" style="margin-top:8px"><a class="link" href="#/album/${div.a.id}">${esc(div.a.title)}</a></div><div class="s muted">rozrzut ±${num(div.sd)}</div></div>` : ''}
     </div>
     <div class="sgrid">
-      <section class="card"><h2>Top 10 albumów ${y}</h2>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
+      <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div style="display:grid;gap:18px;align-content:start">
         <section class="card"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
@@ -3999,6 +4004,10 @@ function statsYear(tabs){
       </div>
     </div>`;
   document.getElementById('sy').onchange = e => { T.year = +e.target.value; render(); };
+  const gts = document.getElementById('gtopShare'); if(gts) gts.onclick = () => {
+    const list = albums.slice(0, 10).map(x => ({album_id:x.a.id, score:x.st.avg, n:x.st.n})), what = tt === 'all' ? 'albumy' : tt === 'LP' ? 'albumy (LP)' : 'EP-ki';
+    openShareImg(() => makeTopImage(y, {list, who:'Cała grupa', sub:`najlepsze ${what} roku wg średniej grupy${minNote > 1 ? ` · min. ${minNote} oceny` : ''}`}), `Top 10 ${y} - grupa`, `Top 10 ${what} ${y} według grupy`, `Top 10 · ${y}`); };
+  bindSeg('ttype', v => { const yy = window.scrollY; T.topType = v; render(); window.scrollTo(0, yy); });
 }
 
 /* ----- strona wykonawcy ----- */
@@ -4233,7 +4242,7 @@ async function makeTopImage(year, o = {}){
   const uid = o.uid || S.user.id, kind = o.kind || 'albums', type = o.type || 'all';
   const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
-  const list = (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
+  const list = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
     .sort((p, q) => q.score - p.score || S.albums.get(p.album_id).title.localeCompare(S.albums.get(q.album_id).title, 'pl')).slice(0, 10);
   const covers = await Promise.all(list.map(r => safeCover(S.albums.get(r.album_id).cover_url)));
   const logo = await safeCover(new URL('icon-192.png', location.href).href);
@@ -4242,10 +4251,10 @@ async function makeTopImage(year, o = {}){
   ctx.fillStyle = '#101215'; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, W); g.addColorStop(0, '#3fbf6044'); g.addColorStop(1, '#10121500'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#9097a3'; ctx.font = `600 30px ${F}`; ctx.fillText(pname(uid), P, P + 30);
+  ctx.fillStyle = '#9097a3'; ctx.font = `600 30px ${F}`; ctx.fillText(o.who || pname(uid), P, P + 30);
   ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(year === 'all' ? `Top ${list.length}` : `Top ${list.length} · ${year}`, P, P + 128);
   const what = kind === 'singles' ? 'single' : {LP:'albumy (LP)', EP:'EP-ki', Inne:'wydania (mixtape, live, kompilacje)'}[type] || 'albumy';
-  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`, P, P + 172);
+  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`, P, P + 172);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
   list.forEach((r, i) => {
     const a = S.albums.get(r.album_id), y = headH + i * rowH, cy = y + rowH / 2, sc = Math.round(r.score);
@@ -4259,7 +4268,7 @@ async function makeTopImage(year, o = {}){
     ctx.restore();
     const tx = cx + cs + 28, tw = W - P - 150 - tx;
     ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `700 36px ${F}`; ctx.fillText(wrapLines(ctx, a.title, tw, 1)[0] || '', tx, cy - 4);
-    ctx.fillStyle = '#a7adb7'; ctx.font = `500 28px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, tw, 1)[0] || '', tx, cy + 34);
+    ctx.fillStyle = '#a7adb7'; ctx.font = `500 28px ${F}`; ctx.fillText(wrapLines(ctx, a.artist + (r.n ? ` · ${ocen(r.n)}` : ''), tw, 1)[0] || '', tx, cy + 34);
     const bw = 112, bh = 76, bx = W - P - bw, by = cy - bh / 2;
     rrect(ctx, bx, by, bw, bh, 16); ctx.fillStyle = SC(sc); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = `800 46px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(sc), bx + bw / 2, cy + 3); ctx.textBaseline = 'alphabetic';
@@ -4559,7 +4568,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.11 · v102'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.12 · v104'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
