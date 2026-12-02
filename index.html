@@ -859,6 +859,7 @@ main.feedw{max-width:780px}
 .tile2 .s{font-size:13px;margin-top:4px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 /* Podsumowanie roku: kolumny albumów i piosenek tej samej wysokości */
+.score.big.exact{font-size:clamp(15px,2.2vw,19px);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .trimsw{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:600}
 .trimsw input{position:absolute;opacity:0;width:1px;height:1px}.trimsw small{font-weight:500}
 .trimsw .trk{flex:none;width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
@@ -1266,6 +1267,16 @@ const badge = (v, cls = '') => { const c = col(v == null ? v : Math.round(v)); r
 function pl(n, one, few, many){ const a = Math.abs(n) % 100, b = a % 10;
   return n === 1 ? one : (b >= 2 && b <= 4 && !(a >= 12 && a <= 14)) ? few : many; }
 const ocen = n => `${n} ${pl(n,'ocena','oceny','ocen')}`;
+// w topkach: gdy zaokrąglona średnia jest taka sama jak u sąsiada, pokaż ją z miejscami po przecinku (tak liczona jest kolejność)
+function tieBadge(avgs, i, cls = ''){
+  const v = avgs[i], R = x => Math.round(x), tie = (avgs[i - 1] != null && R(avgs[i - 1]) === R(v)) || (avgs[i + 1] != null && R(avgs[i + 1]) === R(v));
+  const exact = v.toFixed(2).replace('.', ',');
+  if(!tie) return badge(v, cls).replace('<span class="score', `<span title="Dokładna średnia: ${exact}" class="score`);
+  const f1 = x => x.toFixed(1), same1 = (avgs[i - 1] != null && f1(avgs[i - 1]) === f1(v)) || (avgs[i + 1] != null && f1(avgs[i + 1]) === f1(v));
+  const txt = (same1 ? v.toFixed(2) : v.toFixed(1)).replace('.', ',');
+  const c = col(R(v));
+  return `<span class="score ${cls} exact${c === 'var(--y)' ? ' yl' : ''}" style="background:${c}" title="Dokładna średnia: ${exact} - przy remisie decyduje wynik po przecinku">${txt}</span>`;
+}
 const fmtDate = d => d ? new Date(d).toLocaleDateString('pl-PL') : '';
 function push(map, k, v){ let a = map.get(k); if(!a){ a = []; map.set(k, a); } a.push(v); }
 function parseScore(s){ const v = parseFloat(String(s).trim().replace(',', '.'));
@@ -3998,7 +4009,7 @@ async function fillYearSongs(y, trim){
     const v = o.v.slice().sort((p, q) => p - q).slice(1, -1); return {...o, avg:v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0}; });
   let min = trim ? 5 : 3, top = []; while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1 || trim) break; min--; }
   b.innerHTML = `<h2>Top 10 piosenek ${y}</h2>${top.length ? `<div class="ysrows ${top.length >= 8 ? 'fill' : ''}">` + top.map((o, i) => { const a = S.albums.get(o.aid);
-      return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span><small><button type="button" class="whob" data-whot="${o.aid}|${o.pos}" aria-expanded="false">${ocen(o.n)} <i>▾</i></button></small></span><span class="r2">${badge(o.avg, 'big')}</span></a>`; }).join('') + '</div>'
+      return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span><small><button type="button" class="whob" data-whot="${o.aid}|${o.pos}" aria-expanded="false">${ocen(o.n)} <i>▾</i></button></small></span><span class="r2">${tieBadge(top.map(z => z.avg), i, 'big')}</span></a>`; }).join('') + '</div>'
     + `<p class="note">Piosenki z wydawnictw z ${y} roku${min > 1 ? `, z min. ${min} ocenami` : ''}${trim ? ', średnia bez najwyższej i najniższej oceny' : ''}. Więcej w zakładce <a class="link" href="#/statystyki/piosenki">Piosenki</a>.</p>` : `<div class="empty">${trim ? 'Brak piosenek z min. 5 ocenami w tym roku.' : 'Brak ocen piosenek z tego roku.'}</div>`}`;
 }
 function statsYear(tabs){
@@ -4046,7 +4057,7 @@ function statsYear(tabs){
     </div>
     ${me().is_admin ? `<label class="trimsw"><input type="checkbox" id="trimT" ${trim ? 'checked' : ''}><span class="trk" aria-hidden="true"></span><span>Bez skrajnych ocen <small class="muted">- odrzuca najwyższą i najniższą ocenę, min. 5 ocen · widzisz tylko Ty</small></span></label>` : ''}
     <div class="sgrid ysg">
-      <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
+      <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${trim ? 'Albumy z min. 5 ocenami, średnia bez najwyższej i najniższej oceny.' : `${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}`}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div class="ysgr">
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
@@ -4622,7 +4633,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '02.12 · v109'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '02.12 · v110'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
