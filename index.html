@@ -3879,6 +3879,7 @@ async function statsSongs(tabs){
     const aid = Number(r.album_id), k = aid + '|' + r.position, t = titles.get(k);
     if(!t || !S.albums.has(aid)) continue;
     if(who !== 'all' && r.user_id !== who) continue;
+    if(T.songYear && S.albums.get(aid).year !== T.songYear) continue;
     if(r.user_id !== S.user.id && tracksHidden(aid)){ // ocena ukryta - piosenka trafia na listę z kłódką
       if(r.score != null || r.fav){ const h = aggH.get(k) || {aid, pos:Number(r.position), title:t.title, n:0}; h.n++; aggH.set(k, h); } continue; }
     let o = agg.get(k); if(!o){ o = {aid, pos:Number(r.position), title:t.title, sum:0, n:0, fav:0}; agg.set(k, o); }
@@ -3894,7 +3895,8 @@ async function statsSongs(tabs){
     return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i == null ? '🔒' : i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span></span><span class="r2">${right}</span></a>`; };
   app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według waszych ocen piosenek.</p>${tabs}
     <div class="who-pick"><a href="javascript:void 0" class="all ${who === 'all' ? 'on' : ''}" data-w="all">Cała grupa</a>${people.map(p => `<a href="javascript:void 0" data-w="${esc(p.id)}" class="${who === p.id ? 'on' : ''}">${avatar(p.id, 24)}${esc(p.display_name || p.username)}</a>`).join('')}</div>
-    ${who === 'all' ? `<div class="filters"><label>Min. liczba ocen<select id="smin">${[1,2,3,4,5].map(n => `<option value="${n}" ${min === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label></div>` : ''}
+    <div class="filters"><label>Rok<select id="syear"><option value="">Wszystkie lata</option>${[...new Set([...S.albums.values()].map(a => a.year).filter(Boolean))].sort((a, b) => b - a).map(yy => `<option value="${yy}" ${T.songYear === yy ? 'selected' : ''}>${yy}</option>`).join('')}</select></label>
+    ${who === 'all' ? `<label>Min. liczba ocen<select id="smin">${[1,2,3,4,5].map(n => `<option value="${n}" ${min === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label>` : ''}</div>
     <div class="sgrid">
       <section class="card"><h2>${who === 'all' ? 'Top 50 piosenek grupy' : 'Top 50 piosenek: ' + esc(pname(who))}</h2>${top.length ? top.map((o, i) => row(o, i, `${who === 'all' ? `<span class="grp">${ocen(o.n)}</span>` : ''}${badge(o.avg, 'big')}`)).join('') : '<div class="empty">Jeszcze nikt nie ocenił piosenek' + (who === 'all' && min > 1 ? ` (albo żadna nie ma ${min}+ ocen)` : '') + '. Oceny piosenek wystawia się na stronie albumu, w sekcji „Utwory”.</div>'}</section>
       <section class="card"><h2>${who === 'all' ? 'Najczęściej ulubione' : 'Ulubione utwory'}</h2>${favs.length ? favs.map((o, i) => row(o, i, `<span class="grp">★ ${o.fav}</span>${o.n ? badge(o.sum / o.n, 'sm') : ''}`)).join('') : '<div class="empty">Nikt jeszcze nie oznaczył ulubionego utworu (★ na stronie albumu).</div>'}</section>
@@ -3902,6 +3904,7 @@ async function statsSongs(tabs){
     </div>`;
   app.querySelectorAll('[data-w]').forEach(el => el.onclick = e => { e.preventDefault(); T.who = el.dataset.w; render(); });
   const sm = document.getElementById('smin'); if(sm) sm.onchange = e => { T.songMin = +e.target.value; render(); };
+  const syr = document.getElementById('syear'); if(syr) syr.onchange = e => { T.songYear = e.target.value ? +e.target.value : null; render(); };
 }
 function statsCompat(tabs){
   const P = [...S.profiles.values()].filter(p => (S.byUser.get(p.id) || []).length);
@@ -4016,12 +4019,12 @@ function statsYear(tabs){
       <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div style="display:grid;gap:18px;align-content:start">
-        <section class="card"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
-          return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>
-        ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
+        ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
       </div>
-    </div>`;
+    </div>
+        <section class="card" style="margin-top:18px"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
+          return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>`;
   document.getElementById('sy').onchange = e => { T.year = +e.target.value; render(); };
   fillYearSongs(y);
   const gts = document.getElementById('gtopShare'); if(gts) gts.onclick = () => {
@@ -4588,7 +4591,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '02.12 · v106'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '02.12 · v107'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
