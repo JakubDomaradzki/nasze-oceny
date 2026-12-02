@@ -3958,6 +3958,23 @@ function statsControversial(tabs){
     </div>
     <p class="note">Rozrzut to odchylenie standardowe ocen: im większy, tym bardziej się nie zgadzacie.</p>`;
 }
+// Podsumowanie roku: top 10 piosenek z wydawnictw z danego roku (min. 3 oceny, jak przy albumach)
+async function fillYearSongs(y){
+  const box = () => document.getElementById('ySongs');
+  if(!S.allTr){ try { const [t, r] = await Promise.all([fetchAll('tracks'), fetchAll('track_ratings')]); S.allTr = {tracks:t, ratings:r}; }
+    catch(e){ const b = box(); if(b) b.remove(); return; } }
+  const b = box(); if(!b || S.st.year !== y) return;
+  const titles = new Map(S.allTr.tracks.map(t => [t.album_id + '|' + t.position, t.title])), agg = new Map();
+  for(const r of S.allTr.ratings){ const aid = Number(r.album_id), a = S.albums.get(aid); if(!a || a.year !== y || r.score == null) continue;
+    if(r.user_id !== S.user.id && tracksHidden(aid)) continue;
+    const k = aid + '|' + r.position, t = titles.get(k); if(!t) continue;
+    const o = agg.get(k) || {aid, title:t, sum:0, n:0}; o.sum += Number(r.score); o.n++; agg.set(k, o); }
+  const L = [...agg.values()].map(o => ({...o, avg:o.sum / o.n}));
+  let min = 3, top = []; while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1) break; min--; }
+  b.innerHTML = `<h2>Top 10 piosenek ${y}</h2>${top.length ? top.map((o, i) => { const a = S.albums.get(o.aid);
+      return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span><small class="muted">${ocen(o.n)}</small></span><span class="r2">${badge(o.avg, 'sm')}</span></a>`; }).join('')
+    + `<p class="note">Piosenki z wydawnictw z ${y} roku${min > 1 ? `, z min. ${min} ocenami` : ''}. Więcej w zakładce <a class="link" href="#/statystyki/piosenki">Piosenki</a>.</p>` : '<div class="empty">Brak ocen piosenek z tego roku.</div>'}`;
+}
 function statsYear(tabs){
   const T = S.st, R = visRatings();
   const years = [...new Set(R.map(r => S.albums.get(r.album_id).year).filter(Boolean))].sort((a, b) => b - a);
@@ -4002,9 +4019,11 @@ function statsYear(tabs){
         <section class="card"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
           return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>
         ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
+        <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
       </div>
     </div>`;
   document.getElementById('sy').onchange = e => { T.year = +e.target.value; render(); };
+  fillYearSongs(y);
   const gts = document.getElementById('gtopShare'); if(gts) gts.onclick = () => {
     const list = albums.slice(0, 10).map(x => ({album_id:x.a.id, score:x.st.avg, n:x.st.n})), what = tt === 'all' ? 'albumy' : tt === 'LP' ? 'albumy (LP)' : 'EP-ki';
     openShareImg(() => makeTopImage(y, {list, who:'Cała grupa', sub:`najlepsze ${what} roku wg średniej grupy${minNote > 1 ? ` · min. ${minNote} oceny` : ''}`}), `Top 10 ${y} - grupa`, `Top 10 ${what} ${y} według grupy`, `Top 10 · ${y}`); };
@@ -4569,7 +4588,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.12 · v105'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '02.12 · v106'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
