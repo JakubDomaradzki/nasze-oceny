@@ -4206,7 +4206,6 @@ function statsYear(tabs){
         + `<p class="note">${trim ? 'Albumy z min. 7 ocenami, średnia bez najwyższej i najniższej oceny (zostaje min. 5).' : `${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}`}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div class="ysgr">
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
-        ${singles.length ? `<section class="card"><h2>Top single ${y}</h2>${singles.slice(0, 5).map((x, i) => statRow(i + 1, x.a, scMine(badge(x.st.avg, 'sm'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvS))).join('')}</section>` : ''}
       </div>
     </div>
         <section class="card" style="margin-top:18px"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
@@ -4804,7 +4803,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v131'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v132'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
