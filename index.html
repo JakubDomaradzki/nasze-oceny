@@ -4215,7 +4215,7 @@ function statsYear(tabs){
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
       </div>
     </div>
-        <section class="card" style="margin-top:18px"><h2>Numer 1 każdego z was</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
+        <section class="card" style="margin-top:18px"><h2>Numer 1 poszczególnych osób</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
           return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>
 ${me().is_admin && per.length ? (() => { const L = per.filter(x => x.n).sort((a, b) => b.avg - a.avg), mx = Math.max(...L.map(x => x.avg)), mn = Math.min(...L.map(x => x.avg)), all = L.reduce((t, x) => t + x.avg * x.n, 0) / L.reduce((t, x) => t + x.n, 0);
   return `<section class="card" style="margin-top:18px"><div class="shead"><h2>Średnie ocen albumów z ${y}</h2><span class="muted small">widzisz tylko Ty</span></div>
