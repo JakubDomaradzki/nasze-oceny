@@ -878,6 +878,10 @@ main.feedw{max-width:780px}
 .recor:last-child{border-bottom:0}.recor .meta{display:grid;min-width:0}.recor .meta b,.recor .meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recor .meta>span{color:var(--muted);font-size:13.5px}
 .recor .rres{font-size:12.5px;height:auto;min-height:0;padding:5px 10px}
 .rech3{font-size:13.5px;color:var(--muted);margin:16px 0 4px;font-weight:650}
+.hello .astat{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.astat .score.big{min-width:72px;height:60px;font-size:30px;border-radius:14px}
+.astl{display:grid;gap:2px;font-size:13px;color:var(--muted)}.astl>b{color:var(--text);font-size:14px}
+@media (max-width:720px){.hello:has(.astat){flex-wrap:wrap}.hello .astat{margin-left:0;flex-basis:100%;margin-top:8px}}
 .exbub{position:absolute;z-index:60;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .trimsw{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:600}
 .trimsw input{position:absolute;opacity:0;width:1px;height:1px}.trimsw small{font-weight:500}
@@ -4180,7 +4184,10 @@ function viewArtist(name){
     : `<button type="button" class="gchip add aflag-add" id="aFlag">+ kraj</button>`) : '';
   app.innerHTML = `<div class="hello">${list[0] ? coverHtml(list.find(a => safeUrl(a.cover_url)) || list[0], 'c64') : ''}<div><h1 class="ah1">${cc ? flagEl : ''}${esc(shown)}${cc ? '' : flagEl}</h1>
     ${S.aFlagOpen === simp(shown) ? `<div class="aflagbox" id="aFlagBox">${ccPickHtml(ccs, 'Kraj wykonawcy ' + shown)}<button type="button" class="sm" id="aFlagX">Gotowe</button></div>` : ''}
-    <p class="sub" style="margin:2px 0 0">${list.length} ${pl(list.length,'wydawnictwo','wydawnictwa','wydawnictw')} w bazie · ${ocen(nR)}${aavg != null ? ' · średnia wykonawcy <b>' + avgN(aavg) + '</b>' : ''}</p></div></div>
+    <p class="sub" style="margin:2px 0 0">${list.length} ${pl(list.length,'wydawnictwo','wydawnictwa','wydawnictw')} w bazie · ${ocen(nR)}</p></div>
+    ${aavg != null ? (() => { const mine = list.map(a => myRating(a.id)).filter(Boolean), mAvg = mine.length ? mine.reduce((t, r) => t + r.score, 0) / mine.length : null;
+      return `<div class="astat"><span class="score big" style="background:${col(Math.round(aavg))}" data-exact="${aavg.toFixed(2).replace('.', ',')}" role="button" tabindex="0">${avgN(aavg)}</span>
+        <span class="astl"><b>Średnia wykonawcy</b>${mAvg != null ? `<span>Twoja: <b style="color:${colT(Math.round(mAvg))}">${avgN(mAvg)}</b> · ${ocen(mine.length)}</span>` : '<span>jeszcze nic nie oceniłeś</span>'}</span></div>`; })() : ''}</div>
     <div class="home">
       <div class="hmain">
         <section class="card"><h2>Dyskografia według grupy</h2>${rated.length ? rated.map((x, i) => statRow(i + 1, x.a, `<span class="grp">${ocen(x.st.n)}</span>${scMine(badge(x.st.avg, 'big'), x.a.id)}`, `${x.a.year || '—'} · ${esc(x.a.type || '')}`)).join('') : '<div class="empty">Nic jeszcze nie oceniono.</div>'}</section>
@@ -4741,7 +4748,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v126'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v127'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
