@@ -1744,7 +1744,7 @@ const DZ_GENRE = {'Rap/Hip Hop':'Hip-hop','Alternative':'Alternatywa','Electro':
   'Films/Games':'Soundtrack','Singer & Songwriter':'Singer-songwriter','Techno/House':'House','Dubstep':'Dubstep','Electro Pop/Electro Dance':'Electropop','Indie Pop/Folk':'Indie folk',
   'Blues':'Blues','Dancehall/Ragga':'Dancehall','Reggaeton':'Reggaeton','Disco':'Disco','Trance':'Elektronika','Chill Out/Trip-Hop/Lounge':'Trip-hop','Dirty South':'Hip-hop',
   'East Coast':'Hip-hop','West Coast':'Hip-hop','Contemporary R&B':'R&B','Hard Rock':'Rock','Kids':'Dla dzieci','Brazilian Music':'Latin','Chanson':'Singer-songwriter','Pop internationale':'Pop'};
-const artKey = n => simp(n);
+const artKey = n => simp(n) || String(n || "").trim().toLowerCase().slice(0, 200); // nazwa z samych symboli (np. „ⓐ”) - simp() dałby pusty klucz
 const countryOf = n => (S.artMeta && S.artMeta.get(artKey(n))) || null; // np. "PL" albo kilka: "GB,US"
 const ccList = v => String(v || '').split(',').map(x => x.trim()).filter(x => /^[A-Z]{2}$/.test(x));
 const countriesOf = n => ccList(countryOf(n));
@@ -4719,7 +4719,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v123'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v124'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
