@@ -1639,6 +1639,8 @@ function visStats(id){
   const rs = (S.byAlbum.get(id) || []).filter(r => !isHidden(r));
   return rs.length ? {n:rs.length, avg:rs.reduce((s, r) => s + r.score, 0) / rs.length, rs} : {n:0, avg:null, rs};
 }
+// średnia grupy w wierszu rankingu - ukryta, jeśli album jest ukryty (album tygodnia do niedzieli / tryb na ślepo)
+const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? 'do niedzieli' : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
 const lockBadge = (cls = 'sm', id) => `<span class="score ${cls} lock" title="Ukryte${hideWhy(id)}">🔒</span>`;
 async function setWeekly(albumId){
   const ws = weekStart(), cur = S.weekly.find(w => w.week_start === ws);
@@ -2587,7 +2589,7 @@ function drawGenrePanel(a){
   const sugL = [...new Set([...used.slice(0, 14), ...GENRES])].slice(0, 16), shown = new Set(sugL.map(simp));
   const custom = used.filter(g => !shown.has(simp(g)) && !GENRES.some(x => simp(x) === simp(g)));
   const moreHtml = GENRE_GROUPS.map(([n, L]) => { const r = L.filter(g => !shown.has(simp(g))); return r.length ? `<div class="ggrp"><span>${n}</span>${r.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''; }).join('')
-    + (custom.length ? `<div class="ggrp"><span>Wpisane przez Was</span>${custom.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '');
+    + (custom.length ? `<div class="ggrp"><span>Wpisane przez nas</span>${custom.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : '');
   const cOpts = cur => `<option value="">- nie wiem -</option>` + [...COUNTRIES].sort((x, y) => x[1].localeCompare(y[1], 'pl')).map(([c, n]) => `<option value="${c}" ${c === cur ? 'selected' : ''}>${flagEmoji(c)} ${n}</option>`).join('');
   box.innerHTML = `<div class="gpanel">
     ${S.hasGenre ? `<label>Gatunek <span class="gnote">- możesz wybrać do 3, np. Alt-pop, Rap</span><input id="gIn" maxlength="100" value="${esc(a.genre || '')}" placeholder="np. Alt-pop, Rap" autocomplete="off"></label>
@@ -3395,7 +3397,7 @@ function viewPerson(id){
           <span class="r2"><span class="grp">oceń, żeby<br>zobaczyć</span>${lockBadge('big', a.id)}</span></a>`;
         return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${isMe ? tieCls(list, i) : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '—'} · ${esc(a.type || '')}</small></span>
-          <span class="r2">${isMe ? tieCtl(list, i) : ''}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${isMe ? badge(r.score, 'big') : scMine(badge(r.score, 'big'), a.id)}</span></a>`; }).join('')
+          <span class="r2">${isMe ? tieCtl(list, i) : ''}<span class="grp" ${hiddenAlbum(a.id) ? `title="Ukryte${hideWhy(a.id)}"` : ''}>${grpTxt(a.id)}</span>${isMe ? badge(r.score, 'big') : scMine(badge(r.score, 'big'), a.id)}</span></a>`; }).join('')
         : `<div class="empty">${esc(name)} nie ma jeszcze ocenionych ${S.f.kind !== 'singles' && V.type !== 'all' ? (V.type === 'Inne' ? 'innych wydań' : V.type) : what}${V.year === 'all' ? '' : ' z ' + V.year + ' roku'}.</div>`}
       ${full.length > 15 ? `<div style="text-align:center;margin-top:10px"><button id="pall">${V.all ? 'Pokaż mniej' : `Pokaż wszystkie (${full.length})`}</button></div>` : ''}
     </section>
@@ -4028,7 +4030,7 @@ function statsOverview(tabs){
             return `<a class="hitem" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span>
               <span class="r2">${who === 'all' ? `<span title="${esc(pname(r.user_id))}">${avatar(r.user_id, 24)}</span>` : ''}${selB.lock ? lockBadge('sm', a.id) : badge(r.score, 'sm')}</span></a>`; }).join('')}</div></div>`
         : (R.length ? '<p class="note">Kliknij pasek, żeby zobaczyć albumy z danego przedziału.</p>' : '')}</section>
-      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliście' : 'które ocenił(a) ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
+      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliśmy' : 'które ocenił(a) ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
         <div class="wbody"><div id="wmapBox"><div class="wmap wload"></div></div>
         <div class="wside">${CA.list.length ? `<div class="wlist">${CA.list.slice(0, S.st.mapAll ? 99 : 8).map((x, i) => `<a class="mcrow" href="#/ranking" data-mgo="${x.cc}"><span class="n">${i + 1}</span><span class="mcn">${flagHtml(x.cc)}<b>${esc(ccName(x.cc))}</b></span><small>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')}</small>${badge(x.avg, 'sm')}</a>`).join('')}</div>
           ${CA.list.length > 8 ? `<button type="button" class="linkbtn" id="wmore">${S.st.mapAll ? 'Mniej ▴' : `Wszystkie kraje (${CA.list.length}) ▾`}</button>` : ''}` : '<div class="empty">Brak albumów z uzupełnionym krajem.</div>'}</div></div>
@@ -4051,7 +4053,7 @@ function statsOverview(tabs){
 }
 async function statsSongs(tabs){
   const T = S.st, who = T.who === 'all' || S.profiles.has(T.who) ? T.who : 'all';
-  app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według waszych ocen piosenek.</p>${tabs}<div class="loading">Wczytuję oceny piosenek…</div>`;
+  app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według naszych ocen piosenek.</p>${tabs}<div class="loading">Wczytuję oceny piosenek…</div>`;
   if(!S.allTr){
     try { const [t, r] = await Promise.all([fetchAll('tracks'), fetchAll('track_ratings')]); S.allTr = {tracks:t, ratings:r}; }
     catch(e){ if(route().page === 'statystyki'){ app.querySelector('.loading').outerHTML = /tracks|track_ratings|relation|schema cache/i.test(e.message || '') ? '<div class="card muted">Żeby oceniać piosenki, uruchom <b>update3.sql</b> w Supabase.</div>' : `<div class="card err">${esc(errMsg(e))}</div>`; } return; }
@@ -4077,7 +4079,7 @@ async function statsSongs(tabs){
   const hidL = [...aggH.values()].sort((p, q) => q.n - p.n || p.title.localeCompare(q.title, 'pl'));
   const row = (o, i, right) => { const a = S.albums.get(o.aid);
     return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i == null ? '🔒' : i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span></span><span class="r2">${right}</span></a>`; };
-  app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według waszych ocen piosenek.</p>${tabs}
+  app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według naszych ocen piosenek.</p>${tabs}
     <div class="who-pick"><a href="javascript:void 0" class="all ${who === 'all' ? 'on' : ''}" data-w="all">Cała grupa</a>${people.map(p => `<a href="javascript:void 0" data-w="${esc(p.id)}" class="${who === p.id ? 'on' : ''}">${avatar(p.id, 24)}${esc(p.display_name || p.username)}</a>`).join('')}</div>
     <div class="filters"><label>Rok<select id="syear"><option value="">Wszystkie lata</option>${[...new Set([...S.albums.values()].map(a => a.year).filter(Boolean))].sort((a, b) => b - a).map(yy => `<option value="${yy}" ${T.songYear === yy ? 'selected' : ''}>${yy}</option>`).join('')}</select></label>
     ${who === 'all' ? `<label>Min. liczba ocen<select id="smin">${[1,2,3,4,5].map(n => `<option value="${n}" ${min === n ? 'selected' : ''}>${n}+</option>`).join('')}</select></label>` : ''}</div>
@@ -4138,7 +4140,7 @@ function statsControversial(tabs){
   const unanim = [...list].sort((x, y) => x.sd - y.sd || y.st.avg - x.st.avg).slice(0, 10);
   const ends = x => { const s2 = [...x.st.rs].sort((a, b) => a.score - b.score), lo = s2[0], hi = s2[s2.length - 1];
     return `<span class="grp">${esc(pname(lo.user_id))} <b>${num(lo.score)}</b><br>${esc(pname(hi.user_id))} <b>${num(hi.score)}</b></span>`; };
-  app.innerHTML = `<h1>Kontrowersyjne</h1><p class="sub">Albumy, przy których wasze oceny najbardziej się rozjeżdżają (min. 3 oceny).</p>${tabs}
+  app.innerHTML = `<h1>Kontrowersyjne</h1><p class="sub">Albumy, przy których nasze oceny najbardziej się rozjeżdżają (min. 3 oceny).</p>${tabs}
     <div class="sgrid">
       <section class="card"><h2>Najbardziej podzielone</h2>${contro.length ? contro.map((x, i) => statRow(i + 1, x.a, `${ends(x)}${badge(x.st.avg, 'sm')}`, `rozrzut ±${num(x.sd)} · ${ocen(x.st.n)}`)).join('') : '<div class="empty">Za mało albumów z min. 3 ocenami.</div>'}</section>
       <section class="card"><h2>Najbardziej jednomyślne</h2>${unanim.length ? unanim.map((x, i) => statRow(i + 1, x.a, badge(x.st.avg, 'sm'), `rozrzut ±${num(x.sd)} · ${ocen(x.st.n)}`)).join('') : '<div class="empty">Brak danych.</div>'}</section>
@@ -4215,7 +4217,7 @@ function statsYear(tabs){
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
       </div>
     </div>
-        <section class="card" style="margin-top:18px"><h2>Numer 1 poszczególnych osób</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
+        <section class="card" style="margin-top:18px"><h2>Numer 1 każdego z nas</h2>${per.length ? `<div class="p1">${per.map(x => { const a = S.albums.get(x.top.album_id);
           return `<div><div class="who">${avatar(x.p.id, 22)}${nm(x.p)}</div><a class="tile" href="#/album/${a.id}"><div class="cw">${coverHtml(a, 'cfull')}${tpBadge(a.id, x.p.id, x.top.score)}</div><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}</div></a></div>`; }).join('')}</div>` : '<div class="empty">Brak danych.</div>'}</section>
 ${me().is_admin && per.length ? (() => { const L = per.filter(x => x.n).sort((a, b) => b.avg - a.avg), mx = Math.max(...L.map(x => x.avg)), mn = Math.min(...L.map(x => x.avg)), all = L.reduce((t, x) => t + x.avg * x.n, 0) / L.reduce((t, x) => t + x.n, 0);
   return `<section class="card" style="margin-top:18px"><div class="shead"><h2>Średnie ocen albumów z ${y}</h2><span class="muted small">widzisz tylko Ty</span></div>
@@ -4810,7 +4812,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v135'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v138'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5264,7 +5266,7 @@ function viewHome(){
         ${yearList.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id);
           return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${tieCls(yearList, i)}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
             <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></span>
-            <span class="r2">${tieCtl(yearList, i)}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${badge(r.score, 'big')}</span></a>`; }).join('')
+            <span class="r2">${tieCtl(yearList, i)}<span class="grp" ${hiddenAlbum(a.id) ? `title="Ukryte${hideWhy(a.id)}"` : ''}>${grpTxt(a.id)}</span>${badge(r.score, 'big')}</span></a>`; }).join('')
           : `<div class="empty">Nie oceniłeś jeszcze żadnego albumu z ${H.year} roku.</div>`}
         ${yearList.length > 10 ? `<div style="text-align:center;margin-top:10px"><button id="hall">${H.all ? 'Pokaż mniej' : `Pokaż wszystkie (${yearList.length})`}</button></div>` : ''}
       </section>
@@ -5691,13 +5693,13 @@ function viewImport(){
   ${S.hasGenre || S.artMeta ? `<div class="card" style="margin-top:18px"><h2>4. Gatunki i kraje</h2>
     <p class="note" style="margin-top:0">Gatunek bierze się z Deezera, kraj wykonawcy z MusicBrainz. Uzupełniane są tylko puste pola - to, co ktoś wpisał ręcznie, zostaje. Strona robi to też sama po trochu w tle; tutaj możesz puścić wszystko naraz (kraje idą wolniej, ok. 1 wykonawca na sekundę).</p>
     <div id="afBox"></div></div>` : ''}
-  <div class="card" style="margin-top:18px">
+  ${me().is_admin ? `<div class="card" style="margin-top:18px">
     <h2>${S.hasGenre || S.artMeta ? 5 : 4}. Kopia zapasowa</h2>
     <p class="small muted" style="margin-top:0">Pobierz wszystkie albumy i oceny całej grupy jako plik CSV (otworzysz go w Excelu lub Google Sheets).</p>
     <button id="exp">Pobierz CSV</button>
-  </div>`;
+  </div>` : ''}`;
   afDraw();
-  document.getElementById('exp').onclick = () => {
+  if(document.getElementById('exp')) document.getElementById('exp').onclick = () => {
     const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [['Wykonawca','Album','Rok','Typ','Osoba','Ocena','Komentarz','Średnia grupy'].map(q).join(';')];
     for(const a of [...S.albums.values()].sort((x, y) => x.artist.localeCompare(y.artist, 'pl'))){
