@@ -874,6 +874,10 @@ main.feedw{max-width:780px}
 @media (max-width:720px){.mrow.tierow .grp{display:none}}
 .tiepen{line-height:0}.tiepen svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tiedone{height:34px}
+.recout{display:grid}.recor{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.recor:last-child{border-bottom:0}.recor .meta{display:grid;min-width:0}.recor .meta b,.recor .meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recor .meta>span{color:var(--muted);font-size:13.5px}
+.recor .rres{font-size:12.5px;height:auto;min-height:0;padding:5px 10px}
+.rech3{font-size:13.5px;color:var(--muted);margin:16px 0 4px;font-weight:650}
 .exbub{position:absolute;z-index:60;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .trimsw{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:600}
 .trimsw input{position:absolute;opacity:0;width:1px;height:1px}.trimsw small{font-weight:500}
@@ -4199,7 +4203,7 @@ function bindRecList(root){
     const { error } = await sb.from('recommendations').update({dismissed:true}).in('id', ids);
     if(error){ b.disabled = false; return toast(errMsg(error), true); }
     for(const r of S.recs) if(ids.includes(r.id)) r.dismissed = true;
-    toast('Odrzucono polecenie'); render(); });
+    toast(me().is_admin ? 'Ukryto na stronie głównej' : 'Odrzucono polecenie'); render(); });
 }
 // panel „Poleć znajomemu” na stronie albumu
 function recPanelHtml(a){
@@ -4257,13 +4261,23 @@ function viewActivity(){
   // admin (test): osobna zakładka na polecenia
   const recTab = me().is_admin && S.recs != null;
   if(recTab && A.tab === 'rec'){
+    // ukryte (i już ocenione) polecenia zostają w tej zakładce
+    const hm = new Map(); for(const r of recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id) && (r.dismissed || myRating(r.album_id)))){ const g = hm.get(r.album_id) || {a:S.albums.get(r.album_id), recs:[]}; g.recs.push(r); hm.set(r.album_id, g); }
+    const hidG = [...hm.values()].sort((x, y) => (y.recs[0].created_at || '').localeCompare(x.recs[0].created_at || ''));
     const sent = recsAll().filter(r => r.from_user === S.user.id && S.albums.has(r.album_id)).sort((p, q) => (q.created_at || '').localeCompare(p.created_at || ''));
     app.innerHTML = `<h1>Aktywność znajomych</h1>
       ${segHtml('atab', 'rec', [['oc', 'Oceny'], ['rec', `Polecenia${recG.length ? ' (' + recG.length + ')' : ''}`]])}
-      <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${recG.length ? ` (${recG.length})` : ''}</h2>${recG.length ? recListHtml(recG) : '<div class="empty">Nikt Ci teraz nic nie poleca.</div>'}</section>
+      <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${recG.length ? ` (${recG.length})` : ''}</h2>${recG.length ? recListHtml(recG) : (hidG.length ? '' : '<div class="empty">Nikt Ci teraz nic nie poleca.</div>')}
+        ${hidG.length ? `<div class="rech3">Ukryte na stronie głównej (${hidG.length})</div><div class="recout">${hidG.map(g => { const a = g.a, got = myRating(a.id);
+          return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">od ${g.recs.map(r => esc(pname(r.from_user))).join(', ')} · ${timeAgo(g.recs[0].created_at)}</small></span>${got ? badge(got.score, 'sm') : `<button type="button" class="sm rres" data-rrestore="${a.id}">Przywróć</button>`}</a>`; }).join('')}</div>` : ''}</section>
       <section class="card"><h2>Twoje polecenia${sent.length ? ` (${sent.length})` : ''}</h2>${sent.length ? `<div class="recout">${sent.map(r => { const a = S.albums.get(r.album_id), got = (S.byAlbum.get(a.id) || []).find(x => x.user_id === r.to_user && !isHidden(x));
         return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}${r.dismissed && !got ? ' · ukrył(a)' : ''}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił(a)</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
-    bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app); return;
+    bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app);
+    app.querySelectorAll('[data-rrestore]').forEach(b => b.onclick = async e => { e.preventDefault(); e.stopPropagation(); const id = +b.dataset.rrestore; b.disabled = true;
+      const { error } = await sb.from('recommendations').update({dismissed:false}).eq('to_user', S.user.id).eq('album_id', id);
+      if(error){ b.disabled = false; return toast(errMsg(error), true); }
+      recsAll().forEach(r => { if(r.to_user === S.user.id && r.album_id === id) r.dismissed = false; }); toast('Przywrócono na stronę główną'); render(); });
+    return;
   }
   app.innerHTML = `<h1>Aktywność znajomych</h1>${recTab ? segHtml('atab', 'oc', [['oc', 'Oceny'], ['rec', `Polecenia${recG.length ? ' (' + recG.length + ')' : ''}`]]) : ''}<p class="sub">${nNew ? `<b>${nNew}</b> ${pl(nNew,'nowa ocena','nowe oceny','nowych ocen')} od ostatniej wizyty · ` : ''}oceny znajomych od najnowszych</p>
     ${recG.length && !recTab ? `<section class="card" style="margin-bottom:16px"><h2>💌 Polecone dla Ciebie (${recG.length})</h2>${recListHtml(recG)}</section>` : ''}
@@ -4709,7 +4723,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v119'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v120'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
