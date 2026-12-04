@@ -4260,20 +4260,22 @@ function viewActivity(){
   const groups = []; for(const r of list){ const k = dayKey(r); if(!groups.length || groups[groups.length - 1].k !== k) groups.push({k, label:dayLabel(r), items:[]}); groups[groups.length - 1].items.push(r); }
   // admin (test): osobna zakładka na polecenia
   const recTab = me().is_admin && S.recs != null;
+  const recN = recTab ? new Set(recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id) && !myRating(r.album_id)).map(r => r.album_id)).size : 0; // licznik zakładki nie spada po „Ukryj”
   if(recTab && A.tab === 'rec'){
     // w tej zakładce wszystkie otrzymane polecenia - także ukryte na stronie głównej i już ocenione
     const am = new Map(); for(const r of recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id))){ const g = am.get(r.album_id) || {a:S.albums.get(r.album_id), recs:[], ts:0}; g.recs.push(r); g.ts = Math.max(g.ts, Date.parse(r.created_at) || 0); am.set(r.album_id, g); }
-    const allG = [...am.values()].sort((x, y) => y.ts - x.ts);
+    const allG = [...am.values()].sort((x, y) => y.ts - x.ts), toRate = allG.filter(g => !myRating(g.a.id)), rated = allG.filter(g => myRating(g.a.id));
     const sent = recsAll().filter(r => r.from_user === S.user.id && S.albums.has(r.album_id)).sort((p, q) => (q.created_at || '').localeCompare(p.created_at || ''));
     app.innerHTML = `<h1>Aktywność znajomych</h1>
-      ${segHtml('atab', 'rec', [['oc', 'Oceny'], ['rec', `Polecenia${recG.length ? ' (' + recG.length + ')' : ''}`]])}
-      <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${allG.length ? ` (${allG.length})` : ''}</h2>${allG.length ? recListHtml(allG, true) : '<div class="empty">Nikt Ci jeszcze nic nie polecił.</div>'}</section>
+      ${segHtml('atab', 'rec', [['oc', 'Oceny'], ['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]])}
+      <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${toRate.length ? ` (${toRate.length})` : ''}</h2>${toRate.length ? recListHtml(toRate, true) : `<div class="empty">${rated.length ? 'Wszystkie polecone albumy już oceniłeś.' : 'Nikt Ci jeszcze nic nie polecił.'}</div>`}</section>
+      ${rated.length ? `<section class="card" style="margin:0 0 16px"><h2>Już ocenione (${rated.length})</h2>${recListHtml(rated, true)}</section>` : ''}
       <section class="card"><h2>Twoje polecenia${sent.length ? ` (${sent.length})` : ''}</h2>${sent.length ? `<div class="recout">${sent.map(r => { const a = S.albums.get(r.album_id), got = (S.byAlbum.get(a.id) || []).find(x => x.user_id === r.to_user && !isHidden(x));
         return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}${r.dismissed && !got ? ' · ukrył(a)' : ''}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił(a)</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
     bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app);
     return;
   }
-  app.innerHTML = `<h1>Aktywność znajomych</h1>${recTab ? segHtml('atab', 'oc', [['oc', 'Oceny'], ['rec', `Polecenia${recG.length ? ' (' + recG.length + ')' : ''}`]]) : ''}<p class="sub">${nNew ? `<b>${nNew}</b> ${pl(nNew,'nowa ocena','nowe oceny','nowych ocen')} od ostatniej wizyty · ` : ''}oceny znajomych od najnowszych</p>
+  app.innerHTML = `<h1>Aktywność znajomych</h1>${recTab ? segHtml('atab', 'oc', [['oc', 'Oceny'], ['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]]) : ''}<p class="sub">${nNew ? `<b>${nNew}</b> ${pl(nNew,'nowa ocena','nowe oceny','nowych ocen')} od ostatniej wizyty · ` : ''}oceny znajomych od najnowszych</p>
     ${recG.length && !recTab ? `<section class="card" style="margin-bottom:16px"><h2>💌 Polecone dla Ciebie (${recG.length})</h2>${recListHtml(recG)}</section>` : ''}
     <div class="who-pick"><a href="javascript:void 0" class="all ${A.who === 'all' ? 'on' : ''}" data-w="all">Wszyscy</a>${people.map(p => `<a href="javascript:void 0" data-w="${esc(p.id)}" class="${A.who === p.id ? 'on' : ''}">${avatar(p.id, 24)}${esc(p.display_name || p.username)}</a>`).join('')}</div>
     ${groups.length ? groups.map(g => `<section class="card" style="margin-bottom:14px"><h2 style="text-transform:none">${g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h2><div class="feedh">${g.items.map(feedItem).join('')}</div></section>`).join('')
@@ -4717,7 +4719,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v121'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v122'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
