@@ -317,12 +317,13 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .newshead h2{margin:0;font-size:26px;letter-spacing:-.6px;color:#fff}.newshead>span:last-child{font-size:13.5px;color:rgba(255,255,255,.78)}
 .newstag{justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;margin-bottom:4px}
 .newslist{display:grid;overflow:auto;padding:2px 22px}
-.newsit{padding:11px 0 11px 16px;border-bottom:1px solid var(--line);position:relative}.newsit:last-child{border-bottom:0}
-.newsit::before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.newsit>span{display:grid;gap:2px}.newsit b{font-size:15px;font-weight:700}.newsit>span>span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.newsit{padding:9px 0 9px 16px;border-bottom:1px solid var(--line);position:relative}.newsit:last-child{border-bottom:0}
+.newsit::before{content:"";position:absolute;left:0;top:16px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.newsit>span{display:grid;gap:1px}.newsit b{font-size:14.5px;font-weight:700}.newsit>span>span{font-size:13px;color:var(--muted);line-height:1.35}
 .newsfoot{padding:4px 22px 18px}
-@media (max-height:720px){.newshead{padding:16px 20px 14px}.newshead h2{font-size:22px}.newstag{display:none}.newslist{padding:0 20px}.newsit{padding:8px 0 8px 14px}.newsit::before{top:15px}
-  .newsit b{font-size:14px}.newsit>span>span{font-size:12.5px;line-height:1.35}.newsfoot{padding:4px 20px 14px}}
+@media (max-height:720px){.newshead{padding:16px 20px 14px}.newshead h2{font-size:22px}.newstag{display:none}.newslist{padding:0 20px}.newsit{padding:6px 0 6px 14px}.newsit::before{top:13px}
+  .newsit b{font-size:13.5px}.newsit>span>span{font-size:12px;line-height:1.3}.newsfoot{padding:4px 20px 14px}}
+@media (max-height:660px){.newsit{padding:5px 0 5px 14px}.newsit::before{top:12px}.newshead{padding:13px 20px 11px}.newsfoot{padding:2px 20px 12px}}
 .newsfoot .btn-p{width:100%}
 .wcard{grid-column:1/-1}
 .wmap{position:relative;width:100%}.wmap svg{display:block;width:100%;height:auto}
@@ -1296,8 +1297,8 @@ const tieOf = r => { const v = S.tieOrd && S.tieOrd.get(r.user_id + '|' + Number
 const tieCmp = (p, q) => q.score - p.score || tieOf(p) - tieOf(q) || S.albums.get(p.album_id).title.localeCompare(S.albums.get(q.album_id).title, 'pl');
 // remisy: ołówek w nagłówku włącza tryb edycji, wtedy przy albumach z tą samą oceną co sąsiad są strzałki ▲▼
 const hasTies = list => list.some((r, i) => i && list[i - 1].score === r.score);
-const tieOn = () => !!(S.tieOrd && me().is_admin && S.tieEdit);
-const tieBtn = list => S.tieOrd && me().is_admin && hasTies(list) ? (S.tieEdit
+const tieOn = () => !!(S.tieOrd && S.tieEdit);
+const tieBtn = list => S.tieOrd && hasTies(list) ? (S.tieEdit
   ? `<button type="button" class="sm btn-p tiedone" data-tieedit>Gotowe</button>`
   : `<button type="button" class="ico-b tiepen" data-tieedit title="Ustaw kolejność albumów z tą samą oceną" aria-label="Ustaw kolejność albumów z tą samą oceną">${PEN}</button>`) : '';
 // klasy wiersza w trybie remisów: pasek z zaokrąglonym początkiem/końcem grupy i odstęp między sąsiednimi grupami
@@ -1769,7 +1770,6 @@ function myTrSet(aid, pos, score){ if(!S.myTr) return; const m = S.myTrPos || (S
 const chanceCol = p => { const R = [223,82,53], Y = [220,174,29], G = [63,166,77], mx = (A, B, t) => `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
   return p < 50 ? mx(R, Y, p / 50) : mx(Y, G, (p - 50) / 50); };
 function chanceHtml(a){
-  if(!me().is_admin) return ''; // na razie tylko admin (test)
   const p = likeChance(a); if(p == null) return '';
   const c = chanceCol(p);
   return `<div class="lchance" style="--p:${p}%;--c:${c}"><div class="lchr"><span>Szansa, że Ci się spodoba</span><span class="lchp" style="background:${c}">${p}%</span></div>
@@ -3268,6 +3268,13 @@ async function makeDuelImage(D, order, R){
 /* ===== "Co nowego" - okienko pokazywane raz na profil (pamiętane w profiles.news_seen, a bez update14.sql - na tym urządzeniu)
    Nowy wpis: dopisz na POCZĄTEK listy NEWS z nowym id (data). ===== */
 const NEWS = [
+  {id:'2026-12-04', title:'Nowości', items:[
+    ['', 'Kolejność remisów', 'W „Twój ranking” (strona główna i profil) kliknij ołówek i strzałkami ustaw, który z albumów o tej samej ocenie wolisz.', null],
+    ['', 'Zakładka Polecenia', 'W dzwoneczku polecenia dla Ciebie i od Ciebie. Na stronie głównej polecenie możesz ukryć - w zakładce zostaje.', null],
+    ['', 'Szansa, że Ci się spodoba', 'Na stronie nieocenionego albumu pasek z %, liczony z ocen osób o podobnym guście, Twoich ocen piosenek, wykonawcy i gatunku. Traktuj go z przymrużeniem oka - im więcej albumów ocenisz, tym trafniej działa.', null],
+    ['', 'Podsumowanie roku', 'Topki albumów i piosenek liczone od 5 ocen.', null],
+    ['', 'Bez skrajnych ocen', 'Nowy przełącznik w Podsumowaniu roku: odrzuca najwyższą i najniższą ocenę (od 7 ocen). Ma charakter tylko ciekawostkowy.', null],
+    ['', 'Strona wykonawcy', 'Duża średnia wykonawcy z Twoją średnią obok, a w dyskografii Twoja ocena albo „do oceny”.', null]]},
   {id:'2026-11-29', title:'Nowości z weekendu', items:[
     ['⚔️', 'Pojedynek albumów', 'Miecze obok średniej na Twoim profilu. Wybierasz lepszy album z pary i sprawdzasz, czy wybory zgadzają się z Twoimi ocenami.', '#/gra'],
     ['🔎', 'Filtry w rankingach', 'Ranking wszech czasów i lat zawęzisz do gatunku i kraju, np. polski hip-hop 2026.', '#/ranking'],
@@ -4151,7 +4158,7 @@ async function fillYearSongs(y, trim){
     const o = agg.get(k) || {aid, pos:Number(r.position), title:t, sum:0, n:0, v:[]}; o.sum += Number(r.score); o.n++; o.v.push(Number(r.score)); agg.set(k, o); }
   const L = [...agg.values()].map(o => { if(!trim) return {...o, avg:o.sum / o.n};
     const v = o.v.slice().sort((p, q) => p - q).slice(1, -1); return {...o, avg:v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0}; });
-  let min = trim ? 7 : me().is_admin ? 5 : 3, top = []; while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1 || trim) break; min--; }
+  let min = trim ? 7 : 5, top = []; while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1 || trim) break; min--; }
   b.innerHTML = `<h2>Top 10 piosenek ${y}</h2>${top.length ? `<div class="ysrows ${top.length >= 8 ? 'fill' : ''}">` + top.map((o, i) => { const a = S.albums.get(o.aid);
       return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span><small><button type="button" class="whob" data-whot="${o.aid}|${o.pos}" aria-expanded="false">${ocen(o.n)} <i>▾</i></button></small></span><span class="r2">${tieBadge(top.map(z => z.avg), i, 'big')}</span></a>`; }).join('') + '</div>'
     + `<p class="note">Piosenki z wydawnictw z ${y} roku${min > 1 ? `, z min. ${min} ocenami` : ''}${trim ? ', średnia bez najwyższej i najniższej oceny' : ''}. Więcej w zakładce <a class="link" href="#/statystyki/piosenki">Piosenki</a>.</p>` : `<div class="empty">${trim ? 'Brak piosenek z min. 7 ocenami w tym roku.' : 'Brak ocen piosenek z tego roku.'}</div>`}`;
@@ -4164,14 +4171,14 @@ function statsYear(tabs){
   const ranked = (kind, min, at) => [...S.albums.values()].filter(a => a.year === y && kindOk(a, kind) && !hiddenAlbum(a.id)).map(a => ({a, st:at ? statsAt(a.id, at, true) : visStats(a.id)})).filter(x => x.st.n >= min)
     .sort((p, q) => q.st.avg - p.st.avg || q.st.n - p.st.n);
   // do topki liczą się albumy z min. 3 ocenami (na początku roku, gdy takich nie ma - z mniejszą liczbą)
-  const MIN0 = me().is_admin ? 5 : 3; // admin (test): topka od 5 ocen
+  const MIN0 = 5; // topka od 5 ocen
   let minNote = MIN0, albums = ranked('albums', MIN0); while(!albums.length && minNote > 1){ minNote--; albums = ranked('albums', minNote); }
   const singles = ranked('singles', 1), hero = albums[0];
   // przełącznik w Top 10: wszystkie / LP / EP
   const tt = T.topType || 'all', allAlb = albums;
   if(tt !== 'all'){ albums = allAlb.filter(x => x.a.type === tt); }
   // admin: średnia bez najwyższej i najniższej oceny (min. 7 ocen, żeby zostało 5)
-  const trim = !!(me().is_admin && T.trim);
+  const trim = !!T.trim;
   if(trim) albums = [...S.albums.values()].filter(a => a.year === y && kindOk(a, 'albums') && !hiddenAlbum(a.id) && (tt === 'all' || a.type === tt))
     .map(a => ({a, st:visStats(a.id)})).filter(x => x.st.n >= 7)
     .map(x => { const v = x.st.rs.map(r => r.score).sort((p, q) => p - q).slice(1, -1); return {...x, st:{...x.st, avg:v.reduce((p, q) => p + q, 0) / v.length}}; })
@@ -4186,7 +4193,7 @@ function statsYear(tabs){
   const div = allAlb.filter(x => x.st.n >= 3).map(x => ({...x, sd:sd(x.st.rs.map(r => r.score))})).sort((a, b) => b.sd - a.sd)[0];
   const added = [...S.albums.values()].filter(a => new Date(a.created_at).getFullYear() === y).length;
   const nm = p => esc(p.display_name || p.username);
-  app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i wasza aktywność w tym roku.</p>${tabs}
+  app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i nasza aktywność w tym roku.</p>${tabs}
     <div class="filters"><label>Rok<select id="sy">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
     ${hero ? `<section class="card" style="margin-bottom:18px"><div class="hero"><a href="#/album/${hero.a.id}">${coverHtml(hero.a, 'cfull')}</a><div>
       <div class="k">🏆 Album roku ${y}</div><h2>${esc(hero.a.title)}</h2><div class="artist" style="font-size:17px">${artistLinks(hero.a.artist)}</div>
@@ -4200,7 +4207,7 @@ function statsYear(tabs){
         <div class="tile2"><div class="l">Najsurowszy</div><div class="btns" style="margin-top:8px">${avatar(gen[gen.length - 1].p.id, 28)}<b>${nm(gen[gen.length - 1].p)}</b></div><div class="s muted">średnio ${avgN(gen[gen.length - 1].avg)}</div></div>` : ''}
       ${div ? `<div class="tile2"><div class="l">Najbardziej podzielił</div><div class="s" style="margin-top:8px"><a class="link" href="#/album/${div.a.id}">${esc(div.a.title)}</a></div><div class="s muted">rozrzut ±${num(div.sd)}</div></div>` : ''}
     </div>
-    ${me().is_admin ? `<label class="trimsw"><input type="checkbox" id="trimT" ${trim ? 'checked' : ''}><span class="trimk" aria-hidden="true"></span><span>Bez skrajnych ocen <small class="muted">- odrzuca najwyższą i najniższą ocenę, min. 7 ocen · widzisz tylko Ty</small></span></label>` : ''}
+    ${true ? `<label class="trimsw"><input type="checkbox" id="trimT" ${trim ? 'checked' : ''}><span class="trimk" aria-hidden="true"></span><span>Bez skrajnych ocen <small class="muted">- odrzuca najwyższą i najniższą ocenę, min. 7 ocen </small></span></label>` : ''}
     <div class="sgrid ysg">
       <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${trim ? 'Albumy z min. 7 ocenami, średnia bez najwyższej i najniższej oceny (zostaje min. 5).' : `${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}`}</p>` : '<div class="empty">Brak danych.</div>'}</section>
@@ -4277,7 +4284,7 @@ function recListHtml(groups, inTab){
     return `<div class="row rec ${isNew ? 'new' : ''}"><a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>
       <div class="meta"><a href="#/album/${a.id}"><b>${esc(a.title)}</b></a><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}${a.type ? ' · ' + esc(a.type) : ''}</span>
         <small class="why">${g.recs.length > 1 ? 'Polecają:' : 'Poleca:'}${by}<span class="muted"> · ${timeAgo(new Date(g.ts).toISOString())}</span></small>${notes}
-        <div class="btns">${inTab && myRating(a.id) ? `<span class="muted small" style="display:inline-flex;align-items:center;gap:6px">Twoja ocena ${badge(myRating(a.id).score, 'sm')}</span>` : `<a href="#/album/${a.id}"><button type="button" class="sm btn-p">Oceń</button></a><button type="button" class="ab sm ${lis ? 'on' : ''}" data-rl="${a.id}" aria-pressed="${lis}">${BOOKMARK}<span>${lis ? 'Na liście' : 'Do posłuchania'}</span></button>`}${inTab ? '' : `<button type="button" class="sm ghost" data-rx="${a.id}" title="Ukryj to polecenie">${me().is_admin ? 'Ukryj' : 'Odrzuć'}</button>`}</div></div></div>`; }).join('')}</div>`;
+        <div class="btns">${inTab && myRating(a.id) ? `<span class="muted small" style="display:inline-flex;align-items:center;gap:6px">Twoja ocena ${badge(myRating(a.id).score, 'sm')}</span>` : `<a href="#/album/${a.id}"><button type="button" class="sm btn-p">Oceń</button></a><button type="button" class="ab sm ${lis ? 'on' : ''}" data-rl="${a.id}" aria-pressed="${lis}">${BOOKMARK}<span>${lis ? 'Na liście' : 'Do posłuchania'}</span></button>`}${inTab ? '' : `<button type="button" class="sm ghost" data-rx="${a.id}" title="Ukryj to polecenie">Ukryj</button>`}</div></div></div>`; }).join('')}</div>`;
 }
 function bindRecList(root){
   root.querySelectorAll('[data-rl]').forEach(b => b.onclick = async () => { const id = +b.dataset.rl; b.disabled = true;
@@ -4287,7 +4294,7 @@ function bindRecList(root){
     const { error } = await sb.from('recommendations').update({dismissed:true}).in('id', ids);
     if(error){ b.disabled = false; return toast(errMsg(error), true); }
     for(const r of S.recs) if(ids.includes(r.id)) r.dismissed = true;
-    toast(me().is_admin ? 'Ukryto na stronie głównej' : 'Odrzucono polecenie'); render(); });
+    toast('Ukryto na stronie głównej'); render(); });
 }
 // panel „Poleć znajomemu” na stronie albumu
 function recPanelHtml(a){
@@ -4343,7 +4350,7 @@ function viewActivity(){
     const diff = Math.round((t - x) / 86400000); return diff === 0 ? 'Dzisiaj' : diff === 1 ? 'Wczoraj' : d.toLocaleDateString('pl-PL', {weekday:'long', day:'numeric', month:'long'}); };
   const groups = []; for(const r of list){ const k = dayKey(r); if(!groups.length || groups[groups.length - 1].k !== k) groups.push({k, label:dayLabel(r), items:[]}); groups[groups.length - 1].items.push(r); }
   // admin (test): osobna zakładka na polecenia
-  const recTab = me().is_admin && S.recs != null;
+  const recTab = S.recs != null;
   const recN = recTab ? new Set(recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id) && !myRating(r.album_id)).map(r => r.album_id)).size : 0; // licznik zakładki nie spada po „Ukryj”
   if(recTab && A.tab === 'rec'){
     // w tej zakładce wszystkie otrzymane polecenia - także ukryte na stronie głównej i już ocenione
@@ -4803,7 +4810,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v132'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v135'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5457,7 +5464,7 @@ function viewRecs(tabs){
   const D = S.dsc || (S.dsc = {kind:'albums', year:'all', type:'all', limit:30});
   let R = recommend(D.kind); const hide = hiddenRecs();
   // admin (test): ta sama „szansa, że Ci się spodoba” co na stronie albumu, zamiast przewidywanej oceny
-  const useP = me().is_admin;
+  const useP = !likeCtx().none; // przy mniej niż 8 ocenionych albumach zostaje dawna przewidywana ocena
   if(useP && !R.few){ const byId = new Map(R.items.map(x => [x.a.id, x])), items = [];
     for(const a of S.albums.values()){ if(myRating(a.id) || aotwHidden(a.id) || hide.has(a.id) || !kindOk(a, D.kind)) continue;
       const p = likeChance(a); if(p == null) continue; items.push({...(byId.get(a.id) || {a, fans:[]}), p}); }
