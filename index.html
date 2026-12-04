@@ -4183,7 +4183,7 @@ function viewArtist(name){
     <p class="sub" style="margin:2px 0 0">${list.length} ${pl(list.length,'wydawnictwo','wydawnictwa','wydawnictw')} w bazie · ${ocen(nR)}${aavg != null ? ' · średnia wykonawcy <b>' + avgN(aavg) + '</b>' : ''}</p></div></div>
     <div class="home">
       <div class="hmain">
-        <section class="card"><h2>Dyskografia według grupy</h2>${rated.length ? rated.map((x, i) => statRow(i + 1, x.a, `<span class="grp">${ocen(x.st.n)}</span>${badge(x.st.avg, 'big')}`, `${x.a.year || '—'} · ${esc(x.a.type || '')}`)).join('') : '<div class="empty">Nic jeszcze nie oceniono.</div>'}</section>
+        <section class="card"><h2>Dyskografia według grupy</h2>${rated.length ? rated.map((x, i) => statRow(i + 1, x.a, `<span class="grp">${ocen(x.st.n)}</span>${scMine(badge(x.st.avg, 'big'), x.a.id)}`, `${x.a.year || '—'} · ${esc(x.a.type || '')}`)).join('') : '<div class="empty">Nic jeszcze nie oceniono.</div>'}</section>
         ${unrated.length ? `<section class="card"><h2>Jeszcze bez ocen (${unrated.length})</h2><div class="favs">${unrated.map(a => `<a class="tile" href="#/album/${a.id}">${coverHtml(a, 'cfull')}<div><div class="t">${esc(a.title)}</div><div class="a">${a.year || ''} · ${esc(a.type || '')}</div></div></a>`).join('')}</div></section>` : ''}
       </div>
       <aside class="side">
@@ -4741,7 +4741,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v125'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v126'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
