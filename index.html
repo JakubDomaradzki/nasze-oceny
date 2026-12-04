@@ -1465,6 +1465,9 @@ async function loadData(){
     fetchAll('recommendations').catch(e => { console.warn('recommendations', e); return null; })]);
   const am = await sb.from('artist_meta').select('name,country');
   S.artMeta = am.error ? null : new Map(am.data.filter(x => x.country).map(x => [x.name, x.country])); // null = brak update11.sql
+  const mt_ = await sb.from('track_ratings').select('album_id,position,score').eq('user_id', S.user.id).limit(20000);
+  S.myTr = null; S.myTrPos = new Map();
+  if(!mt_.error){ S.myTr = new Map(); for(const r of mt_.data){ if(r.score == null) continue; const id = Number(r.album_id); S.myTrPos.set(id + '|' + r.position, Number(r.score)); (S.myTr.get(id) || S.myTr.set(id, []).get(id)).push(Number(r.score)); } }
   const to_ = await sb.from('tie_order').select('user_id,album_id,ord').limit(20000);
   S.tieOrd = to_.error ? null : new Map(to_.data.map(x => [x.user_id + '|' + Number(x.album_id), x.ord])); // null = brak update16.sql
   const pl_ = await sb.from('listen_plan').select('album_id,day,created_at').eq('user_id', S.user.id);
@@ -1687,30 +1690,81 @@ const pctCol = p => p == null ? 'var(--none)' : p >= 70 ? 'var(--g)' : p >= 50 ?
 const pctBadge = (c, cls = 'sm') => `<span class="score ${cls}${pctCol(c.pct) === 'var(--y)' ? ' yl' : ''}" style="background:${pctCol(c.pct)}" title="${c.n} wspólnych albumów">${c.pct == null ? '-' : c.pct + '%'}</span>`;
 const sd = a => { if(a.length < 2) return 0; const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); };
 /* ---------- „Szansa, że Ci się spodoba” (album, którego jeszcze nie oceniłem) ----------
-   przewidywana ocena = średnia ważona z: ocen innych (przesuniętych o to, o ile zwykle oceniam inaczej niż oni,
-   waga = zgodność gustu × liczba wspólnych albumów), mojej średniej dla wykonawcy i dla gatunku.
-   Szansa = prawdopodobieństwo, że wyjdzie powyżej mojej typowej oceny; przy małej liczbie danych bliżej 50%. */
+   1) przewidywana ocena = średnia ważona ze źródeł:
+      - oceny innych przeliczone na moją skalę (jak bardzo album wybija się u nich ponad ich średnią, w ich rozrzucie),
+        waga = zgodność gustu × liczba wspólnych albumów; gdy inni bardzo się różnią - ich głos waży mniej
+      - moje oceny piosenek z tego albumu (najsilniejszy sygnał, poprawiony o to, jak zwykle mają się moje oceny albumów do piosenek)
+      - moja średnia dla wykonawcy i dla gatunku
+   2) wagi źródeł dobierane automatycznie: model „zgaduje” moje już ocenione albumy (bez mojej oceny) i wybiera najlepsze ustawienie
+   3) szansa = prawdopodobieństwo, że wyjdzie powyżej mojej średniej (rozrzut błędu z tego sprawdzianu); mało danych → bliżej 50% */
+let LK = null;
+const mean_ = v => v.reduce((x, y) => x + y, 0) / v.length;
+function likeCtx(){
+  const me = S.user.id, mineAll = S.byUser.get(me) || [];
+  const key = S.ratings.length + ':' + mineAll.reduce((t, r) => t + r.score, 0) + ':' + (S.myTr ? S.myTr.size : 0) + ':' + S.albums.size + ':' + (S.artMeta ? S.artMeta.size : 0);
+  if(LK && LK.key === key && LK.ref === S.ratings) return LK;
+  const mine = mineAll.filter(r => !isHidden(r) && S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)));
+  if(mine.length < 8) return LK = {key, ref:S.ratings, none:true};
+  const vals = mine.map(r => r.score), myMean = mean_(vals), mySd = Math.max(6, sd(vals));
+  const U = new Map();
+  for(const p of S.profiles.values()){ if(p.id === me) continue;
+    const rs = (S.byUser.get(p.id) || []).filter(r => !isHidden(r) && S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id))); if(rs.length < 5) continue;
+    const c = compat(me, p.id); if(c.n < 3) continue;
+    const sim = Math.max(0.05, (c.pct || 0) / 100), v = rs.map(r => r.score);
+    U.set(p.id, {mu:mean_(v), sd:Math.max(5, sd(v)), w:sim * sim * c.n / (c.n + 6) * 2}); }
+  // jak moje oceny albumów mają się do średniej moich ocen piosenek
+  const so = []; for(const r of mine){ const t = S.myTr && S.myTr.get(r.album_id); if(t && t.length >= 3) so.push(r.score - mean_(t)); }
+  const C = LK = {key, ref:S.ratings, me, mine, myMean, mySd, U, songOff:so.length >= 3 ? mean_(so) : 0, mult:{o:1, a:1, g:1}, sigma:mySd * 0.85, mae:null, nCal:0,
+    aKeys:new Map(mine.map(r => [r.album_id, artistParts(S.albums.get(r.album_id).artist).map(simp)])),
+    gKeys:new Map(mine.map(r => [r.album_id, genresOf(S.albums.get(r.album_id).genre).map(simp)]))};
+  likeCalibrate(C);
+  return C;
+}
+// źródła dla albumu (bez mnożników); excl = pomiń moją ocenę tego albumu i moje piosenki (do sprawdzianu)
+function likeParts(C, a, excl){
+  const P = {o:[], a:null, g:null, s:null};
+  for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === C.me || isHidden(r)) continue; const u = C.U.get(r.user_id); if(!u) continue;
+    P.o.push({v:C.myMean + (r.score - u.mu) / u.sd * C.mySd, w:u.w}); }
+  if(P.o.length >= 2){ const W = P.o.reduce((t, x) => t + x.w, 0), m = P.o.reduce((t, x) => t + x.v * x.w, 0) / W,
+      v = P.o.reduce((t, x) => t + x.w * (x.v - m) ** 2, 0) / W, f = 1 / (1 + v / 150); P.o.forEach(x => x.w *= f); } // duża niezgoda → mniejsza waga
+  const ak = artistParts(a.artist).map(simp), gk = genresOf(a.genre).map(simp);
+  const aS = [], gS = [];
+  for(const r of C.mine){ if(r.album_id === a.id) continue;
+    if(C.aKeys.get(r.album_id).some(k => ak.includes(k))) aS.push(r.score);
+    if(gk.length && C.gKeys.get(r.album_id).some(k => gk.includes(k))) gS.push(r.score); }
+  if(aS.length) P.a = {v:mean_(aS), w:Math.min(1.6, 0.6 * aS.length)};
+  if(gS.length >= 3) P.g = {v:mean_(gS), w:Math.min(0.6, 0.1 * gS.length)};
+  if(!excl){ const t = S.myTr && S.myTr.get(a.id); if(t && t.length) P.s = {v:mean_(t) + C.songOff, w:3 * t.length / (t.length + 3)}; }
+  return P;
+}
+function likeCombine(P, m){
+  let W = 0, X = 0; const add = (v, w) => { W += w; X += v * w; };
+  P.o.forEach(x => add(x.v, x.w * m.o)); if(P.a) add(P.a.v, P.a.w * m.a); if(P.g) add(P.g.v, P.g.w * m.g); if(P.s) add(P.s.v, P.s.w);
+  return W < 0.15 ? null : {pred:X / W, W};
+}
+// sprawdzian na moich ocenionych albumach → najlepsze mnożniki wag + rozrzut błędu
+function likeCalibrate(C){
+  const sample = C.mine.slice(-300).map(r => ({y:r.score, P:likeParts(C, S.albums.get(r.album_id), true)}));
+  const M = [0.5, 1, 2]; let best = null;
+  for(const o of M) for(const a of M) for(const g of M){ const m = {o, a, g}; let se = 0, ae = 0, n = 0;
+    for(const x of sample){ const p = likeCombine(x.P, m); if(!p) continue; const e = x.y - p.pred; se += e * e; ae += Math.abs(e); n++; }
+    if(n >= 10 && (!best || se / n < best.mse)) best = {m, mse:se / n, mae:ae / n, n}; }
+  if(best){ C.mult = best.m; C.sigma = Math.max(5, Math.sqrt(best.mse)); C.mae = best.mae; C.nCal = best.n; }
+}
 function likeChance(a){
-  const me = S.user.id; if(myRating(a.id)) return null;
-  const mine = (S.byUser.get(me) || []).filter(r => !isHidden(r) && S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)));
-  if(mine.length < 8) return null;
-  const myVals = mine.map(r => r.score), myMean = myVals.reduce((x, y) => x + y, 0) / myVals.length, mySd = Math.max(6, sd(myVals));
-  const parts = [];
-  for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === me || isHidden(r)) continue;
-    const c = compat(me, r.user_id); if(c.n < 3) continue;
-    const off = c.pairs.reduce((x, p) => x + (p.a - p.b), 0) / c.n, sim = Math.max(0.05, (c.pct || 0) / 100);
-    parts.push({v:r.score + off, w:sim * sim * c.n / (c.n + 6) * 2}); }
-  const ak = artistParts(a.artist).map(simp), aS = mine.filter(r => artistParts(S.albums.get(r.album_id).artist).some(p => ak.includes(simp(p)))).map(r => r.score);
-  if(aS.length) parts.push({v:aS.reduce((x, y) => x + y, 0) / aS.length, w:Math.min(1.6, 0.6 * aS.length)});
-  const gk = genresOf(a.genre).map(simp);
-  if(gk.length){ const gS = mine.filter(r => genresOf(S.albums.get(r.album_id).genre).some(g => gk.includes(simp(g)))).map(r => r.score);
-    if(gS.length >= 3) parts.push({v:gS.reduce((x, y) => x + y, 0) / gS.length, w:Math.min(0.6, 0.1 * gS.length)}); }
-  const W = parts.reduce((x, p) => x + p.w, 0); if(!parts.length || W < 0.15) return null;
-  const pred = parts.reduce((x, p) => x + p.v * p.w, 0) / W;
-  const z = (pred - myMean) / (mySd * 0.85), phi = 1 / (1 + Math.exp(-1.702 * z)); // ≈ rozkład normalny
-  const conf = W / (W + 0.8), pct = 50 + (phi * 100 - 50) * conf;
+  if(myRating(a.id)) return null;
+  const C = likeCtx(); if(C.none) return null;
+  const p = likeCombine(likeParts(C, a, false), C.mult); if(!p) return null;
+  const z = (p.pred - C.myMean) / C.sigma, phi = 1 / (1 + Math.exp(-1.702 * z)); // ≈ rozkład normalny
+  const conf = p.W / (p.W + 0.8), pct = 50 + (phi * 100 - 50) * conf;
   return Math.max(3, Math.min(97, Math.round(pct)));
 }
+// moje oceny piosenek (do szansy) - wczytywane przy starcie, aktualizowane przy zapisie
+function myTrSet(aid, pos, score){ if(!S.myTr) return; const m = S.myTrPos || (S.myTrPos = new Map()), k = aid + '|' + pos;
+  if(score == null) m.delete(k); else m.set(k, score);
+  const L = []; for(const [kk, v] of m) if(kk.startsWith(aid + '|')) L.push(v);
+  if(L.length) S.myTr.set(aid, L); else S.myTr.delete(aid);
+  const el = document.querySelector('.lchance'); if(el && route().page === 'album' && S.albums.get(aid)){ el.outerHTML = chanceHtml(S.albums.get(aid)) || '<div class="lchance" hidden></div>'; } }
 const chanceCol = p => { const R = [223,82,53], Y = [220,174,29], G = [63,166,77], mx = (A, B, t) => `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
   return p < 50 ? mx(R, Y, p / 50) : mx(Y, G, (p - 50) / 50); };
 function chanceHtml(a){
@@ -3740,7 +3794,7 @@ async function saveTrackScore_(a, pos, inp){
       const lo = S.listening.get(uid); S.listening.set(uid, {album_id:a.id, at:Date.now(), n:lo && lo.album_id === a.id ? lo.n + 1 : 1}); fillListening(true); }
   }
   if(error) return toast(errMsg(error), true);
-  noteMyTrack(a.id, !!(cur && cur.score != null), score != null);
+  noteMyTrack(a.id, !!(cur && cur.score != null), score != null); myTrSet(a.id, pos, score);
   if(score != null) inp.value = num(score);
   inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 700);
   refreshTrackRow(a, pos);
@@ -4748,7 +4802,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v128'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v130'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5400,7 +5454,13 @@ function viewDiscover(arg){
 }
 function viewRecs(tabs){
   const D = S.dsc || (S.dsc = {kind:'albums', year:'all', type:'all', limit:30});
-  const R = recommend(D.kind), hide = hiddenRecs();
+  let R = recommend(D.kind); const hide = hiddenRecs();
+  // admin (test): ta sama „szansa, że Ci się spodoba” co na stronie albumu, zamiast przewidywanej oceny
+  const useP = me().is_admin;
+  if(useP && !R.few){ const byId = new Map(R.items.map(x => [x.a.id, x])), items = [];
+    for(const a of S.albums.values()){ if(myRating(a.id) || aotwHidden(a.id) || hide.has(a.id) || !kindOk(a, D.kind)) continue;
+      const p = likeChance(a); if(p == null) continue; items.push({...(byId.get(a.id) || {a, fans:[]}), p}); }
+    R = {...R, items:items.sort((x, y) => y.p - x.p || y.fans.length - x.fans.length)}; }
   const ys = [...new Set(R.items.map(x => x.a.year).filter(Boolean))].sort((a, b) => b - a);
   if(D.year !== 'all' && !ys.includes(D.year)) D.year = 'all';
   const list = R.items.filter(x => (D.year === 'all' || x.a.year === D.year) && (D.kind === 'singles' || D.type === 'all' || typeGroup(x.a.type) === D.type));
@@ -5413,7 +5473,7 @@ function viewRecs(tabs){
     : !list.length ? '<div class="card empty">Brak propozycji - oceniłeś już wszystko, co oceniali inni. Zajrzyj do zakładki Nowości.</div>'
     : `<div class="list recs">${shown.map(x => recRowHtml(x)).join('')}</div>
       ${list.length > shown.length ? `<div style="text-align:center;margin-top:16px"><button id="dmore">Pokaż więcej (${list.length - shown.length})</button></div>` : ''}`}
-    <p class="note">${blindOn() ? 'Tryb bez sugerowania jest włączony, więc nie widać ocen - kolejność dalej jest od najlepiej dopasowanych. ' : ''}„Dla Ciebie” to przewidywana ocena: Twoja średnia (${R.myAvg == null ? '-' : num(R.myAvg)}) plus to, o ile album podobał się innym ponad ich własną średnią. Najbardziej liczą się osoby, z którymi masz największą zgodność gustu.
+    <p class="note">${blindOn() ? 'Tryb bez sugerowania jest włączony, więc nie widać ocen - kolejność dalej jest od najlepiej dopasowanych. ' : ''}${useP ? `% to szansa, że album Ci się spodoba - ta sama co na stronie albumu (oceny osób o podobnym guście, Twoje oceny piosenek, wykonawcy i gatunku).${(() => { const C = likeCtx(); return C.mae != null ? ` Sprawdzone na ${C.nCal} Twoich albumach: przewidywana ocena myli się średnio o ${num(C.mae)} pkt.` : ''; })()}` : `„Dla Ciebie” to przewidywana ocena: Twoja średnia (${R.myAvg == null ? '-' : num(R.myAvg)}) plus to, o ile album podobał się innym ponad ich własną średnią. Najbardziej liczą się osoby, z którymi masz największą zgodność gustu.`}
       ${hide.size ? `<button type="button" class="link small" id="dunhide">Przywróć ukryte (${hide.size})</button>` : ''}</p>`;
   bindSeg('dkind', v => { D.kind = v; D.limit = 30; render(); });
   const dt = document.getElementById('dtype'); if(dt) dt.onchange = e => { D.type = e.target.value; D.limit = 30; render(); };
@@ -5431,7 +5491,7 @@ function recRowHtml(x){
     <div class="meta"><a href="#/album/${a.id}"><b>${esc(a.title)}</b></a><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}${a.type ? ' · ' + esc(a.type) : ''}</span>
       <small class="why">${top.length ? 'Polubili:' + top.map(f => `<span class="fan">${avatar(f.u, 18)}${esc(pname(f.u))}${bl ? '' : ` <b style="color:${colT(Math.round(f.s))}">${num(f.s)}</b>`}</span>`).join('') : bl ? ocen(stats(a.id).n) : `Średnia grupy ${st.avg == null ? '-' : num(st.avg)} (${ocen(st.n)})`}</small>
       <div class="btns"><button type="button" class="sm ${lis ? 'btn-on' : ''}" data-dl="${a.id}">${lis ? '✓ Do posłuchania' : '+ Do posłuchania'}</button><button type="button" class="sm ghost" data-dh="${a.id}" title="Nie proponuj więcej tego albumu">Nie interesuje mnie</button></div></div>
-    ${bl ? '' : `<div class="pred" title="Przewidywana ocena dla Ciebie">${badge(x.pred)}<small>dla Ciebie</small></div>`}</div>`;
+    ${bl ? '' : x.p != null ? `<div class="pred" title="Szansa, że Ci się spodoba"><span class="score" style="background:${chanceCol(x.p)}">${x.p}%</span><small>szansa</small></div>` : `<div class="pred" title="Przewidywana ocena dla Ciebie">${badge(x.pred)}<small>dla Ciebie</small></div>`}</div>`;
 }
 
 // --- nowości od wykonawców (Deezer) ---
