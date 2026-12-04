@@ -2453,13 +2453,13 @@ async function autoFillMeta(all){
   Object.assign(AF, {run:true, all, done:0, total:albums.length + arts.length, g:0, c:0}); afDraw();
   let dirty = false, lastR = Date.now();
   const tick = ch => { AF.done++; if(ch) dirty = true; afDraw();
-    if(dirty && Date.now() - lastR > 8000 && !document.querySelector('input:focus,textarea:focus,select:focus')){ lastR = Date.now(); dirty = false; if(!/^#\/(konto|plan)/.test(location.hash)) render(); } };
+    if(dirty && Date.now() - lastR > 8000 && !document.querySelector('input:focus,textarea:focus,select:focus')){ lastR = Date.now(); dirty = false; if(!/^#\/(import|plan)/.test(location.hash)) render(); } };
   const gq = albums.slice();
   const gWorker = async () => { while(gq.length){ const a = gq.shift(); try { tick(await afGenre(a)); } catch(e){ tick(false); } } };
   const cWorker = async () => { for(const p of arts){ try { tick(await afCountry(p)); } catch(e){ tick(false); } } };
   await Promise.all([gWorker(), gWorker(), cWorker()]);
   AF.run = false; afDraw();
-  if(AF.g || AF.c){ if(!/^#\/konto/.test(location.hash)) render(); if(all) toast(`Uzupełniono: ${AF.g} gatunków, ${AF.c} krajów`); }
+  if(AF.g || AF.c){ if(!/^#\/import/.test(location.hash)) render(); if(all) toast(`Uzupełniono: ${AF.g} gatunków, ${AF.c} krajów`); }
   if(AF.all && !all){ AF.all = false; autoFillMeta(true); } // ktoś kliknął "wszystko" w trakcie pracy w tle
 }
 function afDraw(){
@@ -2485,7 +2485,7 @@ function afDraw(){
   const re = document.getElementById('afRe'); if(re) re.onclick = () => { for(const k in afTried) delete afTried[k]; try { localStorage.removeItem('oceny_aftried'); } catch(e){} autoFillMeta(true); };
 }
 const countryOptions = cur => `<option value="">- nie wiem -</option>` + [...COUNTRIES].sort((x, y) => x[1].localeCompare(y[1], 'pl')).map(([c, n]) => `<option value="${c}" ${c === cur ? 'selected' : ''}>${flagEmoji(c)} ${n}</option>`).join('');
-// lista braków w Ustawieniach konta: kraj można wybrać od razu, album otwiera się z okienkiem gatunku
+// lista braków w zakładce Import: kraj można wybrać od razu, album otwiera się z okienkiem gatunku
 function afMissingHtml(){
   const arts = new Map();
   if(S.artMeta) for(const a of S.albums.values()) for(const p of artistParts(a.artist)){ if(countryOf(p)) continue; const k = artKey(p), x = arts.get(k) || {name:p, n:0}; x.n++; arts.set(k, x); }
@@ -3944,7 +3944,7 @@ function statsOverview(tabs){
         <div class="wbody"><div id="wmapBox"><div class="wmap wload"></div></div>
         <div class="wside">${CA.list.length ? `<div class="wlist">${CA.list.slice(0, S.st.mapAll ? 99 : 8).map((x, i) => `<a class="mcrow" href="#/ranking" data-mgo="${x.cc}"><span class="n">${i + 1}</span><span class="mcn">${flagHtml(x.cc)}<b>${esc(ccName(x.cc))}</b></span><small>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')}</small>${badge(x.avg, 'sm')}</a>`).join('')}</div>
           ${CA.list.length > 8 ? `<button type="button" class="linkbtn" id="wmore">${S.st.mapAll ? 'Mniej ▴' : `Wszystkie kraje (${CA.list.length}) ▾`}</button>` : ''}` : '<div class="empty">Brak albumów z uzupełnionym krajem.</div>'}</div></div>
-        ${CA.noC ? `<p class="note">${CA.noC} ${pl(CA.noC, 'album bez kraju wykonawcy', 'albumy bez kraju wykonawcy', 'albumów bez kraju wykonawcy')} - <a class="link" href="#/konto">uzupełnij w Ustawieniach</a>.</p>` : ''}</section>` : ''}
+        ${CA.noC ? `<p class="note">${CA.noC} ${pl(CA.noC, 'album bez kraju wykonawcy', 'albumy bez kraju wykonawcy', 'albumów bez kraju wykonawcy')} - <a class="link" href="#/import">uzupełnij w zakładce Import</a>.</p>` : ''}</section>` : ''}
       <section class="card"><h2>Ulubieni wykonawcy</h2>${arts.length ? arts.map((o, i) => `<div class="srow"><span class="n">${i + 1}</span>
         <span><a class="alink" href="${artistHref(o.name)}"><b>${esc(o.name)}</b></a><br><small>${o.albums.size} ${pl(o.albums.size,'album','albumy','albumów')} · ${ocen(o.n)}</small></span>${badge(o.avg, 'sm')}</div>`).join('')
         + (minA === 2 ? '<p class="note">Wykonawcy z min. 2 ocenionymi albumami.</p>' : '') : '<div class="empty">Brak danych.</div>'}</section>
@@ -4719,7 +4719,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v122'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v123'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5591,11 +5591,15 @@ function viewImport(){
     <div class="small" id="tlSt" style="margin-top:8px"></div>
     <div id="tlList"></div>
   </div>
+  ${S.hasGenre || S.artMeta ? `<div class="card" style="margin-top:18px"><h2>4. Gatunki i kraje</h2>
+    <p class="note" style="margin-top:0">Gatunek bierze się z Deezera, kraj wykonawcy z MusicBrainz. Uzupełniane są tylko puste pola - to, co ktoś wpisał ręcznie, zostaje. Strona robi to też sama po trochu w tle; tutaj możesz puścić wszystko naraz (kraje idą wolniej, ok. 1 wykonawca na sekundę).</p>
+    <div id="afBox"></div></div>` : ''}
   <div class="card" style="margin-top:18px">
-    <h2>4. Kopia zapasowa</h2>
+    <h2>${S.hasGenre || S.artMeta ? 5 : 4}. Kopia zapasowa</h2>
     <p class="small muted" style="margin-top:0">Pobierz wszystkie albumy i oceny całej grupy jako plik CSV (otworzysz go w Excelu lub Google Sheets).</p>
     <button id="exp">Pobierz CSV</button>
   </div>`;
+  afDraw();
   document.getElementById('exp').onclick = () => {
     const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [['Wykonawca','Album','Rok','Typ','Osoba','Ocena','Komentarz','Średnia grupy'].map(q).join(';')];
@@ -5766,9 +5770,6 @@ function viewAccount(){
     <form class="form" id="lff"><label>Nazwa użytkownika na Last.fm<input id="lfu" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. kuba_123" value="${esc(p.lastfm || '')}"></label>
       <div class="btns"><button class="btn-p">Zapisz</button>${p.lastfm ? '<button type="button" id="lfdel">Odepnij</button>' : ''}</div><div id="lfm_"></div></form>
     <p class="note">Na Twoim profilu pojawi się link do Last.fm${CONFIG.LASTFM_KEY ? ' i to, czego właśnie słuchasz (albo ostatni utwór)' : ''}. Wpisz samą nazwę - tę z adresu last.fm/user/<b>nazwa</b>.</p></div>
-  ${S.hasGenre || S.artMeta ? `<div class="card" style="margin-bottom:18px"><h2>Gatunki i kraje</h2>
-    <p class="note" style="margin-top:0">Gatunek bierze się z Deezera, kraj wykonawcy z MusicBrainz. Uzupełniane są tylko puste pola - to, co ktoś wpisał ręcznie, zostaje. Strona robi to też sama po trochu w tle; tutaj możesz puścić wszystko naraz (kraje idą wolniej, ok. 1 wykonawca na sekundę).</p>
-    <div id="afBox"></div></div>` : ''}
   <div class="cols" style="margin-top:0">
     <div class="card"><h2>Nazwa widoczna dla innych</h2>
       <form class="form" id="nf"><input id="nn" maxlength="40" required value="${esc(p.display_name || '')}">
@@ -5780,7 +5781,7 @@ function viewAccount(){
   </div>
   <div class="card" style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Wylogowanie</h2><p class="muted small" style="margin:4px 0 0">Na tym urządzeniu trzeba będzie zalogować się ponownie.</p></div><button class="btn-d" id="acclogout">Wyloguj</button></div>
   <p class="muted small" style="text-align:center;margin-top:14px">Wersja strony: ${APP_VERSION}</p>`;
-  document.getElementById('acclogout').onclick = logout; afDraw();
+  document.getElementById('acclogout').onclick = logout;
   const saveLfm = async v => { const m = document.getElementById('lfm_');
     if(v && !/^[A-Za-z][A-Za-z0-9_-]{1,14}$/.test(v)){ m.className = 'err'; m.textContent = 'Nazwa na Last.fm ma 2-15 znaków: litery, cyfry, _ i -, na początku litera.'; return; }
     const { error } = await sb.from('profiles').update({lastfm:v || null}).eq('id', S.user.id);
