@@ -878,7 +878,7 @@ main.feedw{max-width:780px}
 .recor:last-child{border-bottom:0}.recor .meta{display:grid;min-width:0}.recor .meta b,.recor .meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recor .meta>span{color:var(--muted);font-size:13.5px}
 .recor .rres{font-size:12.5px;height:auto;min-height:0;padding:5px 10px}
 .rech3{font-size:13.5px;color:var(--muted);margin:16px 0 4px;font-weight:650}
-.hello .astat{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.hello .astat{margin-left:28px;display:flex;align-items:center;gap:12px;flex:none}
 .astat .score.big{min-width:72px;height:60px;font-size:30px;border-radius:14px}
 .astl{display:grid;gap:2px;font-size:13px;color:var(--muted)}.astl>b{color:var(--text);font-size:14px}
 @media (max-width:720px){.hello:has(.astat){flex-wrap:wrap}.hello .astat{margin-left:0;flex-basis:100%;margin-top:8px}}
@@ -4748,7 +4748,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v127'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v128'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
