@@ -864,11 +864,13 @@ main.feedw{max-width:780px}
 .avgr:last-child{border-bottom:0}.avgr .rk{text-align:center;font-weight:800;color:var(--muted)}.avgr .nm{display:grid;min-width:0}.avgr .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avgb{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.avgb i{display:block;height:100%;border-radius:99px}
 @media (max-width:520px){.avgr{grid-template-columns:22px 28px minmax(0,1fr) auto}.avgb{display:none}}
-.tiec{display:inline-grid;grid-template-rows:1fr 1fr;gap:2px;margin-right:2px}
-.tiec button,.tiec i{display:grid;place-items:center;width:22px;height:18px;padding:0;min-height:0;border-radius:6px;font-size:9px;line-height:1}
-.tiec button{background:var(--soft);border:1px solid var(--line);color:var(--muted);cursor:pointer}.tiec button:hover{color:var(--accent);border-color:var(--accent)}
-.recout{display:grid}.recor{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.recor:last-child{border-bottom:0}.recor .meta{display:grid;min-width:0}.recor .meta b,.recor .meta>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recor .meta>span{color:var(--muted);font-size:13.5px}
+.tiec{display:inline-flex;gap:5px;margin-right:2px}
+.tiec button{display:grid;place-items:center;width:34px;height:34px;padding:0;min-height:0;border-radius:10px;font-size:12px;line-height:1;background:var(--soft);border:1px solid var(--line);color:var(--text);cursor:pointer}
+.tiec button:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.tiec button:disabled{opacity:.25;cursor:default}
+.mrow.tierow{box-shadow:inset 3px 0 0 #dcae1d}
+@media (max-width:720px){.mrow.tierow .grp{display:none}}
+.tiepen{line-height:0}.tiepen svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiedone{height:34px}
 .exbub{position:absolute;z-index:60;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .trimsw{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:600}
 .trimsw input{position:absolute;opacity:0;width:1px;height:1px}.trimsw small{font-weight:500}
@@ -1280,13 +1282,19 @@ const ocen = n => `${n} ${pl(n,'ocena','oceny','ocen')}`;
 /* ----- remisy w osobistym rankingu: własna kolejność albumów z tą samą oceną (update16.sql) ----- */
 const tieOf = r => { const v = S.tieOrd && S.tieOrd.get(r.user_id + '|' + Number(r.album_id)); return v == null ? 1e9 : v; };
 const tieCmp = (p, q) => q.score - p.score || tieOf(p) - tieOf(q) || S.albums.get(p.album_id).title.localeCompare(S.albums.get(q.album_id).title, 'pl');
-// strzałki ↑↓ tylko przy albumach, które mają taką samą ocenę jak sąsiad na liście
+// remisy: ołówek w nagłówku włącza tryb edycji, wtedy przy albumach z tą samą oceną co sąsiad są strzałki ▲▼
+const hasTies = list => list.some((r, i) => i && list[i - 1].score === r.score);
+const tieOn = () => !!(S.tieOrd && me().is_admin && S.tieEdit);
+const tieBtn = list => S.tieOrd && me().is_admin && hasTies(list) ? (S.tieEdit
+  ? `<button type="button" class="sm btn-p tiedone" data-tieedit>Gotowe</button>`
+  : `<button type="button" class="ico-b tiepen" data-tieedit title="Ustaw kolejność albumów z tą samą oceną" aria-label="Ustaw kolejność albumów z tą samą oceną">${PEN}</button>`) : '';
+const isTie = (list, i) => (i > 0 && list[i - 1].score === list[i].score) || (i < list.length - 1 && list[i + 1].score === list[i].score);
 function tieCtl(list, i){
-  if(!S.tieOrd || !me().is_admin) return ''; // na razie tylko admin
+  if(!tieOn() || !isTie(list, i)) return '';
   const r = list[i], up = i > 0 && list[i - 1].score === r.score, dn = i < list.length - 1 && list[i + 1].score === r.score;
-  if(!up && !dn) return '';
-  return `<span class="tiec" data-tierow="${r.album_id}" data-ties="${r.score}">${up ? `<button type="button" data-tiemv="-1" data-aid="${r.album_id}" title="Wyżej (ta sama ocena)" aria-label="Przesuń wyżej">▲</button>` : '<i></i>'}${dn ? `<button type="button" data-tiemv="1" data-aid="${r.album_id}" title="Niżej (ta sama ocena)" aria-label="Przesuń niżej">▼</button>` : '<i></i>'}</span>`;
+  return `<span class="tiec" data-tierow="${r.album_id}" data-ties="${r.score}"><button type="button" data-tiemv="-1" data-aid="${r.album_id}" ${up ? '' : 'disabled'} aria-label="Przesuń wyżej">▲</button><button type="button" data-tiemv="1" data-aid="${r.album_id}" ${dn ? '' : 'disabled'} aria-label="Przesuń niżej">▼</button></span>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-tieedit]'); if(!b) return; e.preventDefault(); S.tieEdit = !S.tieEdit; const y = window.scrollY; render(); window.scrollTo(0, y); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-tiemv]'); if(!b) return;
   e.preventDefault(); e.stopPropagation(); if(b.disabled) return;
@@ -3281,12 +3289,12 @@ function viewPerson(id){
   <div class="prow">
     <section class="card">
       <div class="shead"><h2>Ranking ${V.year === 'all' ? 'wszech czasów' : V.year}</h2>
-        <div class="btns">${list.length ? `<button type="button" class="ico-b" id="pShare" title="Udostępnij top ${Math.min(10, list.length)} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}${segHtml('pkind', S.f.kind)}${S.f.kind === 'singles' ? '' : `<select id="ptype" style="width:auto" aria-label="Typ wydania">${[['all','Wszystkie'],['LP','LP'],['EP','EP'],['Inne','Inne']].map(([v, l]) => `<option value="${v}" ${V.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}<select id="py" style="width:auto"><option value="all" ${V.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option ${y === V.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
+        <div class="btns">${isMe ? tieBtn(list) : ''}${list.length ? `<button type="button" class="ico-b" id="pShare" title="Udostępnij top ${Math.min(10, list.length)} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}${segHtml('pkind', S.f.kind)}${S.f.kind === 'singles' ? '' : `<select id="ptype" style="width:auto" aria-label="Typ wydania">${[['all','Wszystkie'],['LP','LP'],['EP','EP'],['Inne','Inne']].map(([v, l]) => `<option value="${v}" ${V.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}<select id="py" style="width:auto"><option value="all" ${V.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option ${y === V.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
       ${full.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id), hd = i >= list.length;
         if(hd) return `<a class="mrow" href="#/album/${a.id}"><span class="rk">🔒</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '-'} · ${esc(a.type || '')}</small></span>
           <span class="r2"><span class="grp">oceń, żeby<br>zobaczyć</span>${lockBadge('big', a.id)}</span></a>`;
-        return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
+        return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${isMe && tieOn() && isTie(list, i) ? 'tierow' : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '—'} · ${esc(a.type || '')}</small></span>
           <span class="r2">${isMe ? tieCtl(list, i) : ''}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${isMe ? badge(r.score, 'big') : scMine(badge(r.score, 'big'), a.id)}</span></a>`; }).join('')
         : `<div class="empty">${esc(name)} nie ma jeszcze ocenionych ${S.f.kind !== 'singles' && V.type !== 'all' ? (V.type === 'Inne' ? 'innych wydań' : V.type) : what}${V.year === 'all' ? '' : ' z ' + V.year + ' roku'}.</div>`}
@@ -4694,7 +4702,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v117'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v118'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5143,10 +5151,10 @@ function viewHome(){
 
       <section class="card">
         <div class="shead"><h2>Twój ranking ${H.year}</h2>
-          <div class="btns">${yearList.length ? `<button type="button" class="ico-b" id="topShare" title="Udostępnij top ${Math.min(10, yearList.length)} z ${H.year} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}
+          <div class="btns">${tieBtn(yearList)}${yearList.length ? `<button type="button" class="ico-b" id="topShare" title="Udostępnij top ${Math.min(10, yearList.length)} z ${H.year} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}
           <select id="hy" style="width:auto">${years.map(y => `<option ${y === H.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
         ${yearList.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id);
-          return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
+          return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${tieOn() && isTie(yearList, i) ? 'tierow' : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
             <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></span>
             <span class="r2">${tieCtl(yearList, i)}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${badge(r.score, 'big')}</span></a>`; }).join('')
           : `<div class="empty">Nie oceniłeś jeszcze żadnego albumu z ${H.year} roku.</div>`}
