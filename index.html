@@ -867,7 +867,10 @@ main.feedw{max-width:780px}
 .tiec{display:inline-flex;gap:5px;margin-right:2px}
 .tiec button{display:grid;place-items:center;width:34px;height:34px;padding:0;min-height:0;border-radius:10px;font-size:12px;line-height:1;background:var(--soft);border:1px solid var(--line);color:var(--text);cursor:pointer}
 .tiec button:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.tiec button:disabled{opacity:.25;cursor:default}
-.mrow.tierow{box-shadow:inset 3px 0 0 #dcae1d}
+.mrow.tierow{position:relative}
+.mrow.tierow::before{content:"";position:absolute;left:0;top:0;bottom:-1px;width:3px;background:#dcae1d}
+.mrow.tierow.tfirst::before{top:8px;border-radius:3px 3px 0 0}.mrow.tierow.tlast::before{bottom:8px;border-radius:0 0 3px 3px}
+.mrow.tierow.tfirst.tlast::before{border-radius:3px}.mrow.tgap{margin-top:8px}
 @media (max-width:720px){.mrow.tierow .grp{display:none}}
 .tiepen{line-height:0}.tiepen svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tiedone{height:34px}
@@ -1288,6 +1291,10 @@ const tieOn = () => !!(S.tieOrd && me().is_admin && S.tieEdit);
 const tieBtn = list => S.tieOrd && me().is_admin && hasTies(list) ? (S.tieEdit
   ? `<button type="button" class="sm btn-p tiedone" data-tieedit>Gotowe</button>`
   : `<button type="button" class="ico-b tiepen" data-tieedit title="Ustaw kolejność albumów z tą samą oceną" aria-label="Ustaw kolejność albumów z tą samą oceną">${PEN}</button>`) : '';
+// klasy wiersza w trybie remisów: pasek z zaokrąglonym początkiem/końcem grupy i odstęp między sąsiednimi grupami
+const tieCls = (list, i) => { if(!tieOn() || !isTie(list, i)) return '';
+  const f = !(i > 0 && list[i - 1].score === list[i].score), l = !(i < list.length - 1 && list[i + 1].score === list[i].score);
+  return 'tierow' + (f ? ' tfirst' : '') + (l ? ' tlast' : '') + (f && i > 0 && isTie(list, i - 1) ? ' tgap' : ''); };
 const isTie = (list, i) => (i > 0 && list[i - 1].score === list[i].score) || (i < list.length - 1 && list[i + 1].score === list[i].score);
 function tieCtl(list, i){
   if(!tieOn() || !isTie(list, i)) return '';
@@ -3294,7 +3301,7 @@ function viewPerson(id){
         if(hd) return `<a class="mrow" href="#/album/${a.id}"><span class="rk">🔒</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '-'} · ${esc(a.type || '')}</small></span>
           <span class="r2"><span class="grp">oceń, żeby<br>zobaczyć</span>${lockBadge('big', a.id)}</span></a>`;
-        return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${isMe && tieOn() && isTie(list, i) ? 'tierow' : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
+        return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${isMe ? tieCls(list, i) : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '—'} · ${esc(a.type || '')}</small></span>
           <span class="r2">${isMe ? tieCtl(list, i) : ''}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${isMe ? badge(r.score, 'big') : scMine(badge(r.score, 'big'), a.id)}</span></a>`; }).join('')
         : `<div class="empty">${esc(name)} nie ma jeszcze ocenionych ${S.f.kind !== 'singles' && V.type !== 'all' ? (V.type === 'Inne' ? 'innych wydań' : V.type) : what}${V.year === 'all' ? '' : ' z ' + V.year + ' roku'}.</div>`}
@@ -4702,7 +4709,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v118'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v119'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5154,7 +5161,7 @@ function viewHome(){
           <div class="btns">${tieBtn(yearList)}${yearList.length ? `<button type="button" class="ico-b" id="topShare" title="Udostępnij top ${Math.min(10, yearList.length)} z ${H.year} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}
           <select id="hy" style="width:auto">${years.map(y => `<option ${y === H.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
         ${yearList.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id);
-          return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${tieOn() && isTie(yearList, i) ? 'tierow' : ''}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
+          return `<a class="mrow ${i < 3 ? 'top' + (i + 1) : ''} ${tieCls(yearList, i)}" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}
             <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></span>
             <span class="r2">${tieCtl(yearList, i)}<span class="grp">grupa ${avgN(st.avg)}<br>${ocen(st.n)}</span>${badge(r.score, 'big')}</span></a>`; }).join('')
           : `<div class="empty">Nie oceniłeś jeszcze żadnego albumu z ${H.year} roku.</div>`}
