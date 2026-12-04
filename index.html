@@ -1718,7 +1718,29 @@ function chanceHtml(a){
     <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
 }
 /* ---------- wykonawcy ---------- */
-const artistParts = a => String(a || '').split(/\s*(?:,|&| x | feat\.? | ft\.? | with )\s*/i).map(x => x.trim()).filter(Boolean);
+// rozbijanie „A & B”, „A, B”, „A x B”, „A feat. B” na osobnych wykonawców:
+//  - nic nie dzielimy w nawiasach („Olly Alexander (Years & Years)” to jeden wykonawca)
+//  - feat./ft./with dzielą zawsze; „&”, „,” i „ x ” tylko wtedy, gdy któraś część ma w bazie własne albumy
+//    (dlatego „Haute & Freddy” czy „Tyler, The Creator” zostają w całości, a „Fukaj & charlie moncler” się dzieli)
+const splitTop = (str, re) => { const out = []; let depth = 0, cur = '';
+  for(let i = 0; i < str.length; i++){ const ch = str[i];
+    if(ch === '(' || ch === '[') depth++; else if((ch === ')' || ch === ']') && depth) depth--;
+    if(!depth){ const m = str.slice(i).match(re); if(m && m.index === 0){ out.push(cur); cur = ''; i += m[0].length - 1; continue; } }
+    cur += ch; }
+  out.push(cur); return out.map(x => x.trim()).filter(Boolean); };
+let _apCache = new Map(), _apN = -1, _soloSet = null;
+function artistParts(a){
+  const str = String(a || ''); if(!str) return [];
+  const n = S.albums ? S.albums.size : 0;
+  if(n !== _apN){ _apN = n; _apCache = new Map(); _soloSet = new Set([...(S.albums ? S.albums.values() : [])].map(x => simp(x.artist))); }
+  if(_apCache.has(str)) return _apCache.get(str);
+  const out = [];
+  for(const chunk of splitTop(str, /^\s+(?:feat\.?|ft\.?|with)\s+/i)){
+    const parts = splitTop(chunk, /^(?:\s*,\s*|\s*&\s*|\s+x\s+)/i);
+    if(parts.length > 1 && parts.some(p => _soloSet.has(simp(p)))) out.push(...parts); else out.push(chunk);
+  }
+  _apCache.set(str, out); return out;
+}
 const artistAlbums = name => { const k = simp(name); return [...S.albums.values()].filter(a => simp(a.artist) === k || artistParts(a.artist).some(p => simp(p) === k)); };
 const artistHref = name => '#/wykonawca/' + encodeURIComponent(name);
 /* ----- gatunek i kraj wykonawcy (update11.sql) ----- */
@@ -4719,7 +4741,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v124'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '04.12 · v125'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
