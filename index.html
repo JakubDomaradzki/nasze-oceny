@@ -491,6 +491,21 @@ main.planw{max-width:1400px}
 .lcht{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#df5235,#dcae1d 50%,#3fa64d)}
 .lcht::after{content:"";position:absolute;inset:0;border-radius:99px;background:var(--soft);opacity:.78;clip-path:inset(0 0 0 var(--p))}
 .lchk{position:absolute;top:50%;left:var(--p);width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--c);transform:translate(-50%,-50%);z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.rct{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.rctc,.rctadd{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:14px;line-height:1;min-height:0;cursor:pointer}
+.rctc span{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.rctc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.rctc.on span{color:var(--accent)}
+.rctc:disabled{cursor:default;opacity:1}
+.rctadd{color:var(--muted);font-size:13px;font-weight:700;padding:0 10px}
+.rctadd.open,.rctadd:hover{color:var(--text);border-color:var(--muted)}
+.rctpk{flex-basis:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.rctem{display:flex;gap:2px}
+.rctem button{flex:1;border:none;background:none;font-size:22px;padding:6px 0;border-radius:10px;min-height:0;cursor:pointer;transition:transform .12s}
+.rctem button:hover{transform:scale(1.2);background:var(--soft)}
+.rctem button.on{background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.rctwho{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 6px 2px;font-size:12.5px;color:var(--muted)}
+.rctem + .rctwho{border-top:1px solid var(--line);margin-top:4px}
 .rvl-go{margin-top:10px;font-size:15px;padding:10px 18px}
 .rvl-adm{margin-top:10px;font-size:13px;padding:7px 12px;border-radius:10px}
 .rvl-adm.on{border-color:var(--accent);color:var(--accent)}
@@ -1416,12 +1431,14 @@ async function refreshListening(){
   const m = new Map();
   for(const r of data){ const t = Date.parse(r.updated_at) || 0, o = m.get(r.user_id);
     if(!o || t > o.at) m.set(r.user_id, {album_id:Number(r.album_id), at:t}); }
-  for(const [u, o] of m) o.n = data.filter(r => r.user_id === u && Number(r.album_id) === o.album_id).length;
+  for(const [u, o] of m){ const L = data.filter(r => r.user_id === u && Number(r.album_id) === o.album_id); o.n = L.length; o.start = Math.min(...L.map(r => Date.parse(r.updated_at) || 0)); }
   S.listening = m; fillListening(true); pickMyNow(); drawNowBubble();
 }
-// kto oceni cały album, przestaje „słuchać” (ocena albumu nowsza niż ostatnia oceniona piosenka)
-const ratedAfter = (uid, o) => (S.freshRated || []).some(r => r.user_id === uid && r.album_id === o.album_id && r.t >= o.at)
-  || (S.byAlbum.get(o.album_id) || []).some(r => r.user_id === uid && tsOf(r) >= o.at);
+// kto oceni cały album, przestaje „słuchać” - wystarczy ocena albumu z ostatnich 3 h przed ostatnią piosenką
+// (późniejsze poprawki piosenek albo gwiazdki nie wracają do „słucha”; ponowne słuchanie po latach - tak)
+const ratedAfter = (uid, o) => { const from = Math.min(o.start || o.at, o.at - 3 * 3600000);
+  return (S.freshRated || []).some(r => r.user_id === uid && r.album_id === o.album_id && r.t >= from)
+    || (S.byAlbum.get(o.album_id) || []).some(r => r.user_id === uid && tsOf(r) >= from); };
 const listenOf = uid => { const o = S.listening.get(uid); return o && Date.now() - o.at < LISTEN_MS && S.albums.has(o.album_id) && !ratedAfter(uid, o) ? o : null; };
 // wypełnia miejsca oznaczone data-listen (profil, Osoby) i data-listen-album (strona albumu)
 function fillListening(again){
@@ -1517,6 +1534,8 @@ async function loadData(){
   const pl_ = await sb.from('listen_plan').select('album_id,day,created_at').eq('user_id', S.user.id);
   S.plan = pl_.error ? null : pl_.data.map(x => ({...x, user_id:S.user.id, album_id:Number(x.album_id)})); // null = brak update10.sql
   S.recs = rc ? rc.map(x => ({...x, album_id:Number(x.album_id)})) : null; // null = nie ma jeszcze tabeli (update8.sql)
+  try { const rx = await fetchPaged(() => sb.from('rating_reactions').select('*').order('created_at'));
+    S.reacts = rx.error ? null : rx.data.map(x => ({...x, album_id:Number(x.album_id)})); } catch(e){ S.reacts = null; } // null = brak update18.sql
   refreshListening(); refreshMyNow();
   S.hist = null;
   if(h){ S.hist = new Map(); h.sort((x, y) => Number(x.id) - Number(y.id)).forEach(x => push(S.hist, Number(x.album_id) + '|' + x.user_id,
@@ -1724,7 +1743,9 @@ function markSeen(){
 // od kiedy podświetlać jako nowe: na stronie aktywności - stan sprzed wejścia na nią
 const hlSince = () => route().page === 'aktywnosc' && S.actPrev != null ? S.actPrev : S.prevSeen;
 const tsOf = r => Date.parse(r.updated_at || r.created_at || 0) || 0;
-const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen).length + newRecCount();
+const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen).length + newRecCount() + newRctCount();
+const rctToMe = () => (S.reacts || []).filter(x => x.target_user === S.user.id && x.user_id !== S.user.id && S.albums.has(x.album_id));
+const newRctCount = () => rctToMe().filter(x => Date.parse(x.created_at) > S.prevSeen).length;
 /* ---------- polecenia (update8.sql) ---------- */
 const recsAll = () => (S.recs || []).filter(r => S.albums.has(r.album_id));
 // polecone mnie, jeszcze nieocenione i nieodrzucone - najnowsze pierwsze
@@ -1832,6 +1853,39 @@ function chanceHtml(a){
     <div class="lcht" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Szansa, że Ci się spodoba: ${p}%"><span class="lchk"></span></div>
     <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
 }
+// reakcje na opinie (komentarze do ocen): jedna reakcja na osobę, ponowne kliknięcie zdejmuje, inna zamienia
+const RCT = ['❤️', '😂', '😢', '😡', '👍', '👎'];
+const rctOf = (aid, uid) => (S.reacts || []).filter(x => x.album_id === aid && x.target_user === uid);
+function rctHtml(aid, uid){
+  if(S.reacts == null) return '';
+  const L = rctOf(aid, uid), mine = L.find(x => x.user_id === S.user.id), own = uid === S.user.id, k = aid + '|' + uid;
+  const by = new Map(); for(const x of L){ if(!by.has(x.emoji)) by.set(x.emoji, []); by.get(x.emoji).push(x.user_id); }
+  const chips = RCT.filter(e => by.has(e)).map(e => { const who = by.get(e).map(pname).join(', ');
+    return `<button type="button" class="rctc ${mine && mine.emoji === e ? 'on' : ''}" ${own ? 'disabled' : `data-rct="${k}" data-e="${e}"`} title="${esc(who)}" aria-label="${e} ${by.get(e).length}: ${esc(who)}">${e}<span>${by.get(e).length}</span></button>`; }).join('');
+  const open = S.rctOpen === k;
+  return `<div class="rct">${chips}${own && !L.length ? '' : `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="${own ? 'Kto zareagował' : 'Dodaj reakcję'}">${own ? '···' : '+☺'}</button>`}
+    ${open ? `<div class="rctpk">${own ? '' : `<div class="rctem">${RCT.map(e => `<button type="button" class="${mine && mine.emoji === e ? 'on' : ''}" data-rct="${k}" data-e="${e}" aria-label="Reakcja ${e}">${e}</button>`).join('')}</div>`}
+      ${L.length ? `<div class="rctwho">${L.map(x => `<span>${x.emoji} ${esc(pname(x.user_id))}</span>`).join('')}</div>` : ''}</div>` : ''}</div>`;
+}
+async function setRct(aid, uid, emoji){
+  if(uid === S.user.id || S.reacts == null) return;
+  const cur = S.reacts.find(x => x.album_id === aid && x.target_user === uid && x.user_id === S.user.id);
+  const prev = S.reacts.slice();
+  let error;
+  if(cur && cur.emoji === emoji){
+    S.reacts = S.reacts.filter(x => x !== cur); S.rctOpen = null; render();
+    ({ error } = await sb.from('rating_reactions').delete().eq('album_id', aid).eq('target_user', uid).eq('user_id', S.user.id));
+  } else {
+    const row = {album_id:aid, target_user:uid, user_id:S.user.id, emoji, created_at:new Date().toISOString()};
+    S.reacts = S.reacts.filter(x => x !== cur).concat(row); S.rctOpen = null; render();
+    ({ error } = await sb.from('rating_reactions').upsert(row, {onConflict:'album_id,target_user,user_id'}));
+  }
+  if(error){ S.reacts = prev; render(); toast(errMsg(error), true); }
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-rcto]'); if(o){ e.preventDefault(); S.rctOpen = S.rctOpen === o.dataset.rcto ? null : o.dataset.rcto; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  const b = e.target.closest('[data-rct]'); if(b){ e.preventDefault(); const [aid, uid] = b.dataset.rct.split('|'); const y = window.scrollY; setRct(Number(aid), uid, b.dataset.e).then(() => window.scrollTo(0, y)); window.scrollTo(0, y); }
+});
 // odkrywanie oceny albumu tygodnia: losowe oceny w kolorach, coraz szybciej, na końcu prawdziwa średnia
 function revealAotw(id){
   const w = curWeekly(), a = S.albums.get(id); if(!w || !a || w.album_id !== id) return;
@@ -2800,7 +2854,7 @@ function viewAlbum(arg){
     <div class="card"><h2>Oceny (${all_.n})</h2><div data-listen-album="${id}"></div>
       <div class="rlist">${rs.length ? rs.map(r => { const h = isHidden(r); return `<div class="ri"><a href="#/osoba/${r.user_id}">${avatar(r.user_id)}</a>
         <div><a class="nm" href="#/osoba/${r.user_id}">${esc(pname(r.user_id))}</a>
-          ${r.comment && !h ? `<div class="cm">${esc(r.comment)}</div>` : ''}
+          ${r.comment && !h ? `<div class="cm">${esc(r.comment)}</div>${rctHtml(id, r.user_id)}` : ''}
           ${h ? `<div class="dt">oceniono - wynik ukryty${hideWhy(id)}</div>` : `<div class="bar"><div style="width:${r.score}%;background:${col(r.score)}"></div></div>`}
           <div class="dt">${fmtDate(r.updated_at || r.created_at)}${!h && scoreChain(a.id, r.user_id) ? ' · zmiany: ' + chainHtml(scoreChain(a.id, r.user_id)) : ''}</div></div>
         ${h ? lockBadge('', id) : `<button type="button" class="rbtn" data-ru="${r.user_id}" title="Pokaż oceny piosenek: ${esc(pname(r.user_id))}">${badge(r.score)}</button>`}</div>`; }).join('') : '<div class="empty">Nikt jeszcze nie ocenił tego albumu.</div>'}</div>
@@ -3929,7 +3983,7 @@ async function saveTrackScore_(a, pos, inp){
     const row = {user_id:uid, album_id:a.id, position:pos, score, fav:!!(cur && cur.fav), updated_at:new Date().toISOString()};
     let data; ({ data, error } = await sb.from('track_ratings').upsert(row, {onConflict:'user_id,album_id,position'}).select().single());
     if(!error){ const nr = {...data, position:Number(data.position), score:data.score == null ? null : Number(data.score)}; T.ratings = T.ratings.filter(r => r !== cur).concat(nr);
-      const lo = S.listening.get(uid); S.listening.set(uid, {album_id:a.id, at:Date.now(), n:lo && lo.album_id === a.id ? lo.n + 1 : 1}); fillListening(true); }
+      const lo = S.listening.get(uid), same = lo && lo.album_id === a.id; S.listening.set(uid, {album_id:a.id, at:Date.now(), start:same ? (lo.start || lo.at) : Date.now(), n:same ? lo.n + 1 : 1}); fillListening(true); }
   }
   if(error) return toast(errMsg(error), true);
   noteMyTrack(a.id, !!(cur && cur.score != null), score != null); myTrSet(a.id, pos, score);
@@ -4482,13 +4536,29 @@ function viewActivity(){
   // admin (test): osobna zakładka na polecenia
   const recTab = S.recs != null;
   const recN = recTab ? new Set(recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id) && !myRating(r.album_id)).map(r => r.album_id)).size : 0; // licznik zakładki nie spada po „Ukryj”
+  const rxTab = S.reacts != null, rxL = rxTab ? rctToMe().sort((p, q) => Date.parse(q.created_at) - Date.parse(p.created_at)) : [];
+  const rxNew = rxL.filter(x => Date.parse(x.created_at) > hlSince()).length;
+  const tabs = [['oc', 'Oceny']].concat(recTab ? [['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]] : [], rxTab ? [['rx', `Reakcje${rxNew ? ' (' + rxNew + ')' : ''}`]] : []);
+  const segH = cur => tabs.length > 1 ? segHtml('atab', cur, tabs) : '';
+  if(rxTab && A.tab === 'rx'){
+    app.innerHTML = `<h1>Aktywność znajomych</h1>${segH('rx')}
+      <section class="card" style="margin-top:16px"><h2>Reakcje na Twoje opinie${rxL.length ? ` (${rxL.length})` : ''}</h2>
+      ${rxL.length ? `<div class="feedh">${rxL.map(x => { const a = S.albums.get(x.album_id), my = myRating(x.album_id);
+        return `<div class="fi ${Date.parse(x.created_at) > hlSince() ? 'new' : ''}"><a href="#/osoba/${x.user_id}">${avatar(x.user_id, 34)}</a><div>
+          <div class="who"><a href="#/osoba/${x.user_id}"><b>${esc(pname(x.user_id))}</b> <span class="muted" style="font-weight:500">reaguje na Twoją opinię</span></a><span class="wr" style="font-size:22px">${x.emoji}</span></div>
+          <a class="alb" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div></a>
+          ${my && my.comment ? `<div class="cm">„${esc(my.comment)}”</div>` : ''}<time>${timeAgo(x.created_at)}</time></div></div>`; }).join('')}</div>`
+        : '<div class="empty">Nikt jeszcze nie zareagował na Twoje opinie. Napisz komentarz przy ocenie albumu - znajomi mogą na niego zareagować.</div>'}</section>`;
+    bindSeg('atab', v => { A.tab = v; render(); });
+    return;
+  }
   if(recTab && A.tab === 'rec'){
     // w tej zakładce wszystkie otrzymane polecenia - także ukryte na stronie głównej i już ocenione
     const am = new Map(); for(const r of recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id))){ const g = am.get(r.album_id) || {a:S.albums.get(r.album_id), recs:[], ts:0}; g.recs.push(r); g.ts = Math.max(g.ts, Date.parse(r.created_at) || 0); am.set(r.album_id, g); }
     const allG = [...am.values()].sort((x, y) => y.ts - x.ts), toRate = allG.filter(g => !myRating(g.a.id)), rated = allG.filter(g => myRating(g.a.id));
     const sent = recsAll().filter(r => r.from_user === S.user.id && S.albums.has(r.album_id)).sort((p, q) => (q.created_at || '').localeCompare(p.created_at || ''));
     app.innerHTML = `<h1>Aktywność znajomych</h1>
-      ${segHtml('atab', 'rec', [['oc', 'Oceny'], ['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]])}
+      ${segH('rec')}
       <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${toRate.length ? ` (${toRate.length})` : ''}</h2>${toRate.length ? recListHtml(toRate, true) : `<div class="empty">${rated.length ? 'Wszystkie polecone albumy już oceniłeś.' : 'Nikt Ci jeszcze nic nie polecił.'}</div>`}</section>
       ${rated.length ? `<section class="card" style="margin:0 0 16px"><h2>Już ocenione (${rated.length})</h2>${recListHtml(rated, true)}</section>` : ''}
       <section class="card"><h2>Twoje polecenia${sent.length ? ` (${sent.length})` : ''}</h2>${sent.length ? `<div class="recout">${sent.map(r => { const a = S.albums.get(r.album_id), got = (S.byAlbum.get(a.id) || []).find(x => x.user_id === r.to_user && !isHidden(x));
@@ -4496,14 +4566,14 @@ function viewActivity(){
     bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app);
     return;
   }
-  app.innerHTML = `<h1>Aktywność znajomych</h1>${recTab ? segHtml('atab', 'oc', [['oc', 'Oceny'], ['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]]) : ''}<p class="sub">${nNew ? `<b>${nNew}</b> ${pl(nNew,'nowa ocena','nowe oceny','nowych ocen')} od ostatniej wizyty · ` : ''}oceny znajomych od najnowszych</p>
+  app.innerHTML = `<h1>Aktywność znajomych</h1>${segH('oc')}<p class="sub">${nNew ? `<b>${nNew}</b> ${pl(nNew,'nowa ocena','nowe oceny','nowych ocen')} od ostatniej wizyty · ` : ''}oceny znajomych od najnowszych</p>
     ${recG.length && !recTab ? `<section class="card" style="margin-bottom:16px"><h2>💌 Polecone dla Ciebie (${recG.length})</h2>${recListHtml(recG)}</section>` : ''}
     <div class="who-pick"><a href="javascript:void 0" class="all ${A.who === 'all' ? 'on' : ''}" data-w="all">Wszyscy</a>${people.map(p => `<a href="javascript:void 0" data-w="${esc(p.id)}" class="${A.who === p.id ? 'on' : ''}">${avatar(p.id, 24)}${esc(p.display_name || p.username)}</a>`).join('')}</div>
     ${groups.length ? groups.map(g => `<section class="card" style="margin-bottom:14px"><h2 style="text-transform:none">${g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h2><div class="feedh">${g.items.map(feedItem).join('')}</div></section>`).join('')
       : '<div class="card empty">Brak ocen.</div>'}
     ${all.length > list.length ? `<div style="text-align:center"><button id="actMore">Pokaż więcej (${all.length - list.length})</button></div>` : ''}`;
   app.querySelectorAll('[data-w]').forEach(el => el.onclick = e => { e.preventDefault(); A.who = el.dataset.w; A.limit = 100; render(); });
-  if(recTab) bindSeg('atab', v => { A.tab = v; render(); });
+  if(tabs.length > 1) bindSeg('atab', v => { A.tab = v; render(); });
   bindRecList(app);
   const m = document.getElementById('actMore'); if(m) m.onclick = () => { A.limit += 200; const y = window.scrollY; render(); window.scrollTo(0, y); };
 }
@@ -4956,7 +5026,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v150'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v152'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
