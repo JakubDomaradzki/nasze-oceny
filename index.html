@@ -491,6 +491,12 @@ main.planw{max-width:1400px}
 .lcht{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#df5235,#dcae1d 50%,#3fa64d)}
 .lcht::after{content:"";position:absolute;inset:0;border-radius:99px;background:var(--soft);opacity:.78;clip-path:inset(0 0 0 var(--p))}
 .lchk{position:absolute;top:50%;left:var(--p);width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--c);transform:translate(-50%,-50%);z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lchp.lexp{border:none;cursor:pointer;font-family:inherit}
+.lxm .lxrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.lxm .lxrow:last-child{border-bottom:none}
+.lxm .lxrow small{display:block;color:var(--muted);font-size:12px}
+.lxm .lxw{min-width:44px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px}
+.lxm .lxsum{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px;line-height:1.5}
 .lcha{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);opacity:.85;margin-top:5px}
 .pshare{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--muted);min-height:0;cursor:pointer}
 .pshare svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pshare:hover{color:var(--accent);border-color:var(--accent)}
@@ -1774,10 +1780,36 @@ const chanceCol = p => { const R = [223,82,53], Y = [220,174,29], G = [63,166,77
 function chanceHtml(a){
   const p = likeChance(a); if(p == null) return '';
   const c = chanceCol(p);
-  return `<div class="lchance" style="--p:${p}%;--c:${c}"><div class="lchr"><span>Szansa, że Ci się spodoba</span><span class="lchp" style="background:${c}">${p}%</span></div>
+  return `<div class="lchance" style="--p:${p}%;--c:${c}"><div class="lchr"><span>Szansa, że Ci się spodoba</span>${(LIKE_EXPLAIN_ALL || me().is_admin) ? `<button type="button" class="lchp lexp" data-lchx="${a.id}" style="background:${c}" title="Jak to policzono?">${p}%</button>` : `<span class="lchp" style="background:${c}">${p}%</span>`}</div>
     <div class="lcht" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Szansa, że Ci się spodoba: ${p}%"><span class="lchk"></span></div>
     <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
 }
+// rozpiska, z czego wyszła szansa (na chwilę dla wszystkich - zmień na false, żeby wrócić do samego admina)
+const LIKE_EXPLAIN_ALL = true;
+function openLikeExplain(a){
+  const C = likeCtx(); if(C.none) return;
+  const P = likeParts(C, a, false), m = C.mult, res = likeCombine(P, m); if(!res) return;
+  const rows = [];
+  for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === C.me || isHidden(r)) continue; const u = C.U.get(r.user_id);
+    if(!u){ rows.push({t:`${esc(pname(r.user_id))} dał(a) ${num(r.score)}`, d:'pominięte - za mało wspólnych ocen z Tobą', v:null, w:0}); continue; }
+    const x = P.o.find(o => Math.abs(o.v - (C.myMean + (r.score - u.mu) / u.sd * C.mySd)) < 1e-9);
+    rows.push({t:`${esc(pname(r.user_id))} dał(a) ${num(r.score)}`, d:`jego/jej średnia ${num(u.mu)} → na Twojej skali ok. ${Math.round(x.v)} · zgodność z Tobą ${compat(C.me, r.user_id).pct ?? '-'}%`, v:x.v, w:x.w * m.o}); }
+  if(P.a) rows.push({t:'Wykonawca', d:'Twoja średnia z innych albumów tego wykonawcy', v:P.a.v, w:P.a.w * m.a});
+  if(P.g) rows.push({t:'Gatunek', d:`Twoja średnia z albumów w gatunkach: ${esc(genresOf(a.genre).join(', '))}`, v:P.g.v, w:P.g.w * m.g});
+  if(P.s) rows.push({t:'Twoje oceny piosenek', d:`średnia ${num(mean_(S.myTr.get(a.id)))} z ${S.myTr.get(a.id).length} utw. ${C.songOff >= 0 ? '+' : '−'} ${num(Math.abs(C.songOff))} (tyle zwykle albumy różnią się od piosenek)`, v:P.s.v, w:P.s.w});
+  const z = (res.pred - C.myMean) / C.sigma, conf = res.W / (res.W + 0.8), pct = likeChance(a);
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal lxm" role="dialog" aria-modal="true" aria-label="Jak policzono szansę"><div class="shead" style="margin:0 0 6px"><h2 style="margin:0">Jak policzono ${pct}%</h2><button type="button" class="link" data-x>Zamknij</button></div>
+    <div class="small muted" style="margin-bottom:6px">${esc(a.artist)} - ${esc(a.title)}</div>
+    ${rows.map(r => `<div class="lxrow"><span>${r.t}<small>${r.d}</small></span>${r.v == null ? '<span></span>' : badge(Math.round(r.v), 'sm')}<span class="lxw">${r.w ? Math.round(r.w / res.W * 100) + '%' : '-'}</span></div>`).join('')}
+    <div class="lxsum">Przewidywana ocena: <b>${Math.round(res.pred)}</b> (prawy procent = udział w wyniku)<br>
+      Twoja średnia: <b>${num(C.myMean)}</b>, typowy błąd przewidywania: ±${Math.round(C.sigma)}<br>
+      ${res.pred >= C.myMean ? 'Powyżej' : 'Poniżej'} Twojej średniej → ${Math.round(100 / (1 + Math.exp(-1.702 * z)))}%, pewność danych ${Math.round(conf * 100)}% (mało danych ciągnie wynik w stronę 50%) → <b>${pct}%</b></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]')) close(); };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-lchx]'); if(b){ e.preventDefault(); const a = S.albums.get(Number(b.dataset.lchx)); if(a) openLikeExplain(a); } });
 /* ---------- wykonawcy ---------- */
 // rozbijanie „A & B”, „A, B”, „A x B”, „A feat. B” na osobnych wykonawców:
 //  - nic nie dzielimy w nawiasach („Olly Alexander (Years & Years)” to jeden wykonawca)
@@ -4812,7 +4844,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '04.12 · v138'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v140'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
