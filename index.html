@@ -1651,8 +1651,11 @@ function weekStart(d = new Date()){
 const curWeekly = () => S.weekly.find(w => w.week_start === weekStart() && S.albums.has(w.album_id)) || null;
 // odkrywanie: admin może włączyć wcześniej (reveal_open); w niedzielę albo gdy wszyscy ocenią włącza się samo.
 // Każdy odkrywa sam - przyciskiem „Odkryj ocenę” (animacja) - dopiero wtedy widzi oceny innych.
+// REVEAL_TEST = true: odkrywanie z animacją widzi na razie tylko admin, reszta ma po staremu (zmień na false, żeby włączyć dla wszystkich)
+const REVEAL_TEST = true;
+const revealOn = () => !REVEAL_TEST || !!me().is_admin;
 function aotwOpen(w){
-  if(!w) return true; if(w.reveal_open || new Date().getDay() === 0) return true;
+  if(!w) return true; if((w.reveal_open && revealOn()) || new Date().getDay() === 0) return true;
   const raters = new Set((S.byAlbum.get(w.album_id) || []).map(r => r.user_id));
   return S.profiles.size > 0 && [...S.profiles.keys()].every(id => raters.has(id));
 }
@@ -1660,7 +1663,7 @@ const aotwSeenKey = () => 'oceny_aotw_seen_' + (S.user ? S.user.id : '');
 function aotwSeen(w){ try { return localStorage.getItem(aotwSeenKey()) === w.week_start; } catch(e){ return !!S.aotwSeenMem; } }
 function aotwRevealed(w){
   if(!w || w.week_start !== weekStart()) return true;
-  return aotwOpen(w) && aotwSeen(w);
+  return aotwOpen(w) && (!revealOn() || aotwSeen(w));
 }
 // oceny albumu tygodnia są ukryte do niedzieli (albo aż wszyscy ocenią) - poza własną
 function aotwHidden(id){ const w = curWeekly(); return !!w && w.album_id === id && !aotwRevealed(w); }
@@ -1676,7 +1679,7 @@ function hiddenAlbum(id){ return aotwHidden(id) || blindHidden(id); }
 const tracksHidden = id => hiddenAlbum(id);
 // tryb „Piosenki”: w trackliście nie widać średnich piosenek (ani korony), dopóki nie ocenisz albumu - reszta normalnie
 const trackAvgHidden = id => tracksHidden(id) || (blindMode() === 'songs' && !(S.byAlbum.get(id) || []).some(r => r.user_id === S.user.id));
-const hideWhy = id => id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : aotwOpen(curWeekly()) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
+const hideWhy = id => id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : revealOn() && aotwOpen(curWeekly()) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
 const isHidden = r => r.user_id !== S.user.id && hiddenAlbum(r.album_id);
 const visRatings = () => S.ratings.filter(r => S.albums.has(r.album_id) && !isHidden(r));
 function visStats(id){
@@ -1684,7 +1687,7 @@ function visStats(id){
   return rs.length ? {n:rs.length, avg:rs.reduce((s, r) => s + r.score, 0) / rs.length, rs} : {n:0, avg:null, rs};
 }
 // średnia grupy w wierszu rankingu - ukryta, jeśli album jest ukryty (album tygodnia do niedzieli / tryb na ślepo)
-const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (aotwOpen(curWeekly()) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
+const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly()) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
 const lockBadge = (cls = 'sm', id) => `<span class="score ${cls} lock" title="Ukryte${hideWhy(id)}">🔒</span>`;
 async function setWeekly(albumId){
   const ws = weekStart(), cur = S.weekly.find(w => w.week_start === ws);
@@ -1840,14 +1843,15 @@ function revealAotw(id){
   bg.querySelector('.btn-p').onclick = close;
   bg.onclick = e => { if(e.target === bg && box.classList.contains('done')) close(); };
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-  // ok. 4,5 s: odstępy od 260 ms maleją do 35 ms (przyspiesza), potem stop na prawdziwej
-  let t = 0, delay = 260; const total = 4500;
+  // ok. 8 s: odstępy od 650 ms maleją do 70 ms (przyspiesza), potem pauza z „?” i dopiero prawdziwa ocena
+  let t = 0, delay = 650; const total = 8000;
   const tick = () => {
+    if(!bg.isConnected) return;
     const v = Math.floor(Math.random() * 101); el.textContent = v; el.style.background = col(v);
-    t += delay; if(t >= total) return setTimeout(finish, 120);
-    delay = Math.max(35, delay * 0.88); setTimeout(tick, delay);
+    t += delay; if(t >= total){ setTimeout(() => { el.textContent = '?'; el.style.background = 'var(--none)'; sub.textContent = 'I średnia grupy to…'; setTimeout(finish, 1400); }, 120); return; }
+    delay = Math.max(70, delay * 0.9); setTimeout(tick, delay);
   };
-  tick();
+  setTimeout(tick, 600);
 }
 async function toggleRevealOpen(){
   const w = curWeekly(); if(!w || !me().is_admin) return;
@@ -1859,6 +1863,7 @@ async function toggleRevealOpen(){
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-reveal]'); if(r){ e.preventDefault(); revealAotw(Number(r.dataset.reveal)); return; }
   if(e.target.closest('[data-revopen]')){ e.preventDefault(); toggleRevealOpen(); }
+  if(e.target.closest('[data-revreset]')){ e.preventDefault(); try { localStorage.removeItem(aotwSeenKey()); } catch(err){} S.aotwSeenMem = false; render(); }
 });
 // rozpiska, z czego wyszła szansa (na chwilę dla wszystkich - zmień na false, żeby wrócić do samego admina)
 const LIKE_EXPLAIN_ALL = true;
@@ -2764,6 +2769,7 @@ function viewAlbum(arg){
           <div class="avglbl">${isW ? '⭐ Album tygodnia · ' : ''}Średnia grupy</div>
           ${hid ? `<div class="avgsub">Oceny ukryte${hideWhy(id)} · oceniło <b>${all_.n}/${S.profiles.size}</b></div>` : ''}
           ${hid && aotwHidden(id) && aotwOpen(curWeekly()) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">✨ Odkryj ocenę</button>` : ''}
+          ${isW && me().is_admin && !hid && curWeekly().week_start === weekStart() && aotwSeen(curWeekly()) ? `<button type="button" class="rvl-adm" data-revreset>↺ Odkryj jeszcze raz (test)</button>` : ''}
           ${isW && me().is_admin && S.hasRevOpen && !aotwOpen({...curWeekly(), reveal_open:false}) ? `<button type="button" class="rvl-adm ${curWeekly().reveal_open ? 'on' : ''}" data-revopen>${curWeekly().reveal_open ? '🔓 Odkrywanie włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć'}</button>` : ''}
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
           <div class="ranks">${pos >= 0 ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
@@ -4939,7 +4945,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v146'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v148'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5454,8 +5460,8 @@ function aotwHtml(){
       <small>${a.year || ''}${a.year ? ' · ' : ''}${esc(a.type || '')}${w.picked_by ? ' · wybrał(a) ' + esc(pname(w.picked_by)) : ''}</small></div>
     ${rev ? `<div class="btns">${st.n ? badge(st.avg, 'big') + `<span class="muted small">średnia grupy · ${ocen(st.n)}</span>` : '<span class="muted small">Nikt nie ocenił.</span>'}</div>
       <div class="rv">${[...st.rs].sort((x, y) => y.score - x.score).map(r => `<div>${avatar(r.user_id, 24)}${esc(pname(r.user_id))}<b>${badge(r.score, 'sm')}</b></div>`).join('')}</div>`
-    : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${aotwOpen(w) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
-      ${aotwOpen(w) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">✨ Odkryj ocenę</button>` : ''}
+    : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${revealOn() && aotwOpen(w) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
+      ${revealOn() && aotwOpen(w) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">✨ Odkryj ocenę</button>` : ''}
       <div class="avs">${people.map(p => `<span class="av ${raters.has(p.id) ? '' : 'off'}" title="${esc(p.display_name || p.username)}${raters.has(p.id) ? ' ✓' : ''}" style="width:30px;height:30px;padding:0;background:none">${avatar(p.id, 30)}</span>`).join('')}</div>`}
     <div class="btns" style="margin-top:6px">${mine ? `<span class="small">Twoja ocena: <b>${num(mine.score)}</b></span><a href="#/album/${a.id}"><button>Zmień</button></a>` : `<a href="#/album/${a.id}"><button class="btn-p">Oceń</button></a>`}
       <a class="lk" href="https://open.spotify.com/search/${encodeURIComponent(a.artist + ' ' + a.title)}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1db954"/><path d="M8 6.2v7.6l6-3.8z" fill="#000"/></svg>Spotify</a>
