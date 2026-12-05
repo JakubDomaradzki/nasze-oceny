@@ -1745,7 +1745,7 @@ const hlSince = () => route().page === 'aktywnosc' && S.actPrev != null ? S.actP
 const tsOf = r => Date.parse(r.updated_at || r.created_at || 0) || 0;
 const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen).length + newRecCount() + newRctCount();
 const rctToMe = () => (S.reacts || []).filter(x => x.target_user === S.user.id && x.user_id !== S.user.id && S.albums.has(x.album_id));
-const newRctCount = () => rctToMe().filter(x => Date.parse(x.created_at) > S.prevSeen).length;
+const newRctCount = () => !rctOn() ? 0 : rctToMe().filter(x => Date.parse(x.created_at) > S.prevSeen).length;
 /* ---------- polecenia (update8.sql) ---------- */
 const recsAll = () => (S.recs || []).filter(r => S.albums.has(r.album_id));
 // polecone mnie, jeszcze nieocenione i nieodrzucone - najnowsze pierwsze
@@ -1854,10 +1854,13 @@ function chanceHtml(a){
     <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
 }
 // reakcje na opinie (komentarze do ocen): jedna reakcja na osobę, ponowne kliknięcie zdejmuje, inna zamienia
-const RCT = ['❤️', '😂', '😢', '😡', '👍', '👎'];
+const RCT = ['👍', '👎', '❤️', '😂', '😢', '😡'];
+// RCT_TEST = true: reakcje widzi na razie tylko admin (zmień na false, żeby włączyć dla wszystkich)
+const RCT_TEST = true;
+const rctOn = () => S.reacts != null && (!RCT_TEST || !!me().is_admin);
 const rctOf = (aid, uid) => (S.reacts || []).filter(x => x.album_id === aid && x.target_user === uid);
 function rctHtml(aid, uid){
-  if(S.reacts == null) return '';
+  if(!rctOn()) return '';
   const L = rctOf(aid, uid), mine = L.find(x => x.user_id === S.user.id), own = uid === S.user.id, k = aid + '|' + uid;
   const by = new Map(); for(const x of L){ if(!by.has(x.emoji)) by.set(x.emoji, []); by.get(x.emoji).push(x.user_id); }
   const chips = RCT.filter(e => by.has(e)).map(e => { const who = by.get(e).map(pname).join(', ');
@@ -1868,7 +1871,7 @@ function rctHtml(aid, uid){
       ${L.length ? `<div class="rctwho">${L.map(x => `<span>${x.emoji} ${esc(pname(x.user_id))}</span>`).join('')}</div>` : ''}</div>` : ''}</div>`;
 }
 async function setRct(aid, uid, emoji){
-  if(uid === S.user.id || S.reacts == null) return;
+  if(uid === S.user.id || !rctOn()) return;
   const cur = S.reacts.find(x => x.album_id === aid && x.target_user === uid && x.user_id === S.user.id);
   const prev = S.reacts.slice();
   let error;
@@ -4536,7 +4539,7 @@ function viewActivity(){
   // admin (test): osobna zakładka na polecenia
   const recTab = S.recs != null;
   const recN = recTab ? new Set(recsAll().filter(r => r.to_user === S.user.id && S.albums.has(r.album_id) && !myRating(r.album_id)).map(r => r.album_id)).size : 0; // licznik zakładki nie spada po „Ukryj”
-  const rxTab = S.reacts != null, rxL = rxTab ? rctToMe().sort((p, q) => Date.parse(q.created_at) - Date.parse(p.created_at)) : [];
+  const rxTab = rctOn(), rxL = rxTab ? rctToMe().sort((p, q) => Date.parse(q.created_at) - Date.parse(p.created_at)) : [];
   const rxNew = rxL.filter(x => Date.parse(x.created_at) > hlSince()).length;
   const tabs = [['oc', 'Oceny']].concat(recTab ? [['rec', `Polecenia${recN ? ' (' + recN + ')' : ''}`]] : [], rxTab ? [['rx', `Reakcje${rxNew ? ' (' + rxNew + ')' : ''}`]] : []);
   const segH = cur => tabs.length > 1 ? segHtml('atab', cur, tabs) : '';
@@ -5026,7 +5029,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v152'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v154'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
