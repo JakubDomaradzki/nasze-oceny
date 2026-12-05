@@ -1659,7 +1659,7 @@ const curWeekly = () => S.weekly.find(w => w.week_start === weekStart() && S.alb
 // odkrywanie: admin może włączyć wcześniej (reveal_open); w niedzielę albo gdy wszyscy ocenią włącza się samo.
 // Każdy odkrywa sam - przyciskiem „Odkryj ocenę” (animacja) - dopiero wtedy widzi oceny innych.
 // REVEAL_TEST = true: odkrywanie z animacją widzi na razie tylko admin, reszta ma po staremu (zmień na false, żeby włączyć dla wszystkich)
-const REVEAL_TEST = true;
+const REVEAL_TEST = false;
 const revealOn = () => !REVEAL_TEST || !!me().is_admin;
 function aotwOpen(w){
   if(!w) return true; if((w.reveal_open && revealOn()) || new Date().getDay() === 0) return true;
@@ -1876,7 +1876,6 @@ async function toggleRevealOpen(){
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-reveal]'); if(r){ e.preventDefault(); revealAotw(Number(r.dataset.reveal)); return; }
   if(e.target.closest('[data-revopen]')){ e.preventDefault(); toggleRevealOpen(); }
-  if(e.target.closest('[data-revreset]')){ e.preventDefault(); try { localStorage.removeItem(aotwSeenKey()); } catch(err){} S.aotwSeenMem = false; render(); }
 });
 // rozpiska, z czego wyszła szansa (na chwilę dla wszystkich - zmień na false, żeby wrócić do samego admina)
 const LIKE_EXPLAIN_ALL = true;
@@ -2781,8 +2780,7 @@ function viewAlbum(arg){
         <div>
           <div class="avglbl">${isW ? '⭐ Album tygodnia · ' : ''}Średnia grupy</div>
           ${hid ? `<div class="avgsub">Oceny ukryte${hideWhy(id)} · oceniło <b>${all_.n}/${S.profiles.size}</b></div>` : ''}
-          ${hid && aotwHidden(id) && aotwOpen(curWeekly()) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">✨ Odkryj ocenę</button>` : ''}
-          ${isW && me().is_admin && !hid && curWeekly().week_start === weekStart() && aotwSeen(curWeekly()) ? `<button type="button" class="rvl-adm" data-revreset>↺ Odkryj jeszcze raz (test)</button>` : ''}
+          ${hid && aotwHidden(id) && aotwOpen(curWeekly()) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">Odkryj ocenę</button>` : ''}
           ${isW && me().is_admin && S.hasRevOpen && !aotwOpen({...curWeekly(), reveal_open:false}) ? `<button type="button" class="rvl-adm ${curWeekly().reveal_open ? 'on' : ''}" data-revopen>${curWeekly().reveal_open ? '🔓 Odkrywanie włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć'}</button>` : ''}
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
           <div class="ranks">${pos >= 0 ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
@@ -4958,7 +4956,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v149'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v150'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5474,7 +5472,7 @@ function aotwHtml(){
     ${rev ? `<div class="btns">${st.n ? badge(st.avg, 'big') + `<span class="muted small">średnia grupy · ${ocen(st.n)}</span>` : '<span class="muted small">Nikt nie ocenił.</span>'}</div>
       <div class="rv">${[...st.rs].sort((x, y) => y.score - x.score).map(r => `<div>${avatar(r.user_id, 24)}${esc(pname(r.user_id))}<b>${badge(r.score, 'sm')}</b></div>`).join('')}</div>`
     : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${revealOn() && aotwOpen(w) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
-      ${revealOn() && aotwOpen(w) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">✨ Odkryj ocenę</button>` : ''}
+      ${revealOn() && aotwOpen(w) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">Odkryj ocenę</button>` : ''}
       <div class="avs">${people.map(p => `<span class="av ${raters.has(p.id) ? '' : 'off'}" title="${esc(p.display_name || p.username)}${raters.has(p.id) ? ' ✓' : ''}" style="width:30px;height:30px;padding:0;background:none">${avatar(p.id, 30)}</span>`).join('')}</div>`}
     <div class="btns" style="margin-top:6px">${mine ? `<span class="small">Twoja ocena: <b>${num(mine.score)}</b></span><a href="#/album/${a.id}"><button>Zmień</button></a>` : `<a href="#/album/${a.id}"><button class="btn-p">Oceń</button></a>`}
       <a class="lk" href="https://open.spotify.com/search/${encodeURIComponent(a.artist + ' ' + a.title)}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1db954"/><path d="M8 6.2v7.6l6-3.8z" fill="#000"/></svg>Spotify</a>
