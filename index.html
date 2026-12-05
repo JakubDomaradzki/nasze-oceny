@@ -1459,9 +1459,20 @@ function fillListening(again){
     const who = [...S.listening.keys()].filter(u => { const o = listenOf(u); return o && o.album_id === id; });
     el.innerHTML = who.length ? `<div class="lsnalb"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>${who.map(u => `<a href="#/osoba/${u}">${avatar(u, 22)}<b>${u === S.user.id ? 'Ty' : esc(pname(u))}</b></a>`).join('')}<span>${who.includes(S.user.id) ? (who.length > 1 ? 'słuchacie' : 'słuchasz') : who.length > 1 ? 'słuchają' : 'słucha'} teraz tego albumu</span></div>` : ''; });
 }
+// co 2 min (i po powrocie do karty) sprawdza, czy admin nie włączył odkrywania albumu tygodnia - bez odświeżania strony
+async function checkRevealOpen(){
+  const w = curWeekly(); if(!S.user || !S.hasRevOpen || !w || w.reveal_open) return;
+  const { data, error } = await sb.from('weekly_album').select('reveal_open').eq('week_start', w.week_start).maybeSingle();
+  if(error || !data || !data.reveal_open) return;
+  w.reveal_open = true;
+  const pg = route().page, ae = document.activeElement;
+  if((pg === 'start' || (pg === 'album' && Number(route().arg) === w.album_id)) && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+  toast('Można już odkryć ocenę albumu tygodnia!');
+}
 async function refreshPresence(){
   if(!S.user || document.hidden) return;
   refreshListening();
+  checkRevealOpen();
   const { data, error } = await sb.from('profiles').select('id,last_active'); if(error || !data) return;
   for(const x of data){ const p = S.profiles.get(x.id); if(p) p.last_active = x.last_active; }
   document.querySelectorAll('.av[data-av]').forEach(el => { const s = +el.dataset.s, on = s >= 22 && isOnline(el.dataset.av), d = el.querySelector(':scope > .ondot');
@@ -5029,7 +5040,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v154'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v155'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6167,6 +6178,7 @@ async function init(){
   document.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-tp]')) tpOpen(e); if(e.key === 'Escape') closePop(); });
   // po powrocie do karty odśwież dane (tylko na stronach bez formularzy)
   document.addEventListener('visibilitychange', async () => {
+    if(document.visibilityState === 'visible' && S.user) checkRevealOpen();
     if(document.visibilityState !== 'visible' || !S.user || Date.now() - S.loadedAt < 120000) return;
     const p = route().page; await safeLoad();
     if(['start','aktywnosc','ranking','lata','osoby','osoba','statystyki','wykonawca'].includes(p) && route().page === p) render();
