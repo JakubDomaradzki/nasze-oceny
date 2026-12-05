@@ -4209,7 +4209,7 @@ function statsYear(tabs){
   let minNote = MIN0, albums = ranked('albums', MIN0); while(!albums.length && minNote > 1){ minNote--; albums = ranked('albums', minNote); }
   const singles = ranked('singles', 1), hero = albums[0];
   // przełącznik w Top 10: wszystkie / LP / EP
-  const tt = T.topType || 'all', allAlb = albums;
+  const tt = T.topType || 'LP', allAlb = albums;
   if(tt !== 'all'){ albums = allAlb.filter(x => x.a.type === tt); }
   // admin: średnia bez najwyższej i najniższej oceny (min. 7 ocen, żeby zostało 5)
   const trim = !!T.trim;
@@ -4243,7 +4243,7 @@ function statsYear(tabs){
     </div>
     ${true ? `<label class="trimsw"><input type="checkbox" id="trimT" ${trim ? 'checked' : ''}><span class="trimk" aria-hidden="true"></span><span>Bez skrajnych ocen <small class="muted">- odrzuca najwyższą i najniższą ocenę, min. 7 ocen </small></span></label>` : ''}
     <div class="sgrid ysg">
-      <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['all','Wszystkie'],['LP','LP'],['EP','EP']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
+      <section class="card"><div class="shead topsh"><h2>Top 10 ${tt === 'all' ? 'albumów' : tt === 'LP' ? 'LP' : 'EP'} ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['LP','LP'],['EP','EP'],['all','Wszystkie']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${trim ? 'Albumy z min. 7 ocenami, średnia bez najwyższej i najniższej oceny (zostaje min. 5).' : `${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}`}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div class="ysgr">
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
@@ -4844,7 +4844,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v140'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v141'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
