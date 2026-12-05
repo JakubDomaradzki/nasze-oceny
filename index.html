@@ -956,6 +956,10 @@ main.feedw{max-width:780px}
 /* grafika do udostępnienia */
 .modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:14px}
+.shsz{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--soft);border:1px solid var(--line);margin:10px 0 12px}
+.shsz[hidden]{display:none}
+.shsz button{flex:1;border:none;background:none;padding:7px 0;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--muted);min-height:0}
+.shsz button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .modal .pv{overflow:auto;border-radius:12px;background:var(--soft);min-height:120px;display:flex;align-items:flex-start;justify-content:center}
 .modal .pv img{width:100%;display:block;border-radius:12px}
 .modal .btns{justify-content:center}
@@ -3442,9 +3446,10 @@ function viewPerson(id){
       : '<div class="empty">Nie masz jeszcze ulubionych - dodasz je na stronie Start albo serduszkiem na stronie albumu.</div>'}</section>` : ''}`;
   document.getElementById('py').onchange = e => { V.year = e.target.value === 'all' ? 'all' : +e.target.value; V.all = false; render(); };
   const pt = document.getElementById('ptype'); if(pt) pt.onchange = e => { V.type = e.target.value; V.all = false; render(); };
-  const ps = document.getElementById('pShare'); if(ps) ps.onclick = () => { const o = {uid:id, kind:S.f.kind, type:V.type}, yl = V.year === 'all' ? 'wszech czasów' : V.year, tl = S.f.kind === 'singles' ? ' (single)' : V.type !== 'all' ? ` (${V.type})` : '';
-    openShareImg(() => makeTopImage(V.year, o), `Top 10 ${yl}${tl} - ${name}`, `Top 10 ${yl}${tl}`, `Top 10 · ${yl}${tl}`,
-      r => r.missing ? `Przy ${r.missing} ${pl(r.missing,'albumie','albumach','albumach')} serwer nie pozwolił skopiować okładki - jest litera.` : ''); };
+  const pShareN = () => { const yl = V.year === 'all' ? 'wszech czasów' : V.year, tl = S.f.kind === 'singles' ? ' (single)' : V.type !== 'all' ? ` (${V.type})` : '', yr = V.year, o = {uid:id, kind:S.f.kind, type:V.type};
+    openShareImg(null, '', '', 'Grafika rankingu', r => r.missing ? `Przy ${r.missing} ${pl(r.missing,'albumie','albumach','albumach')} serwer nie pozwolił skopiować okładki - jest litera.` : '',
+      n => ({gen:() => makeTopImage(yr, {...o, limit:n}), name:`Top ${n} ${yl}${tl} - ${name}`, alt:`Top ${n} ${yl}${tl}`})); };
+  const ps = document.getElementById('pShare'); if(ps) ps.onclick = () => pShareN(10);
   const pa = document.getElementById('pall'); if(pa) pa.onclick = () => { V.all = !V.all; render(); };
   bindSeg('pkind', v => { S.f.kind = v; V.bucket = null; render(); });
   app.querySelectorAll('[data-lrm]').forEach(b => b.onclick = async e => { e.preventDefault(); if(await removeListen(+b.dataset.lrm)) render(); });
@@ -4518,11 +4523,13 @@ async function makeTopImage(year, o = {}){
   const uid = o.uid || S.user.id, kind = o.kind || 'albums', type = o.type || 'all';
   const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
-  const list = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
-    .sort(tieCmp).slice(0, 10);
+  const full = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
+    .sort(tieCmp), list = full.slice(0, o.limit || 10);
   const covers = await Promise.all(list.map(r => safeCover(S.albums.get(r.album_id).cover_url)));
   const logo = await safeCover(new URL('icon-192.png', location.href).href);
-  const W = 1080, P = 64, rowH = 124, headH = 250, H = headH + list.length * rowH + 130;
+  // więcej niż 10 pozycji: kolumny po 10 (Top 20 = 2 kolumny, Top 30 = 3) - grafika szersza zamiast dłuższej
+  const K = list.length > 10, cols = K ? Math.ceil(list.length / 10) : 1, per = K ? 10 : list.length, colW = K ? 760 : 952, gap = 56,
+    P = 64, W = K ? P * 2 + cols * colW + (cols - 1) * gap : 1080, rowH = K ? 108 : 124, headH = 250, H = headH + per * rowH + 130;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
   ctx.fillStyle = '#101215'; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, W); g.addColorStop(0, '#3fbf6044'); g.addColorStop(1, '#10121500'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -4533,21 +4540,21 @@ async function makeTopImage(year, o = {}){
   ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`, P, P + 172);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
   list.forEach((r, i) => {
-    const a = S.albums.get(r.album_id), y = headH + i * rowH, cy = y + rowH / 2, sc = Math.round(r.score);
-    if(i){ ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(P, y, W - 2 * P, 2); }
-    ctx.textAlign = 'center'; ctx.font = `800 46px ${F}`; ctx.fillStyle = medal[i] || '#6b717c'; ctx.fillText(String(i + 1), P + 28, cy + 16);
-    const cx = P + 76, cs = 92, ccy = cy - cs / 2;
+    const a = S.albums.get(r.album_id), col = Math.floor(i / per), x0 = P + col * (colW + gap), xr = x0 + colW, y = headH + (i % per) * rowH, cy = y + rowH / 2, sc = Math.round(r.score);
+    if(i % per){ ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(x0, y, colW, 2); }
+    ctx.textAlign = 'center'; ctx.font = `800 ${K ? 40 : 46}px ${F}`; ctx.fillStyle = medal[i] || '#6b717c'; ctx.fillText(String(i + 1), x0 + 28, cy + (K ? 14 : 16));
+    const cx = x0 + 76, cs = K ? 80 : 92, ccy = cy - cs / 2;
     ctx.save(); rrect(ctx, cx, ccy, cs, cs, 12); ctx.clip();
     if(covers[i]) ctx.drawImage(covers[i], cx, ccy, cs, cs);
     else { const gg = ctx.createLinearGradient(cx, ccy, cx + cs, ccy + cs); gg.addColorStop(0, '#8f96a3'); gg.addColorStop(1, '#4d535e'); ctx.fillStyle = gg; ctx.fillRect(cx, ccy, cs, cs);
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 44px ${F}`; ctx.textAlign = 'center'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), cx + cs / 2, cy + 16); }
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 ${K ? 38 : 44}px ${F}`; ctx.textAlign = 'center'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), cx + cs / 2, cy + (K ? 13 : 16)); }
     ctx.restore();
-    const tx = cx + cs + 28, tw = W - P - 150 - tx;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `700 36px ${F}`; ctx.fillText(wrapLines(ctx, a.title, tw, 1)[0] || '', tx, cy - 4);
-    ctx.fillStyle = '#a7adb7'; ctx.font = `500 28px ${F}`; ctx.fillText(wrapLines(ctx, a.artist + (r.n ? ` · ${ocen(r.n)}` : ''), tw, 1)[0] || '', tx, cy + 34);
-    const bw = 112, bh = 76, bx = W - P - bw, by = cy - bh / 2;
+    const tx = cx + cs + (K ? 24 : 28), tw = xr - (K ? 128 : 150) - tx;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = `700 ${K ? 32 : 36}px ${F}`; ctx.fillText(wrapLines(ctx, a.title, tw, 1)[0] || '', tx, cy - 4);
+    ctx.fillStyle = '#a7adb7'; ctx.font = `500 ${K ? 25 : 28}px ${F}`; ctx.fillText(wrapLines(ctx, a.artist + (r.n ? ` · ${ocen(r.n)}` : ''), tw, 1)[0] || '', tx, cy + (K ? 30 : 34));
+    const bw = K ? 100 : 112, bh = K ? 66 : 76, bx = xr - bw, by = cy - bh / 2;
     rrect(ctx, bx, by, bw, bh, 16); ctx.fillStyle = SC(sc); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `800 46px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(sc), bx + bw / 2, cy + 3); ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${K ? 42 : 46}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(sc), bx + bw / 2, cy + 3); ctx.textBaseline = 'alphabetic';
   });
   const fy = H - 64; ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(P, fy - 40, W - 2 * P, 2);
   if(logo){ ctx.save(); rrect(ctx, P, fy - 18, 44, 44, 11); ctx.clip(); ctx.drawImage(logo, P, fy - 18, 44, 44); ctx.restore(); }
@@ -4556,35 +4563,49 @@ async function makeTopImage(year, o = {}){
   ctx.fillStyle = '#ffffff'; ctx.fillText((CONFIG.SITE_NAME || '').split(' ').slice(1).join(' '), P + (logo ? 58 : 0) + w1, fy + 14);
   ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText(new Date().toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'}), W - P, fy + 12);
   const missing = list.filter((r, i) => !covers[i] && safeUrl(S.albums.get(r.album_id).cover_url)).length;
-  return new Promise(res => c.toBlob(b => res({blob:b, missing}), 'image/png'));
+  return new Promise(res => c.toBlob(b => res({blob:b, missing, total:full.length}), 'image/png'));
 }
 function openShare(a){
   return openShareImg(() => makeShareImage(a), a.artist + ' - ' + a.title, 'Grafika z oceną albumu ' + a.title, 'Grafika z oceną',
     r => !r.cover && safeUrl(a.cover_url) ? 'Serwer okładki nie pozwolił jej skopiować - w grafice jest litera zamiast okładki.' : '');
 }
-async function openShareImg(gen, name, alt, heading, note){
+// pick: n => ({gen, name, alt}) - w okienku przełącznik Top 10 / 20 / 30 (tyle, ile jest pozycji)
+async function openShareImg(gen, name, alt, heading, note, pick){
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" role="dialog" aria-label="${esc(heading)}"><div class="shead" style="margin:0"><h2 style="margin:0">${esc(heading)}</h2><button type="button" class="link" id="mClose">Zamknij</button></div>
-    <div class="pv"><div class="muted small" style="padding:40px 10px">Tworzę grafikę…</div></div><div class="btns" id="mBtns"></div><div class="small muted" id="mMsg" style="text-align:center"></div></div>`;
+    ${pick ? '<div class="shsz" hidden></div>' : ''}<div class="pv"><div class="muted small" style="padding:40px 10px">Tworzę grafikę…</div></div><div class="btns" id="mBtns"></div><div class="small muted" id="mMsg" style="text-align:center"></div></div>`;
   document.body.appendChild(bg);
   const close = () => { bg.remove(); document.removeEventListener('keydown', esc_); };
   const esc_ = e => { if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', esc_);
   bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('#mClose').onclick = close;
-  let r; try { r = await gen(); } catch(e){ console.error(e); bg.querySelector('.pv').innerHTML = `<div class="err" style="padding:20px">Nie udało się stworzyć grafiki: ${esc(e.message || e)}</div>`; return; }
-  if(!r || !r.blob){ bg.querySelector('.pv').innerHTML = '<div class="err" style="padding:20px">Nie udało się stworzyć grafiki.</div>'; return; }
-  const url = URL.createObjectURL(r.blob), fname = name.replace(/[\\/:*?"<>|]+/g, '').slice(0, 80) + '.png';
-  const file = new File([r.blob], fname, {type:'image/png'});
-  bg.querySelector('.pv').innerHTML = `<img src="${url}" alt="${esc(alt)}">`;
-  const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
-  const canCopy = !!(navigator.clipboard && window.ClipboardItem);
-  bg.querySelector('#mBtns').innerHTML = `${canShare ? '<button class="btn-p" id="mShare">Udostępnij…</button>' : ''}${canCopy ? `<button ${canShare ? '' : 'class="btn-p"'} id="mCopy">Kopiuj obrazek</button>` : ''}<a href="${url}" download="${esc(fname)}"><button type="button">Pobierz</button></a>`;
-  const msg = bg.querySelector('#mMsg');
-  msg.textContent = (note && note(r)) || '';
-  const cp = bg.querySelector('#mCopy');
-  if(cp) cp.onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({'image/png':r.blob})]); msg.textContent = 'Skopiowano - wklej obrazek w rozmowie (Ctrl+V / Wklej).'; toast('Skopiowano grafikę'); } catch(e){ msg.textContent = 'Przeglądarka nie pozwoliła skopiować obrazka - użyj „Pobierz”.'; } };
-  const sh = bg.querySelector('#mShare');
-  if(sh) sh.onclick = async () => { try { await navigator.share({files:[file], title:heading}); } catch(e){ if(e.name !== 'AbortError') msg.textContent = 'Nie udało się udostępnić - spróbuj „Pobierz”.'; } };
+  const pv = bg.querySelector('.pv'), btns = bg.querySelector('#mBtns'), msg = bg.querySelector('#mMsg'), sz = bg.querySelector('.shsz');
+  let url = null, seq = 0;
+  const draw = async n => {
+    const my = ++seq;
+    if(pick){ const P = pick(n); gen = P.gen; name = P.name; alt = P.alt; }
+    pv.innerHTML = '<div class="muted small" style="padding:40px 10px">Tworzę grafikę…</div>'; btns.innerHTML = ''; msg.textContent = '';
+    let r; try { r = await gen(); } catch(e){ console.error(e); if(my === seq) pv.innerHTML = `<div class="err" style="padding:20px">Nie udało się stworzyć grafiki: ${esc(e.message || e)}</div>`; return; }
+    if(my !== seq || !bg.isConnected) return;
+    if(!r || !r.blob){ pv.innerHTML = '<div class="err" style="padding:20px">Nie udało się stworzyć grafiki.</div>'; return; }
+    if(sz){ const opts = [10, 20, 30].filter((k, i) => !i || r.total > [10, 20][i - 1]);
+      sz.hidden = opts.length < 2;
+      sz.innerHTML = opts.map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-n="${k}">Top ${k}</button>`).join('');
+      sz.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if(+b.dataset.n !== n) draw(+b.dataset.n); }); }
+    if(url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(r.blob); const fname = name.replace(/[\\/:*?"<>|]+/g, '').slice(0, 80) + '.png';
+    const file = new File([r.blob], fname, {type:'image/png'});
+    pv.innerHTML = `<img src="${url}" alt="${esc(alt)}">`;
+    const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
+    const canCopy = !!(navigator.clipboard && window.ClipboardItem);
+    btns.innerHTML = `${canShare ? '<button class="btn-p" id="mShare">Udostępnij…</button>' : ''}${canCopy ? `<button ${canShare ? '' : 'class="btn-p"'} id="mCopy">Kopiuj obrazek</button>` : ''}<a href="${url}" download="${esc(fname)}"><button type="button">Pobierz</button></a>`;
+    msg.textContent = (note && note(r)) || '';
+    const cp = bg.querySelector('#mCopy');
+    if(cp) cp.onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({'image/png':r.blob})]); msg.textContent = 'Skopiowano - wklej obrazek w rozmowie (Ctrl+V / Wklej).'; toast('Skopiowano grafikę'); } catch(e){ msg.textContent = 'Przeglądarka nie pozwoliła skopiować obrazka - użyj „Pobierz”.'; } };
+    const sh = bg.querySelector('#mShare');
+    if(sh) sh.onclick = async () => { try { await navigator.share({files:[file], title:alt || heading}); } catch(e){ if(e.name !== 'AbortError') msg.textContent = 'Nie udało się udostępnić - spróbuj „Pobierz”.'; } };
+  };
+  await draw(10);
 }
 // karta ocenionego albumu (profil, „Wszystkie oceny”, Start): ocena w pastylce pod spodem - klik pokazuje oceny piosenek
 // ocena sprzed mniej niż 24 h: „25 min” albo „2 h”; starsze: sam dzień („24 lis”)
@@ -4844,7 +4865,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v142'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v144'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5323,8 +5344,9 @@ function viewHome(){
     </aside>
   </div>`;
   document.getElementById('hy').onchange = e => { H.year = +e.target.value; H.all = false; render(); };
-  const tsb = document.getElementById('topShare'); if(tsb) tsb.onclick = () => openShareImg(() => makeTopImage(H.year), `Top 10 ${H.year} - ${pname(S.user.id)}`, `Top 10 albumów ${H.year}`, `Top 10 · ${H.year}`,
-    r => r.missing ? `Przy ${r.missing} ${pl(r.missing,'albumie','albumach','albumach')} serwer nie pozwolił skopiować okładki - jest litera.` : '');
+  const tsb = document.getElementById('topShare'); if(tsb) tsb.onclick = () => { const yr = H.year; openShareImg(null, '', '', 'Grafika rankingu',
+    r => r.missing ? `Przy ${r.missing} ${pl(r.missing,'albumie','albumach','albumach')} serwer nie pozwolił skopiować okładki - jest litera.` : '',
+    n => ({gen:() => makeTopImage(yr, {limit:n}), name:`Top ${n} ${yr} - ${pname(S.user.id)}`, alt:`Top ${n} albumów ${yr}`})); };
   const ha = document.getElementById('hall'); if(ha) ha.onclick = () => { H.all = !H.all; render(); };
   document.getElementById('fedit').onclick = () => { H.edit = !H.edit; render(); if(H.edit){ const i = document.getElementById('fpick'); if(i) i.focus(); } };
   if(H.edit) bindPicker('fpick', async a => { if(await addFav(a.id)){ toast('Dodano do ulubionych'); render(); const i = document.getElementById('fpick'); if(i) i.focus(); } }, a => isFav(a.id));
