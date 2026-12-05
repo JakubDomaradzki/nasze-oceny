@@ -502,12 +502,19 @@ main.planw{max-width:1400px}
 .rvl-box .rvl-t{font-weight:800;font-size:19px;line-height:1.2}
 .rvl-box .rvl-a{color:#b9bec7;font-size:14.5px;margin-bottom:22px}
 .rvl-num{display:inline-flex;align-items:center;justify-content:center;min-width:170px;height:130px;padding:0 22px;border-radius:24px;font-size:84px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;transition:background-color .08s}
-.rvl-num.done{animation:rvlPop .55s cubic-bezier(.2,1.6,.4,1)}
-@keyframes rvlPop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.rvl-stage{position:relative;display:inline-block}
+.rvl-num.done{animation:rvlPop .9s cubic-bezier(.2,1.4,.35,1) both;box-shadow:0 0 0 0 var(--rc)}
+@keyframes rvlPop{0%{transform:scale(.4) rotate(-8deg);filter:brightness(2.2)}45%{transform:scale(1.28) rotate(3deg);filter:brightness(1.4);box-shadow:0 0 60px 12px var(--rc)}100%{transform:scale(1) rotate(0);filter:none;box-shadow:0 0 34px 2px var(--rc)}}
+.rvl-fx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
+.rvl-fx .ring{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;border:4px solid var(--rc);animation:rvlRing .9s ease-out forwards}
+.rvl-fx .ring.r2{animation-delay:.15s;opacity:0}
+@keyframes rvlRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.3);opacity:0}}
+.rvl-fx b{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--rc);animation:rvlSpark 1s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes rvlSpark{0%{transform:translate(0,0) scale(var(--s));opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 .rvl-sub{margin-top:14px;color:#d8dbe0;font-size:15px;min-height:22px}
 .rvl-box .btn-p{margin-top:18px;visibility:hidden}
 .rvl-box.done .btn-p{visibility:visible}
-@media (prefers-reduced-motion:reduce){.rvl-num.done{animation:none}}
+@media (prefers-reduced-motion:reduce){.rvl-num.done{animation:none}.rvl-fx{display:none}}
 .lchp.lexp{border:none;cursor:pointer;font-family:inherit}
 .lxm .lxrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .lxm .lxrow:last-child{border-bottom:none}
@@ -1832,26 +1839,32 @@ function revealAotw(id){
   const bg = document.createElement('div'); bg.className = 'rvl-bg';
   bg.innerHTML = `<div class="rvl-box" role="dialog" aria-modal="true" aria-label="Odkrywanie oceny"><div class="rvl-cv">${coverHtml(a, 'c64')}</div>
     <div class="rvl-t">${esc(a.title)}</div><div class="rvl-a">${esc(a.artist)}</div>
-    <div class="rvl-num" style="background:var(--none)">?</div><div class="rvl-sub">Średnia grupy…</div>
+    <div class="rvl-stage"><div class="rvl-num" style="background:var(--none)"></div></div><div class="rvl-sub">Średnia grupy…</div>
     <button type="button" class="btn-p">Zobacz oceny</button></div>`;
   document.body.appendChild(bg);
   const box = bg.querySelector('.rvl-box'), el = bg.querySelector('.rvl-num'), sub = bg.querySelector('.rvl-sub');
   const finish = () => { try { localStorage.setItem(aotwSeenKey(), w.week_start); } catch(e){ S.aotwSeenMem = true; }
-    el.textContent = fin == null ? '-' : avgN(fin); el.style.background = col(fin == null ? null : Math.round(fin)); el.classList.add('done'); box.classList.add('done');
+    const c = col(fin == null ? null : Math.round(fin));
+    el.textContent = fin == null ? '-' : avgN(fin); el.style.background = c; el.style.setProperty('--rc', c); el.classList.add('done'); box.classList.add('done');
+    // wybuch: pierścień + iskry w kolorze oceny
+    const fx = document.createElement('div'); fx.className = 'rvl-fx'; fx.style.setProperty('--rc', c);
+    fx.innerHTML = '<i class="ring"></i><i class="ring r2"></i>' + Array.from({length:16}, (_, k) => { const an = k / 16 * Math.PI * 2 + Math.random() * .3, d = 120 + Math.random() * 70;
+      return `<b style="--dx:${Math.cos(an) * d}px;--dy:${Math.sin(an) * d}px;--s:${.6 + Math.random() * .7}"></b>`; }).join('');
+    el.parentNode.insertBefore(fx, el); setTimeout(() => fx.remove(), 1600);
     sub.innerHTML = fin == null ? 'Nikt jeszcze nie ocenił' : `średnia grupy · ${ocen(st.n)}`; };
   const close = () => { bg.remove(); render(); };
   bg.querySelector('.btn-p').onclick = close;
   bg.onclick = e => { if(e.target === bg && box.classList.contains('done')) close(); };
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-  // ok. 8 s: odstępy od 650 ms maleją do 70 ms (przyspiesza), potem pauza z „?” i dopiero prawdziwa ocena
-  let t = 0, delay = 650; const total = 8000;
+  // ok. 7 s: odstępy od 600 ms maleją do 120 ms (przyspiesza), potem nagle wyskakuje prawdziwa ocena
+  let t = 0, delay = 600; const total = 7000;
   const tick = () => {
     if(!bg.isConnected) return;
     const v = Math.floor(Math.random() * 101); el.textContent = v; el.style.background = col(v);
-    t += delay; if(t >= total){ setTimeout(() => { el.textContent = '?'; el.style.background = 'var(--none)'; sub.textContent = 'I średnia grupy to…'; setTimeout(finish, 1400); }, 120); return; }
-    delay = Math.max(70, delay * 0.9); setTimeout(tick, delay);
+    t += delay; if(t >= total) return setTimeout(finish, delay);
+    delay = Math.max(120, delay * 0.9); setTimeout(tick, delay);
   };
-  setTimeout(tick, 600);
+  tick();
 }
 async function toggleRevealOpen(){
   const w = curWeekly(); if(!w || !me().is_admin) return;
@@ -4945,7 +4958,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v148'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '05.12 · v149'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
