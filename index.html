@@ -491,6 +491,9 @@ main.planw{max-width:1400px}
 .lcht{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#df5235,#dcae1d 50%,#3fa64d)}
 .lcht::after{content:"";position:absolute;inset:0;border-radius:99px;background:var(--soft);opacity:.78;clip-path:inset(0 0 0 var(--p))}
 .lchk{position:absolute;top:50%;left:var(--p);width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--c);transform:translate(-50%,-50%);z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ylnk{color:inherit;text-decoration:none}
+.ylnk span{color:var(--muted);font-weight:600;margin-left:2px}
+.ylnk:hover span{color:var(--accent)}
 .rct{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
 .rctc,.rctadd{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:14px;line-height:1;min-height:0;cursor:pointer}
 .rctc span{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1900,6 +1903,9 @@ document.addEventListener('click', e => {
   const o = e.target.closest('[data-rcto]'); if(o){ e.preventDefault(); S.rctOpen = S.rctOpen === o.dataset.rcto ? null : o.dataset.rcto; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   const b = e.target.closest('[data-rct]'); if(b){ e.preventDefault(); const [aid, uid] = b.dataset.rct.split('|'); const y = window.scrollY; setRct(Number(aid), uid, b.dataset.e).then(() => window.scrollTo(0, y)); window.scrollTo(0, y); }
 });
+// klik w „Albumy roku X” w Statystykach: Rankingi → Lata → X z tym samym typem i min. liczbą ocen
+document.addEventListener('click', e => { const l = e.target.closest('[data-ylink]'); if(!l) return;
+  S.f = {...S.f, kind:'albums', type:l.dataset.ytype, min:Math.min(Math.max(1, S.profiles.size), +l.dataset.ymin || 1), genre:'', country:''}; });
 // odkrywanie oceny albumu tygodnia: losowe oceny w kolorach, coraz szybciej, na końcu prawdziwa średnia
 function revealAotw(id){
   const w = curWeekly(), a = S.albums.get(id); if(!w || !a || w.album_id !== id) return;
@@ -4407,7 +4413,7 @@ function statsYear(tabs){
     </div>
     ${true ? `<label class="trimsw"><input type="checkbox" id="trimT" ${trim ? 'checked' : ''}><span class="trimk" aria-hidden="true"></span><span>Bez skrajnych ocen <small class="muted">- odrzuca najwyższą i najniższą ocenę, min. 7 ocen </small></span></label>` : ''}
     <div class="sgrid ysg">
-      <section class="card"><div class="shead topsh"><h2>${tt === 'all' ? 'Wydawnictwa' : tt === 'LP' ? 'Albumy' : 'EP-ki'} roku ${y}</h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['LP','LP'],['EP','EP'],['all','Wszystkie']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
+      <section class="card"><div class="shead topsh"><h2><a class="ylnk" href="#/lata/${y}" data-ylink="${y}" data-ymin="${trim ? 7 : Math.max(1, minNote)}" data-ytype="${tt}" title="Pełny ranking roku ${y}">${tt === 'all' ? 'Wydawnictwa' : tt === 'LP' ? 'Albumy' : 'EP-ki'} roku ${y} <span aria-hidden="true">›</span></a></h2><span class="topshr">${albums.length ? `<button type="button" class="pshare" id="gtopShare" title="Udostępnij grafikę" aria-label="Udostępnij Top 10 jako grafikę">${SHARE}</button>` : ''}${segHtml('ttype', tt, [['LP','LP'],['EP','EP'],['all','Wszystkie']]).replace('class="seg"', 'class="seg seg-xs"')}</span></div>${albums.length ? albums.slice(0, 10).map((x, i) => statRow(i + 1, x.a, scMine(tieBadge(albums.slice(0, 10).map(z => z.st.avg), i, 'big'), x.a.id), whoSub(x.a, x.st.n), moveHtml(x.a.id, i + 1, mvA))).join('')
         + `<p class="note">${trim ? 'Albumy z min. 7 ocenami, średnia bez najwyższej i najniższej oceny (zostaje min. 5).' : `${minNote > 1 ? `Albumy z min. ${minNote} ocenami. ` : ''}${moveNote()}`}</p>` : '<div class="empty">Brak danych.</div>'}</section>
       <div class="ysgr">
         <section class="card" id="ySongs"><h2>Top 10 piosenek ${y}</h2><div class="loading">Wczytuję oceny piosenek…</div></section>
@@ -4508,7 +4514,7 @@ function recSentHtml(a){
   const mine = recsAll().filter(r => r.album_id === a.id && r.from_user === S.user.id);
   if(!mine.length) return '';
   return `<div class="recsent">💌 Polecono: ${mine.map(r => { const x = (S.byAlbum.get(a.id) || []).find(q => q.user_id === r.to_user);
-    const st = x ? (isHidden(x) ? 'ocenione 🔒' : `ocenione <b style="color:${colT(Math.round(x.score))}">${num(x.score)}</b>`) : r.dismissed ? 'odrzucone' : inListenOf(r.to_user, a.id) ? 'na liście do posłuchania' : 'jeszcze nie ocenione';
+    const st = x ? (isHidden(x) ? 'ocenione 🔒' : `ocenione <b style="color:${colT(Math.round(x.score))}">${num(x.score)}</b>`) : inListenOf(r.to_user, a.id) ? 'na liście do posłuchania' : 'jeszcze nie ocenione';
     return `<span class="rs1">${avatar(r.to_user, 20)}${esc(pname(r.to_user))} <span class="muted">· ${st}</span>${x ? '' : `<button type="button" class="rsx" data-rcancel="${r.id}" title="Cofnij polecenie" aria-label="Cofnij polecenie">×</button>`}</span>`; }).join('')}</div>`;
 }
 function recInHtml(a){
@@ -4576,7 +4582,7 @@ function viewActivity(){
       <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${toRate.length ? ` (${toRate.length})` : ''}</h2>${toRate.length ? recListHtml(toRate, true) : `<div class="empty">${rated.length ? 'Wszystkie polecone albumy już oceniłeś.' : 'Nikt Ci jeszcze nic nie polecił.'}</div>`}</section>
       ${rated.length ? `<section class="card" style="margin:0 0 16px"><h2>Już ocenione (${rated.length})</h2>${recListHtml(rated, true)}</section>` : ''}
       <section class="card"><h2>Twoje polecenia${sent.length ? ` (${sent.length})` : ''}</h2>${sent.length ? `<div class="recout">${sent.map(r => { const a = S.albums.get(r.album_id), got = (S.byAlbum.get(a.id) || []).find(x => x.user_id === r.to_user && !isHidden(x));
-        return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}${r.dismissed && !got ? ' · ukrył(a)' : ''}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił(a)</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
+        return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił(a)</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
     bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app);
     return;
   }
@@ -5040,7 +5046,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '05.12 · v155'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '06.12 · v157'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
