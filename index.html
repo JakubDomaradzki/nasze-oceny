@@ -2353,7 +2353,7 @@ function renderNav(cur){
   <div class="sheet-bg" id="sheet"><div class="sheet" role="dialog" aria-label="Więcej"><div class="grab"></div>
     <div class="sheet-g">${MORE.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${ni(k)}${l}</a>`).join('')}</div>
     <div class="sheet-row">Wygląd ${segHtml('thseg2', getTheme(), [['auto','Auto'],['light','Jasny'],['dark','Ciemny']])}</div>
-    <div class="sheet-row"><button type="button" class="btn-d" id="logout2" style="flex:1">Wyloguj</button></div>
+    <div class="sheet-row" style="justify-content:flex-start"><button type="button" class="btn-d" id="logout2">Wyloguj</button></div>
   </div></div>`;
   const sh = document.getElementById('sheet');
   document.getElementById('moreB').onclick = () => sh.classList.add('open');
@@ -3562,7 +3562,7 @@ function viewPerson(id){
   // oceny ukryte (albumy, których jeszcze nie oceniłeś) - widać album z kłódką, bez liczby i bez miejsca w rankingu
   const hidR = (S.byUser.get(id) || []).filter(r => S.albums.has(r.album_id) && isHidden(r) && kindOk(S.albums.get(r.album_id), S.f.kind));
   const allK = [...kindR, ...hidR];
-  const avg = allK.length ? allK.reduce((s2, r) => s2 + r.score, 0) / allK.length : null;
+  const avg = kindR.length ? kindR.reduce((s2, r) => s2 + r.score, 0) / kindR.length : null; // bez ukrytych ocen - inaczej zmiana średniej zdradzałaby ocenę
   const ys = new Set(allK.map(r => S.albums.get(r.album_id).year).filter(Boolean)).add(new Date().getFullYear());
   if(V.year !== 'all') ys.add(V.year);
   const years = [...ys].sort((a, b) => b - a);
@@ -4823,7 +4823,7 @@ function viewPersonStats(uid){
   const head = `<div class="phead" style="margin-bottom:16px"><a href="#/osoba/${uid}">${avatar(uid, 56)}</a><div><h1 style="font-size:28px">Statystyki: ${esc(name)}</h1>
       <p class="sub" style="margin:2px 0 0"><a class="link" href="#/osoba/${uid}">← wróć do profilu</a> · <a class="link" href="#/oceny/${uid}">wszystkie oceny</a></p></div></div>
     <div class="filters">${segHtml('pskind', K.kind)}</div>
-    ${hidN ? `<p class="note" style="margin:-6px 0 14px">🔒 ${hidN} ${pl(hidN,'ocena jest ukryta','oceny są ukryte','ocen jest ukrytych')} (albumy, których jeszcze nie oceniłeś) - nie liczą się do wykresów.</p>` : ''}`;
+    ${hidN ? `<p class="note" style="margin:-6px 0 14px">🔒 ${hidN} ${pl(hidN,'ocena jest ukryta','oceny są ukryte','ocen jest ukrytych')} (album tygodnia przed odkryciem albo albumy, których jeszcze nie oceniłeś) - nie liczą się do wykresów.</p>` : ''}`;
   if(R.length < 3){ app.innerHTML = head + `<div class="card empty">Za mało ocen ${what}, żeby pokazać statystyki.</div>`; bindSeg('pskind', v => { K.kind = v; render(); }); return; }
   const top = [...R].sort((a, b) => b.score - a.score)[0], low = [...R].sort((a, b) => a.score - b.score)[0];
   const diff = avg - gAvg, n80 = sc.filter(x => x >= 80).length, n50 = sc.filter(x => x < 50).length;
@@ -5048,7 +5048,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '06.12 · v159'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '06.12 · v161'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
