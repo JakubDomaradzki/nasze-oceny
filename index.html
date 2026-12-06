@@ -1688,21 +1688,24 @@ function weekStart(d = new Date()){
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 }
-const curWeekly = () => S.weekly.find(w => w.week_start === weekStart() && S.albums.has(w.album_id)) || null;
+// w niedzielę (dzień odkrycia) można już wybrać album na następny tydzień - wtedy to on jest „albumem tygodnia”
+const nextWeekStart = () => { const d = new Date(); d.setDate(d.getDate() + 7); return weekStart(d); };
+const aWeek = () => new Date().getDay() === 0 && S.weekly.some(w => w.week_start === nextWeekStart() && S.albums.has(w.album_id)) ? nextWeekStart() : weekStart();
+const curWeekly = () => S.weekly.find(w => w.week_start === aWeek() && S.albums.has(w.album_id)) || null;
 // odkrywanie: admin może włączyć wcześniej (reveal_open); w niedzielę albo gdy wszyscy ocenią włącza się samo.
 // Każdy odkrywa sam - przyciskiem „Odkryj ocenę” (animacja) - dopiero wtedy widzi oceny innych.
 // REVEAL_TEST = true: odkrywanie z animacją widzi na razie tylko admin, reszta ma po staremu (zmień na false, żeby włączyć dla wszystkich)
 const REVEAL_TEST = false;
 const revealOn = () => !REVEAL_TEST || !!me().is_admin;
 function aotwOpen(w){
-  if(!w) return true; if((w.reveal_open && revealOn()) || new Date().getDay() === 0) return true;
+  if(!w) return true; if((w.reveal_open && revealOn()) || (new Date().getDay() === 0 && w.week_start === weekStart())) return true;
   const raters = new Set((S.byAlbum.get(w.album_id) || []).map(r => r.user_id));
   return S.profiles.size > 0 && [...S.profiles.keys()].every(id => raters.has(id));
 }
 const aotwSeenKey = () => 'oceny_aotw_seen_' + (S.user ? S.user.id : '');
 function aotwSeen(w){ try { return localStorage.getItem(aotwSeenKey()) === w.week_start; } catch(e){ return !!S.aotwSeenMem; } }
 function aotwRevealed(w){
-  if(!w || w.week_start !== weekStart()) return true;
+  if(!w || w.week_start < aWeek()) return true;
   return aotwOpen(w) && (!revealOn() || aotwSeen(w));
 }
 // oceny albumu tygodnia są ukryte do niedzieli (albo aż wszyscy ocenią) - poza własną
@@ -1730,7 +1733,7 @@ function visStats(id){
 const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly()) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
 const lockBadge = (cls = 'sm', id) => `<span class="score ${cls} lock" title="Ukryte${hideWhy(id)}">🔒</span>`;
 async function setWeekly(albumId){
-  const ws = weekStart(), cur = S.weekly.find(w => w.week_start === ws);
+  const ws = new Date().getDay() === 0 ? nextWeekStart() : weekStart(), cur = S.weekly.find(w => w.week_start === ws); // w niedzielę - na następny tydzień
   const q = cur ? sb.from('weekly_album').update(S.hasRevOpen ? {album_id:albumId, reveal_open:false} : {album_id:albumId}).eq('week_start', ws)
                 : sb.from('weekly_album').insert({week_start:ws, album_id:albumId, picked_by:S.user.id});
   const { data, error } = await q.select().single();
@@ -2350,13 +2353,12 @@ function renderNav(cur){
   <div class="sheet-bg" id="sheet"><div class="sheet" role="dialog" aria-label="Więcej"><div class="grab"></div>
     <div class="sheet-g">${MORE.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${ni(k)}${l}</a>`).join('')}</div>
     <div class="sheet-row">Wygląd ${segHtml('thseg2', getTheme(), [['auto','Auto'],['light','Jasny'],['dark','Ciemny']])}</div>
-    <div class="sheet-row"><button type="button" id="reload2">↻ Odśwież dane</button><button type="button" class="btn-d" id="logout2">Wyloguj</button></div>
+    <div class="sheet-row"><button type="button" class="btn-d" id="logout2" style="flex:1">Wyloguj</button></div>
   </div></div>`;
   const sh = document.getElementById('sheet');
   document.getElementById('moreB').onclick = () => sh.classList.add('open');
   sh.onclick = e => { if(e.target === sh || e.target.closest('.sheet-g a')) sh.classList.remove('open'); };
   bindSeg('thseg2', v => { setTheme(v); renderNav(cur); document.getElementById('sheet').classList.add('open'); });
-  document.getElementById('reload2').onclick = async () => { sh.classList.remove('open'); await safeLoad(); render(); toast('Odświeżono'); };
   document.getElementById('logout2').onclick = logout;
   bindSearch();
   document.getElementById('themeB').onclick = () => { const order = ['auto','light','dark']; setTheme(order[(order.indexOf(getTheme()) + 1) % 3]); toast('Motyw: ' + THEME_NAMES[getTheme()]); renderNav(document.querySelector('.links a.on') ? route().page : null); };
@@ -5046,7 +5048,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '06.12 · v157'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '06.12 · v159'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5542,11 +5544,11 @@ function viewHome(){
 /* ----- album tygodnia (karta na stronie głównej) ----- */
 function aotwHtml(){
   if(S.noWeekly) return `<section class="card aotw"><h2>Album tygodnia</h2><div class="muted small">Żeby włączyć album tygodnia, uruchom <b>update2.sql</b> w Supabase.</div></section>`;
-  const mon = new Date(weekStart() + 'T00:00:00'), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+  const mon = new Date(aWeek() + 'T00:00:00'), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   const fd = d => d.toLocaleDateString('pl-PL', {day:'numeric', month:'short'});
   const head = `<div class="shead"><h2>Album tygodnia</h2><span class="muted small">${fd(mon)} - ${fd(sun)}</span></div>`;
   const w = curWeekly(), edit = S.home.aotwEdit;
-  const past = S.weekly.filter(x => x.week_start < weekStart() && S.albums.has(x.album_id)).sort((x, y) => y.week_start.localeCompare(x.week_start)).slice(0, 8);
+  const past = S.weekly.filter(x => x.week_start < aWeek() && S.albums.has(x.album_id)).sort((x, y) => y.week_start.localeCompare(x.week_start)).slice(0, 8);
   const archive = past.length ? `<details><summary>Poprzednie tygodnie (${past.length})</summary>${past.map(x => { const a = S.albums.get(x.album_id), st = visStats(a.id);
     return `<a class="arch" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><span><b>${esc(a.title)}</b></span><span class="muted">${esc(a.artist)} · ${fd(new Date(x.week_start + 'T00:00:00'))}</span></div>${st.n ? badge(st.avg, 'sm') : '<span class="muted">-</span>'}</a>`; }).join('')}</details>` : '';
   const picker = `${pickerHtml('wpick', 'Wybierz album z bazy…')}<div class="btns"><button id="wrand">🎲 Wylosuj album</button>${edit && w ? '<button id="wcancel">Anuluj</button>' : ''}</div>`;
@@ -5558,7 +5560,7 @@ function aotwHtml(){
   return `<section class="card aotw">${head}
     <a href="#/album/${a.id}">${coverHtml(a, 'cfull')}</a>
     <div class="aotw-t"><a href="#/album/${a.id}"><b>${esc(a.title)}</b></a><span>${artistLinks(a.artist)}</span>
-      <small>${a.year || ''}${a.year ? ' · ' : ''}${esc(a.type || '')}${w.picked_by ? ' · wybrał(a) ' + esc(pname(w.picked_by)) : ''}</small></div>
+      <small>${a.year || ''}${a.year ? ' · ' : ''}${esc(a.type || '')}</small></div>
     ${rev ? `<div class="btns">${st.n ? badge(st.avg, 'big') + `<span class="muted small">średnia grupy · ${ocen(st.n)}</span>` : '<span class="muted small">Nikt nie ocenił.</span>'}</div>
       <div class="rv">${[...st.rs].sort((x, y) => y.score - x.score).map(r => `<div>${avatar(r.user_id, 24)}${esc(pname(r.user_id))}<b>${badge(r.score, 'sm')}</b></div>`).join('')}</div>`
     : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${revealOn() && aotwOpen(w) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
