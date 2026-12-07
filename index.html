@@ -502,8 +502,8 @@ main.planw{max-width:1400px}
 .rct{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
 .rctc,.rctadd{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:14px;line-height:1;min-height:0;cursor:pointer}
 .rctc span{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.rctc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
-.rctc.on span{color:var(--accent)}
+.rctc.on{border-color:transparent;background:color-mix(in srgb,var(--text) 14%,var(--card))}
+.rctc.on span{color:var(--text)}
 .rctc:disabled{cursor:default;opacity:1}
 .rctadd{color:var(--muted);font-size:18px;font-weight:600;padding:0 11px}
 .rctadd.open,.rctadd:hover{color:var(--text);border-color:var(--muted)}
@@ -511,7 +511,7 @@ main.planw{max-width:1400px}
 .rctem{display:flex;gap:2px}
 .rctem button{flex:1;border:none;background:none;font-size:22px;padding:6px 0;border-radius:10px;min-height:0;cursor:pointer;transition:transform .12s}
 .rctem button:hover{transform:scale(1.2);background:var(--soft)}
-.rctem button.on{background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.rctem button.on{background:color-mix(in srgb,var(--text) 14%,var(--card))}
 .rctwho{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 6px 2px;font-size:12.5px;color:var(--muted)}
 .rctem + .rctwho{border-top:1px solid var(--line);margin-top:4px}
 .rvl-go{margin-top:10px;font-size:15px;padding:10px 18px}
@@ -936,6 +936,7 @@ main.feedw{max-width:780px}
 .astat .score.big{min-width:72px;height:60px;font-size:30px;border-radius:14px}
 .astl{display:grid;gap:2px;font-size:13px;color:var(--muted)}.astl>b{color:var(--text);font-size:14px}
 @media (max-width:720px){.hello:has(.astat){flex-wrap:wrap}.hello .astat{margin-left:0;flex-basis:100%;margin-top:8px}}
+.exbub.wrap{white-space:normal;max-width:260px;line-height:1.35}
 .exbub{position:absolute;z-index:60;background:var(--text);color:var(--bg);font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .trimsw{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:600;line-height:22px;position:relative}
 .trimsw>span:last-child{display:block}
@@ -1401,6 +1402,15 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-exac
   d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = (r.top + scrollY - d.offsetHeight - 8) + 'px';
   setTimeout(() => d.remove(), 2500);
 }, true);
+// dymek z dowolnym tekstem (np. kto dał reakcję) - tak samo jak dokładna średnia
+document.addEventListener('click', e => { const b = e.target.closest('[data-bub]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  document.querySelectorAll('.exbub').forEach(x => x.remove());
+  const r = b.getBoundingClientRect(), d = document.createElement('div'); d.className = 'exbub wrap'; d.textContent = b.dataset.bub;
+  document.body.appendChild(d); const w = d.offsetWidth;
+  d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; d.style.top = (r.top + scrollY - d.offsetHeight - 8) + 'px';
+  setTimeout(() => d.remove(), 3000);
+}, true);
 const fmtDate = d => d ? new Date(d).toLocaleDateString('pl-PL') : '';
 function push(map, k, v){ let a = map.get(k); if(!a){ a = []; map.set(k, a); } a.push(v); }
 function parseScore(s){ const v = parseFloat(String(s).trim().replace(',', '.'));
@@ -1776,7 +1786,18 @@ function updKind(r, since = S.prevSeen){
   return 'cm';
 }
 const notifOk = r => { const P = notifPrefs(); return P[updKind(r)]; };
-const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen && notifOk(r)).length + newRecCount() + (notifPrefs().rx ? newRctCount() : 0);
+// do list aktywności: czas ostatniego zdarzenia, które użytkownik chce widzieć (0 = nie pokazuj wcale)
+function feedTime(r, P = notifPrefs()){
+  const H = (S.hist && S.hist.get(r.album_id + '|' + r.user_id)) || [], upd = tsOf(r);
+  let cr = Date.parse(r.created_at || 0) || 0; if(!cr && H.length && H[0].old == null) cr = Date.parse(H[0].at) || 0;
+  const ev = []; if(cr) ev.push(['nw', cr]);
+  for(const h of H) if(h.old != null) ev.push(['sc', Date.parse(h.at) || 0]);
+  if(!ev.some(([, t]) => Math.abs(t - upd) < 10000)) ev.push([cr ? 'cm' : 'nw', upd]); // ostatnia zmiana bez oceny = recenzja
+  return Math.max(0, ...ev.filter(([k]) => P[k]).map(([, t]) => t));
+}
+// kopia oceny do list aktywności - z czasem przesuniętym na ostatnie widoczne zdarzenie
+const feedView = (list, P = notifPrefs()) => list.map(r => { const t = feedTime(r, P); return t ? {...r, updated_at:new Date(t).toISOString(), _nosc:!P.sc} : null; }).filter(Boolean);
+const newCount = () => { const P = notifPrefs(); return S.ratings.filter(r => r.user_id !== S.user.id && S.albums.has(r.album_id) && feedTime(r, P) > S.prevSeen).length + newRecCount() + (P.rx ? newRctCount() : 0); };
 const rctToMe = () => (S.reacts || []).filter(x => x.target_user === S.user.id && x.user_id !== S.user.id && S.albums.has(x.album_id));
 const newRctCount = () => !rctOn() ? 0 : rctToMe().filter(x => Date.parse(x.created_at) > S.prevSeen).length;
 /* ---------- polecenia (update8.sql) ---------- */
@@ -1898,11 +1919,12 @@ function rctHtml(aid, uid){
   const by = new Map(); for(const x of L){ if(!by.has(x.emoji)) by.set(x.emoji, []); by.get(x.emoji).push(x.user_id); }
   const open = S.rctOpen === k;
   // bez mojej reakcji: klik w chip = dodaj tę samą; z moją: klik w moją reakcję otwiera wybór (zmiana / zdjęcie)
-  const chips = RCT.filter(e => by.has(e)).map(e => { const who = by.get(e).map(pname).join(', '), isMine = mine && mine.emoji === e;
-    const act = own ? 'disabled' : isMine ? `data-rcto="${k}" aria-expanded="${open}"` : mine ? 'disabled' : `data-rct="${k}" data-e="${e}"`;
-    return `<button type="button" class="rctc ${isMine ? 'on' : ''}" ${act} title="${esc(who)}${isMine ? ' - kliknij, żeby zmienić' : ''}" aria-label="${e} ${by.get(e).length}: ${esc(who)}">${e}<span>${by.get(e).length}</span></button>`; }).join('');
+  // klik w reakcję: dymek z nazwiskami (jak dokładna średnia), Ty na początku; zmiana / zdjęcie - przez „+”
+  const chips = RCT.filter(e => by.has(e)).map(e => { const ids = by.get(e), isMine = mine && mine.emoji === e;
+    const who = [...(isMine ? ['Ty'] : []), ...ids.filter(u => u !== S.user.id).map(pname)].join(', ');
+    return `<button type="button" class="rctc ${isMine ? 'on' : ''}" data-bub="${e} ${esc(who)}" title="${esc(who)}" aria-label="${e} ${ids.length}: ${esc(who)}">${e}<span>${by.get(e).length}</span></button>`; }).join('');
   const addBtn = own ? (L.length ? `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="Kto zareagował">···</button>` : '')
-    : mine ? '' : `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="Dodaj reakcję" aria-label="Dodaj reakcję">+</button>`;
+    : `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="${mine ? 'Zmień reakcję' : 'Dodaj reakcję'}" aria-label="${mine ? 'Zmień reakcję' : 'Dodaj reakcję'}">+</button>`;
   return `<div class="rct">${chips}${addBtn}
     ${open ? `<div class="rctpk">${own ? '' : `<div class="rctem">${RCT.map(e => `<button type="button" class="${mine && mine.emoji === e ? 'on' : ''}" data-rct="${k}" data-e="${e}" aria-label="${mine && mine.emoji === e ? 'Usuń reakcję' : 'Reakcja'} ${e}">${e}</button>`).join('')}</div>${mine ? '<div class="rctwho" style="border:none;margin:0;padding-top:2px">Kliknij swoją reakcję, żeby ją zdjąć.</div>' : ''}`}
       ${L.length ? `<div class="rctwho">${L.map(x => `<span>${x.emoji} ${esc(pname(x.user_id))}</span>`).join('')}</div>` : ''}</div>` : ''}</div>`;
@@ -4563,7 +4585,7 @@ function bindRecPanel(a){
   };
 }
 function feedItem(r){
-  const a = S.albums.get(r.album_id), hid = isHidden(r), was = hid ? null : lastChange(r);
+  const a = S.albums.get(r.album_id), hid = isHidden(r), was = hid || r._nosc ? null : lastChange(r);
   return `<div class="fi ${tsOf(r) > hlSince() ? 'new' : ''}"><a href="#/osoba/${r.user_id}">${avatar(r.user_id, 34)}</a><div>
     <div class="who"><a href="#/osoba/${r.user_id}"><b>${esc(pname(r.user_id))}</b>${was != null ? ' <span class="muted" style="font-weight:500">zmienia ocenę</span>' : ''}</a><span class="wr">${was != null ? `<s class="was" title="Poprzednia ocena">${num(was)}</s><span class="ar">→</span>` : ''}${hid ? lockBadge('sm', a.id) : tpBadge(a.id, r.user_id, r.score)}</span></div>
     <a class="alb" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div></a>
@@ -4573,7 +4595,7 @@ function feedItem(r){
 function viewActivity(){
   const A = S.act || (S.act = {who:'all', limit:100});
   const people = [...S.profiles.values()].filter(p => p.id !== S.user.id);
-  const all = S.ratings.filter(r => r.user_id !== S.user.id && S.albums.has(r.album_id) && (A.who === 'all' || r.user_id === A.who)).sort((p, q) => tsOf(q) - tsOf(p));
+  const all = feedView(S.ratings.filter(r => r.user_id !== S.user.id && S.albums.has(r.album_id) && (A.who === 'all' || r.user_id === A.who))).sort((p, q) => tsOf(q) - tsOf(p));
   const list = all.slice(0, A.limit), nNew = all.filter(r => tsOf(r) > hlSince()).length, recG = recGroups();
   const dayKey = r => { const d = new Date(r.updated_at || r.created_at); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
   const dayLabel = r => { const d = new Date(r.updated_at || r.created_at), t = new Date(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
@@ -5072,7 +5094,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '07.12 · v165'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '07.12 · v169'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5487,10 +5509,10 @@ function viewHome(){
   const favs = myFavs(), listen = myListen(), recG = recGroups();
   const recentMine = (S.byUser.get(uid) || []).filter(r => S.albums.has(r.album_id))
     .sort((x, y) => tsOf(y) - tsOf(x)).slice(0, 10);
-  const feed = S.ratings.filter(r => r.user_id !== uid && S.albums.has(r.album_id))
-    .sort((a, b) => (b.updated_at || b.created_at || '').localeCompare(a.updated_at || a.created_at || '')).slice(0, 150);
+  const feed = feedView(S.ratings.filter(r => r.user_id !== uid && S.albums.has(r.album_id)))
+    .sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 150);
   const hour = new Date().getHours(), hi = hour < 5 ? 'Dobranoc' : hour < 18 ? 'Cześć' : 'Dobry wieczór';
-  const newCount2 = feed.filter(r => tsOf(r) > S.prevSeen && notifOk(r)).length;
+  const newCount2 = feed.filter(r => tsOf(r) > S.prevSeen).length;
   // na komputerze aktywność jest w prawej kolumnie, na telefonie pod „Do posłuchania”
   const actCard = (cls, n) => `<section class="card ${cls}"><div class="shead"><h2>Aktywność znajomych${newCount2 ? ` <span class="nb">${newCount2} nowe</span>` : ''}</h2><a class="link small" href="#/aktywnosc">Zobacz wszystko →</a></div>
     ${feed.length ? `<div class="feedh">${feed.slice(0, n).map(feedItem).join('')}</div>` : '<div class="empty">Znajomi jeszcze nic nie ocenili.</div>'}</section>`;
@@ -6126,7 +6148,7 @@ function viewAccount(){
   <div class="card" style="margin-bottom:18px"><h2>🔔 Powiadomienia</h2>
     <div class="ntfl">${[['nw','Nowe oceny', 'ktoś ocenił album'], ['sc','Zmiany ocen', 'ktoś poprawił swoją ocenę'], ['cm','Zmiany recenzji', 'ktoś dopisał lub zmienił komentarz'], ...(rctOn() ? [['rx','Reakcje', 'na Twoje oceny i komentarze']] : [])]
       .map(([k, l, d]) => `<label class="ntf"><input type="checkbox" data-ntf="${k}" ${notifPrefs()[k] ? 'checked' : ''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
-    <p class="note">Wybierz, co ma się liczyć w dzwoneczku i w „nowe” przy aktywności. Polecenia albumów pokazują się zawsze. Ustawienie zapisuje się na tym urządzeniu.</p></div>
+    <p class="note">Wyłączone rodzaje nie liczą się w dzwoneczku i nie pokazują się w Aktywności znajomych (np. bez „Zmian recenzji” nie zobaczysz, że ktoś zmienił komentarz). Polecenia albumów pokazują się zawsze. Ustawienie zapisuje się na tym urządzeniu.</p></div>
   <div class="card" style="margin-bottom:18px"><h2>Avatar</h2>
     <div class="btns" style="gap:18px"><span id="avp">${avatar(S.user.id, 96)}</span>
       <div class="form"><label>Wgraj zdjęcie<input type="file" id="avf" accept="image/*"></label>
