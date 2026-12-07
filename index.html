@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Oceny">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('oceny_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
 function syncThemeColor(){var d=document.documentElement.dataset.theme,dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches,m=document.getElementById('tc');if(m)m.content=dark?'#0f1114':'#eceef2';}
 syncThemeColor();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeColor);}catch(e){}</script>
@@ -494,13 +494,18 @@ main.planw{max-width:1400px}
 .ylnk{color:inherit;text-decoration:none}
 .ylnk span{color:var(--muted);font-weight:600;margin-left:2px}
 .ylnk:hover span{color:var(--accent)}
+.ntfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ntf{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer}
+.ntf input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.ntf span{display:flex;flex-direction:column}
+.ntf small{color:var(--muted);font-size:12.5px}
 .rct{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
 .rctc,.rctadd{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:14px;line-height:1;min-height:0;cursor:pointer}
 .rctc span{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .rctc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
 .rctc.on span{color:var(--accent)}
 .rctc:disabled{cursor:default;opacity:1}
-.rctadd{color:var(--muted);font-size:13px;font-weight:700;padding:0 10px}
+.rctadd{color:var(--muted);font-size:18px;font-weight:600;padding:0 11px}
 .rctadd.open,.rctadd:hover{color:var(--text);border-color:var(--muted)}
 .rctpk{flex-basis:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
 .rctem{display:flex;gap:2px}
@@ -574,7 +579,7 @@ main.planw{max-width:1400px}
 .pcv{display:block;position:relative;line-height:0}.pcv .cover{border-radius:10px}
 .pcard b{display:block;font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard>span:not(.pcv){display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard.done .cover{filter:saturate(.5) brightness(.85)}
-.psc{position:absolute;top:6px;right:6px;font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;font-size:12px;line-height:1;color:#fff;border-radius:999px;padding:4px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.psc{position:absolute;top:6px;right:6px;font-style:normal;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:800;font-size:12px;line-height:1;color:#fff;border-radius:999px;padding:4px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pdel{position:absolute;top:5px;left:5px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;opacity:0;transition:opacity .12s}
 .pcard:hover .pdel{opacity:1}
 .pdrop{display:none;border:2px dashed var(--accent);border-radius:10px;height:90px;align-items:center;justify-content:center;font-size:12px;color:var(--accent);background:var(--accent-soft)}
@@ -592,7 +597,7 @@ main.planw{max-width:1400px}
 .psel{margin-top:14px}.psl{display:grid;gap:6px}
 .pslr{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px;border-radius:12px;background:var(--soft)}
 .pslr .meta{min-width:0;display:flex;flex-direction:column}.pslr .meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pslr .meta span{font-size:13px;color:var(--muted)}
-.psc2{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;font-size:13px;color:#fff;border-radius:999px;padding:3px 9px}
+.psc2{font-family:inherit;font-variant-numeric:tabular-nums;font-weight:800;font-size:13px;color:#fff;border-radius:999px;padding:3px 9px}
 .pdel2{width:30px;height:30px;padding:0;border-radius:50%;font-size:17px;line-height:1;color:var(--muted)}
 .ptodaycard .psc2,.ptodayin .psc2{margin-left:auto}
 .ptodayin{background:var(--soft);border-radius:14px;padding:8px 10px 6px;margin:0 0 12px;border-left:3px solid var(--accent)}
@@ -716,7 +721,7 @@ body:has(#nowb) main{padding-bottom:100px}
 /* okładki */
 .wcv{display:block;width:64%;margin:4px 0 2px;line-height:0;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.12)}.wcv.big{width:80%}
 .wcv .cover{border-radius:14px;display:block}
-.wsc{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:44px;padding:0 15px;border-radius:999px;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;font-size:21px;color:#fff;margin-top:6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.wsc{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:44px;padding:0 15px;border-radius:999px;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:800;font-size:21px;color:#fff;margin-top:6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 .wsc.lg{height:54px;min-width:80px;font-size:28px}
 .wtop{list-style:none;margin:4px 0 0;padding:0;width:100%;display:grid;gap:6px}
 .wtop li{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px 6px 4px;border-radius:12px}
@@ -1185,7 +1190,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .rtile .rbar{display:block;height:4px;border-radius:0 0 4px 4px;background:var(--line);overflow:hidden}
 .rtile .rbar i{display:block;height:100%}
 .rtile .rrow{display:flex;align-items:center;gap:5px;margin:8px 0 5px;min-width:0}
-.rtile .rrow .rpill{height:25px;min-width:38px;padding:0 9px;font-size:14.5px;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;letter-spacing:-.3px;color:#fff!important;background:var(--pc)!important}
+.rtile .rrow .rpill{height:25px;min-width:38px;padding:0 9px;font-size:14.5px;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.3px;color:#fff!important;background:var(--pc)!important}
 .rtile .rrow .rpill.lock{font-family:inherit;font-size:13px;background:var(--soft)!important;color:var(--muted)!important}
 .rtile .was3{font-size:12px;font-weight:600;color:var(--muted)}
 .rtile .t{font-size:14px}
@@ -1760,7 +1765,18 @@ function markSeen(){
 // od kiedy podświetlać jako nowe: na stronie aktywności - stan sprzed wejścia na nią
 const hlSince = () => route().page === 'aktywnosc' && S.actPrev != null ? S.actPrev : S.prevSeen;
 const tsOf = r => Date.parse(r.updated_at || r.created_at || 0) || 0;
-const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen).length + newRecCount() + newRctCount();
+// ustawienia dzwoneczka (Konto): nw nowe oceny, sc zmiany ocen, cm zmiany recenzji, rx reakcje
+const NOTIF_DEF = {nw:true, sc:true, cm:true, rx:true};
+function notifPrefs(){ try { return {...NOTIF_DEF, ...(JSON.parse(localStorage.getItem('oceny_notif_' + S.user.id) || '{}') || {})}; } catch(e){ return {...NOTIF_DEF}; } }
+// rodzaj zmiany od ostatniej wizyty: nowa ocena / zmiana oceny / zmiana recenzji (komentarza)
+function updKind(r, since = S.prevSeen){
+  const h = S.hist && S.hist.get(r.album_id + '|' + r.user_id);
+  if(Date.parse(r.created_at || 0) > since || (h && h.length && h[0].old == null && Date.parse(h[0].at) > since)) return 'nw';
+  if(h && h.some(x => x.old != null && Date.parse(x.at) > since)) return 'sc';
+  return 'cm';
+}
+const notifOk = r => { const P = notifPrefs(); return P[updKind(r)]; };
+const newCount = () => S.ratings.filter(r => r.user_id !== S.user.id && tsOf(r) > S.prevSeen && notifOk(r)).length + newRecCount() + (notifPrefs().rx ? newRctCount() : 0);
 const rctToMe = () => (S.reacts || []).filter(x => x.target_user === S.user.id && x.user_id !== S.user.id && S.albums.has(x.album_id));
 const newRctCount = () => !rctOn() ? 0 : rctToMe().filter(x => Date.parse(x.created_at) > S.prevSeen).length;
 /* ---------- polecenia (update8.sql) ---------- */
@@ -1871,7 +1887,7 @@ function chanceHtml(a){
     <div class="lcha" aria-hidden="true"><span>nie dla Ciebie</span><span>raczej tak</span><span>strzał w 10</span></div></div>`;
 }
 // reakcje na opinie (komentarze do ocen): jedna reakcja na osobę, ponowne kliknięcie zdejmuje, inna zamienia
-const RCT = ['👍', '👎', '❤️', '😂', '😢', '😡'];
+const RCT = ['👍', '👎', '❤️', '😂', '😮', '😢', '😡'];
 // RCT_TEST = true: reakcje widzi na razie tylko admin (zmień na false, żeby włączyć dla wszystkich)
 const RCT_TEST = true;
 const rctOn = () => S.reacts != null && (!RCT_TEST || !!me().is_admin);
@@ -1880,11 +1896,15 @@ function rctHtml(aid, uid){
   if(!rctOn()) return '';
   const L = rctOf(aid, uid), mine = L.find(x => x.user_id === S.user.id), own = uid === S.user.id, k = aid + '|' + uid;
   const by = new Map(); for(const x of L){ if(!by.has(x.emoji)) by.set(x.emoji, []); by.get(x.emoji).push(x.user_id); }
-  const chips = RCT.filter(e => by.has(e)).map(e => { const who = by.get(e).map(pname).join(', ');
-    return `<button type="button" class="rctc ${mine && mine.emoji === e ? 'on' : ''}" ${own ? 'disabled' : `data-rct="${k}" data-e="${e}"`} title="${esc(who)}" aria-label="${e} ${by.get(e).length}: ${esc(who)}">${e}<span>${by.get(e).length}</span></button>`; }).join('');
   const open = S.rctOpen === k;
-  return `<div class="rct">${chips}${own && !L.length ? '' : `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="${own ? 'Kto zareagował' : 'Dodaj reakcję'}">${own ? '···' : '+☺'}</button>`}
-    ${open ? `<div class="rctpk">${own ? '' : `<div class="rctem">${RCT.map(e => `<button type="button" class="${mine && mine.emoji === e ? 'on' : ''}" data-rct="${k}" data-e="${e}" aria-label="Reakcja ${e}">${e}</button>`).join('')}</div>`}
+  // bez mojej reakcji: klik w chip = dodaj tę samą; z moją: klik w moją reakcję otwiera wybór (zmiana / zdjęcie)
+  const chips = RCT.filter(e => by.has(e)).map(e => { const who = by.get(e).map(pname).join(', '), isMine = mine && mine.emoji === e;
+    const act = own ? 'disabled' : isMine ? `data-rcto="${k}" aria-expanded="${open}"` : mine ? 'disabled' : `data-rct="${k}" data-e="${e}"`;
+    return `<button type="button" class="rctc ${isMine ? 'on' : ''}" ${act} title="${esc(who)}${isMine ? ' - kliknij, żeby zmienić' : ''}" aria-label="${e} ${by.get(e).length}: ${esc(who)}">${e}<span>${by.get(e).length}</span></button>`; }).join('');
+  const addBtn = own ? (L.length ? `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="Kto zareagował">···</button>` : '')
+    : mine ? '' : `<button type="button" class="rctadd ${open ? 'open' : ''}" data-rcto="${k}" aria-expanded="${open}" title="Dodaj reakcję" aria-label="Dodaj reakcję">+</button>`;
+  return `<div class="rct">${chips}${addBtn}
+    ${open ? `<div class="rctpk">${own ? '' : `<div class="rctem">${RCT.map(e => `<button type="button" class="${mine && mine.emoji === e ? 'on' : ''}" data-rct="${k}" data-e="${e}" aria-label="${mine && mine.emoji === e ? 'Usuń reakcję' : 'Reakcja'} ${e}">${e}</button>`).join('')}</div>${mine ? '<div class="rctwho" style="border:none;margin:0;padding-top:2px">Kliknij swoją reakcję, żeby ją zdjąć.</div>' : ''}`}
       ${L.length ? `<div class="rctwho">${L.map(x => `<span>${x.emoji} ${esc(pname(x.user_id))}</span>`).join('')}</div>` : ''}</div>` : ''}</div>`;
 }
 async function setRct(aid, uid, emoji){
@@ -2876,7 +2896,7 @@ function viewAlbum(arg){
     <div class="card"><h2>Oceny (${all_.n})</h2><div data-listen-album="${id}"></div>
       <div class="rlist">${rs.length ? rs.map(r => { const h = isHidden(r); return `<div class="ri"><a href="#/osoba/${r.user_id}">${avatar(r.user_id)}</a>
         <div><a class="nm" href="#/osoba/${r.user_id}">${esc(pname(r.user_id))}</a>
-          ${r.comment && !h ? `<div class="cm">${esc(r.comment)}</div>${rctHtml(id, r.user_id)}` : ''}
+          ${r.comment && !h ? `<div class="cm">${esc(r.comment)}</div>` : ''}${!h ? rctHtml(id, r.user_id) : ''}
           ${h ? `<div class="dt">oceniono - wynik ukryty${hideWhy(id)}</div>` : `<div class="bar"><div style="width:${r.score}%;background:${col(r.score)}"></div></div>`}
           <div class="dt">${fmtDate(r.updated_at || r.created_at)}${!h && scoreChain(a.id, r.user_id) ? ' · zmiany: ' + chainHtml(scoreChain(a.id, r.user_id)) : ''}</div></div>
         ${h ? lockBadge('', id) : `<button type="button" class="rbtn" data-ru="${r.user_id}" title="Pokaż oceny piosenek: ${esc(pname(r.user_id))}">${badge(r.score)}</button>`}</div>`; }).join('') : '<div class="empty">Nikt jeszcze nie ocenił tego albumu.</div>'}</div>
@@ -4002,7 +4022,8 @@ async function saveTrackScore_(a, pos, inp){
     ({ error } = await sb.from('track_ratings').delete().eq('user_id', uid).eq('album_id', a.id).eq('position', pos));
     if(!error) T.ratings = T.ratings.filter(r => r !== cur);
   } else {
-    const row = {user_id:uid, album_id:a.id, position:pos, score, fav:!!(cur && cur.fav), updated_at:new Date().toISOString()};
+    // bez pola fav - baza zostawia swoją gwiazdkę (stan z tej karty mógł być nieaktualny, np. gwiazdka zmieniona na innym urządzeniu)
+    const row = {user_id:uid, album_id:a.id, position:pos, score, updated_at:new Date().toISOString()};
     let data; ({ data, error } = await sb.from('track_ratings').upsert(row, {onConflict:'user_id,album_id,position'}).select().single());
     if(!error){ const nr = {...data, position:Number(data.position), score:data.score == null ? null : Number(data.score)}; T.ratings = T.ratings.filter(r => r !== cur).concat(nr);
       const lo = S.listening.get(uid), same = lo && lo.album_id === a.id; S.listening.set(uid, {album_id:a.id, at:Date.now(), start:same ? (lo.start || lo.at) : Date.now(), n:same ? lo.n + 1 : 1}); fillListening(true); }
@@ -4026,6 +4047,9 @@ async function toggleFavTrack_(a, pos){ S.favCache = null;
   // ocena wpisana w tym wierszu, ale jeszcze niezapisana - zapisz ją razem z gwiazdką
   const inp = document.querySelector(`#trkBody .tin[data-pos="${pos}"]`), typed = inp && inp.value.trim() ? parseScore(inp.value) : null;
   rows.push({user_id:uid, album_id:a.id, position:pos, score:typed != null ? typed : cur ? cur.score : null, fav:on});
+  // jedna ulubiona na album: zdejmij gwiazdki też w bazie (np. dodane na drugim urządzeniu, których ta karta nie zna)
+  if(on){ const { data:off } = await sb.from('track_ratings').update({fav:false}).eq('user_id', uid).eq('album_id', a.id).eq('fav', true).neq('position', pos).select();
+    for(const d of off || []){ const p2 = Number(d.position), r2 = T.ratings.find(r => r.user_id === uid && r.position === p2); if(r2) r2.fav = false; } }
   const { data, error } = await sb.from('track_ratings').upsert(rows, {onConflict:'user_id,album_id,position'}).select();
   if(error) return toast(errMsg(error), true);
   for(const d of data){ const nr = {...d, position:Number(d.position), score:d.score == null ? null : Number(d.score)};
@@ -4564,13 +4588,13 @@ function viewActivity(){
   const segH = cur => tabs.length > 1 ? segHtml('atab', cur, tabs) : '';
   if(rxTab && A.tab === 'rx'){
     app.innerHTML = `<h1>Aktywność znajomych</h1>${segH('rx')}
-      <section class="card" style="margin-top:16px"><h2>Reakcje na Twoje opinie${rxL.length ? ` (${rxL.length})` : ''}</h2>
+      <section class="card" style="margin-top:16px"><h2>Reakcje na Twoje oceny i opinie${rxL.length ? ` (${rxL.length})` : ''}</h2>
       ${rxL.length ? `<div class="feedh">${rxL.map(x => { const a = S.albums.get(x.album_id), my = myRating(x.album_id);
         return `<div class="fi ${Date.parse(x.created_at) > hlSince() ? 'new' : ''}"><a href="#/osoba/${x.user_id}">${avatar(x.user_id, 34)}</a><div>
-          <div class="who"><a href="#/osoba/${x.user_id}"><b>${esc(pname(x.user_id))}</b> <span class="muted" style="font-weight:500">reaguje na Twoją opinię</span></a><span class="wr" style="font-size:22px">${x.emoji}</span></div>
+          <div class="who"><a href="#/osoba/${x.user_id}"><b>${esc(pname(x.user_id))}</b> <span class="muted" style="font-weight:500">reaguje na Twoją ${my && my.comment ? 'opinię' : 'ocenę'}</span></a><span class="wr" style="font-size:22px">${x.emoji}</span></div>
           <a class="alb" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div></a>
           ${my && my.comment ? `<div class="cm">„${esc(my.comment)}”</div>` : ''}<time>${timeAgo(x.created_at)}</time></div></div>`; }).join('')}</div>`
-        : '<div class="empty">Nikt jeszcze nie zareagował na Twoje opinie. Napisz komentarz przy ocenie albumu - znajomi mogą na niego zareagować.</div>'}</section>`;
+        : '<div class="empty">Nikt jeszcze nie zareagował na Twoje oceny.</div>'}</section>`;
     bindSeg('atab', v => { A.tab = v; render(); });
     return;
   }
@@ -5048,7 +5072,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '06.12 · v161'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '07.12 · v165'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5466,7 +5490,7 @@ function viewHome(){
   const feed = S.ratings.filter(r => r.user_id !== uid && S.albums.has(r.album_id))
     .sort((a, b) => (b.updated_at || b.created_at || '').localeCompare(a.updated_at || a.created_at || '')).slice(0, 150);
   const hour = new Date().getHours(), hi = hour < 5 ? 'Dobranoc' : hour < 18 ? 'Cześć' : 'Dobry wieczór';
-  const newCount2 = feed.filter(r => tsOf(r) > S.prevSeen).length;
+  const newCount2 = feed.filter(r => tsOf(r) > S.prevSeen && notifOk(r)).length;
   // na komputerze aktywność jest w prawej kolumnie, na telefonie pod „Do posłuchania”
   const actCard = (cls, n) => `<section class="card ${cls}"><div class="shead"><h2>Aktywność znajomych${newCount2 ? ` <span class="nb">${newCount2} nowe</span>` : ''}</h2><a class="link small" href="#/aktywnosc">Zobacz wszystko →</a></div>
     ${feed.length ? `<div class="feedh">${feed.slice(0, n).map(feedItem).join('')}</div>` : '<div class="empty">Znajomi jeszcze nic nie ocenili.</div>'}</section>`;
@@ -6099,6 +6123,10 @@ function viewAccount(){
     <div class="btns">${segHtml('mvseg', moveMode(), [['event','Ostatnia ocena'],['day','Ostatnie 24 h']])}</div>
     <p class="note">${moveMode() === 'day' ? 'Strzałki pokazują, o ile miejsc album przesunął się w rankingu w ciągu ostatnich 24 godzin - z jakiegokolwiek powodu.' : 'Strzałka pojawia się tylko przy albumie, którego ocenę ktoś dodał albo zmienił (w ostatnich 3 dniach), i pokazuje, o ile miejsc album przesunął się od tamtej oceny.'}
       Dotyczy rankingu wszech czasów, rankingów lat i podsumowania roku. Ustawienie zapisuje się na tym urządzeniu.</p></div>
+  <div class="card" style="margin-bottom:18px"><h2>🔔 Powiadomienia</h2>
+    <div class="ntfl">${[['nw','Nowe oceny', 'ktoś ocenił album'], ['sc','Zmiany ocen', 'ktoś poprawił swoją ocenę'], ['cm','Zmiany recenzji', 'ktoś dopisał lub zmienił komentarz'], ...(rctOn() ? [['rx','Reakcje', 'na Twoje oceny i komentarze']] : [])]
+      .map(([k, l, d]) => `<label class="ntf"><input type="checkbox" data-ntf="${k}" ${notifPrefs()[k] ? 'checked' : ''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
+    <p class="note">Wybierz, co ma się liczyć w dzwoneczku i w „nowe” przy aktywności. Polecenia albumów pokazują się zawsze. Ustawienie zapisuje się na tym urządzeniu.</p></div>
   <div class="card" style="margin-bottom:18px"><h2>Avatar</h2>
     <div class="btns" style="gap:18px"><span id="avp">${avatar(S.user.id, 96)}</span>
       <div class="form"><label>Wgraj zdjęcie<input type="file" id="avf" accept="image/*"></label>
@@ -6152,6 +6180,8 @@ function viewAccount(){
       await setAvatar(sb.storage.from('covers').getPublicUrl(path).data.publicUrl);
     } catch(err){ m.className = 'err'; m.textContent = 'Nie udało się wgrać: ' + errMsg(err); }
   };
+  app.querySelectorAll('[data-ntf]').forEach(c => c.onchange = () => { const P = notifPrefs(); P[c.dataset.ntf] = c.checked;
+    try { localStorage.setItem('oceny_notif_' + S.user.id, JSON.stringify(P)); } catch(e){} renderNav(route().page); toast('Zapisano ustawienia powiadomień'); });
   bindSeg('mvseg', v => { try { localStorage.setItem('oceny_mv_' + S.user.id, v); } catch(e){} toast(v === 'day' ? 'Strzałki: ostatnie 24 h' : 'Strzałki: ostatnia ocena'); render(); });
   bindSeg('blseg', v => { setBlind(v); toast({off:'Nic nie jest ukrywane', songs:'🔒 Średnie piosenek ukryte do Twojej oceny', all:'🔒 Wszystkie oceny ukryte do Twojej oceny'}[v]); render(); });
   bindSeg('thseg', v => { setTheme(v); render(); });
