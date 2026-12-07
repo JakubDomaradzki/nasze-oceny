@@ -1910,7 +1910,7 @@ function chanceHtml(a){
 // reakcje na opinie (komentarze do ocen): jedna reakcja na osobę, ponowne kliknięcie zdejmuje, inna zamienia
 const RCT = ['👍', '👎', '❤️', '😂', '😮', '😢', '😡'];
 // RCT_TEST = true: reakcje widzi na razie tylko admin (zmień na false, żeby włączyć dla wszystkich)
-const RCT_TEST = true;
+const RCT_TEST = false;
 const rctOn = () => S.reacts != null && (!RCT_TEST || !!me().is_admin);
 const rctOf = (aid, uid) => (S.reacts || []).filter(x => x.album_id === aid && x.target_user === uid);
 function rctHtml(aid, uid){
@@ -5094,7 +5094,7 @@ function openWrapTeaser(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '07.12 · v169'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '07.12 · v170'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
