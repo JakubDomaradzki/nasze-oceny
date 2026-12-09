@@ -439,6 +439,77 @@ tr.cl:hover td{background:var(--soft)}
 /* strona główna */
 .hello{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 /* zapowiedź Wrapped - ciemna zawsze, w obu motywach */
+.links a.yrt{color:var(--text);font-weight:800;padding:5px 12px;border:2px solid transparent;border-radius:999px;
+  background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(100deg,#3fa64d,#9254ff 55%,#ff5c8a) border-box}
+.links a.yrt.on{background:linear-gradient(var(--soft),var(--soft)) padding-box,linear-gradient(100deg,#3fa64d,#9254ff 55%,#ff5c8a) border-box;box-shadow:none}
+.tabbar a.yrt{justify-content:center}
+.tabbar .y26tab{display:flex;align-items:center;justify-content:center;width:58px;height:36px;border-radius:999px;color:#fff;font-weight:800;font-size:14.5px;letter-spacing:-.3px;
+  background:linear-gradient(135deg,#3fa64d,#9254ff 60%,#ff5c8a);box-shadow:0 4px 12px -4px rgba(146,84,255,.6)}
+.tabbar a.yrt.on .y26tab{box-shadow:0 0 0 2px var(--card),0 0 0 4px #9254ff,0 4px 12px -4px rgba(146,84,255,.6)}
+.y26h{display:flex;align-items:flex-end;gap:18px;margin:4px 0 18px}
+.y26n{font-size:clamp(64px,14vw,120px);font-weight:800;line-height:.85;letter-spacing:-4px;background:linear-gradient(100deg,#3fa64d,#9254ff 55%,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.y26s{font-size:20px;font-weight:800;line-height:1.2;padding-bottom:6px}
+.y26s span{font-size:13.5px;font-weight:600;color:var(--muted)}
+.y26{--tb:#f6f6f9;--tt:#121317;--ts:rgba(18,19,23,.68);--a1:56%;--a2:48%;--pill:rgba(255,255,255,.62);--pillb:rgba(18,19,23,.08);--tsh:0 10px 28px -14px rgba(40,30,80,.28)}
+:root[data-theme=dark] .y26{--tb:#0d0e12;--tt:#fff;--ts:rgba(255,255,255,.74);--a1:58%;--a2:50%;--pill:rgba(255,255,255,.13);--pillb:rgba(255,255,255,.16);--tsh:0 10px 30px -12px rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .y26{--tb:#0d0e12;--tt:#fff;--ts:rgba(255,255,255,.74);--a1:58%;--a2:50%;--pill:rgba(255,255,255,.13);--pillb:rgba(255,255,255,.16);--tsh:0 10px 30px -12px rgba(0,0,0,.6)}}
+.y26g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.y26t{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:178px;padding:22px 24px;border-radius:20px;color:var(--tt);cursor:default;box-shadow:var(--tsh);
+  background:radial-gradient(95% 150% at 0% 0%,color-mix(in srgb,var(--c1) var(--a1),transparent),transparent 60%),radial-gradient(80% 140% at 100% 110%,color-mix(in srgb,var(--c2) var(--a2),transparent),transparent 62%),radial-gradient(45% 80% at 70% -20%,color-mix(in srgb,var(--c3,var(--c1)) 22%,transparent),transparent 70%),var(--tb)}
+.y26t::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.y26t>*{position:relative;z-index:1}
+.y26t.big{grid-column:1/-1;min-height:210px}
+.y26g>.y26t:not(.big):last-child:nth-child(even){grid-column:1/-1} /* nieparzysty ostatni kafelek na całą szerokość */
+.y26t b{display:block;font-size:clamp(26px,3.2vw,34px);font-weight:800;line-height:.95;letter-spacing:-.035em;max-width:78%}
+.y26t.big b{font-size:clamp(32px,5vw,52px)}
+.y26t p{margin:0;color:var(--ts);font-size:14px;line-height:1.45;max-width:min(560px,80%)}
+.y26i{position:absolute!important;right:-6px;bottom:-18px;z-index:0!important;font-size:104px;line-height:1;transform:rotate(-10deg);filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));pointer-events:none}
+.y26t.big .y26i{font-size:150px;right:18px;bottom:-30px}
+.y26p{position:absolute!important;top:16px;right:16px;font-size:12px;font-weight:700;color:var(--tt);background:var(--pill);border:1px solid var(--pillb);padding:4px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.y26t.go{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.y26t.go:hover{transform:translateY(-2px)}
+.y26t.go:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.blgbg{align-items:center}
+.blgm{width:min(440px,94vw);max-height:94vh;overflow:auto;border-radius:24px;padding:18px;color:#fff;
+  background:radial-gradient(90% 70% at 0% 0%,rgba(255,79,163,.5),transparent 60%),radial-gradient(80% 70% at 100% 100%,rgba(124,58,237,.55),transparent 62%),#0d0e12;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.blgh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.blgh>b{font-size:18px;font-weight:800;letter-spacing:-.02em;flex:1}
+.blgh span{font-size:13.5px;color:rgba(255,255,255,.75)}
+.blgh span b{color:#fff}
+.blgx{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;padding:0;min-height:0}
+.blgc{aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000;margin-bottom:14px}
+.blgc img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.18);transition:filter .45s ease}
+.blgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blgo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;min-height:58px}
+.blgo button b{font-size:14px;line-height:1.2}
+.blgo button small{font-size:12px;color:rgba(255,255,255,.7)}
+.blgo button:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.blgo button.gy{background:#2f9e44;border-color:#2f9e44;opacity:1}
+.blgo button.gn{background:#e0573a;border-color:#e0573a;opacity:1}
+.blgo button:disabled:not(.gy):not(.gn){opacity:.45}
+.blgf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;color:rgba(255,255,255,.85)}
+.blgf button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
+.blgend{text-align:center}
+.blgbig{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.blgbig small{font-size:28px;color:rgba(255,255,255,.6)}
+.blgend p{margin:6px 0 14px;color:rgba(255,255,255,.85)}
+.blglog{display:grid;gap:6px;margin:0 0 16px;text-align:left}
+.blglog a{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07)}
+.blglog a span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blglog a{color:#fff}.blglog a.gy b{color:#6ee07a}.blglog a.gn b{color:#ff8a70}
+.blgend .btns button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
+.y26t .y26k{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ts);margin-bottom:auto}
+/* Wrapped w zakładce: w jasnym motywie jasny */
+.y26 .wrapt{margin:0 0 14px;min-height:150px}
+:root:not([data-theme=dark]) .y26 .wrapt{color:var(--tt);background:radial-gradient(90% 160% at 0% 0%,rgba(63,166,77,.42),transparent 58%),radial-gradient(70% 140% at 100% 110%,rgba(146,84,255,.38),transparent 62%),radial-gradient(40% 80% at 60% -20%,rgba(255,92,138,.24),transparent 70%),var(--tb);box-shadow:var(--tsh)}
+:root:not([data-theme=dark]) .y26 .wrapt .wy{-webkit-text-stroke-color:var(--tt)}
+:root:not([data-theme=dark]) .y26 .wrapt .ws{color:var(--ts)}
+:root:not([data-theme=dark]) .y26 .wrapt .wpill{background:var(--pill);color:var(--tt);border:1px solid var(--pillb)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .y26 .wrapt{color:#fff;background:radial-gradient(90% 160% at 0% 0%,rgba(63,166,77,.62),transparent 58%),radial-gradient(70% 140% at 100% 110%,rgba(146,84,255,.55),transparent 62%),radial-gradient(40% 80% at 60% -20%,rgba(255,92,138,.28),transparent 70%),#0d0e12}
+  :root:not([data-theme=light]) .y26 .wrapt .wy{-webkit-text-stroke-color:rgba(255,255,255,.95)}:root:not([data-theme=light]) .y26 .wrapt .ws{color:rgba(255,255,255,.78)}
+  :root:not([data-theme=light]) .y26 .wrapt .wpill{background:rgba(255,255,255,.14);color:#fff;border:0}}
+@media (max-width:640px){.y26g{grid-template-columns:1fr}.y26h{gap:12px}.y26s{font-size:16px}.y26t{min-height:150px;padding:18px 18px}.y26t b{max-width:85%}.y26t p{max-width:74%}.y26i{font-size:62px;right:-4px;bottom:-12px}.y26t.big .y26i{font-size:78px;right:-4px;bottom:-14px}}
 .wrapt{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:28px;width:100%;margin:0 0 20px;padding:24px 28px;border:0;border-radius:20px;text-align:left;font:inherit;color:#fff;cursor:pointer;
   background:radial-gradient(90% 160% at 0% 0%,rgba(63,166,77,.62),transparent 58%),radial-gradient(70% 140% at 100% 110%,rgba(146,84,255,.55),transparent 62%),radial-gradient(40% 80% at 60% -20%,rgba(255,92,138,.28),transparent 70%),#0d0e12;
   box-shadow:0 10px 30px -12px rgba(20,30,25,.5);transition:transform .2s,box-shadow .2s}
@@ -2363,7 +2434,7 @@ function setTheme(t){
 }
 
 /* ---------- layout ---------- */
-const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki']];
+const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
 const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -2377,20 +2448,21 @@ const NI = {
   statystyki:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   import:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
   odkrywaj:'<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3z"/>',
-  konto:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+  konto:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  rok:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'};
 const ni = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg>`;
 function renderNav(cur){
   if(!S.user){ top_.innerHTML = ''; return; }
   cur = NAV_OF[cur] || cur;
-  const TABS = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj']];
-  const MORE = [['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['konto','Konto']];
+  const TABS = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['rok', String(WRAP_YEAR)]];
+  const MORE = [['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['konto','Konto']];
   const nc = newCount();
   top_.innerHTML = `<header class="nav"><div class="nav-in">
     <a class="brand" href="#/start"><img src="icon-192.png" alt=""><span>${esc(CONFIG.SITE_NAME).replace(/^(\S+)/, '<b>$1</b>')}</span></a>
-    <nav class="links">${NAV.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <nav class="links">${NAV.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}${k === 'rok' ? ' yrt' : ''}">${k === 'rok' ? WRAP_YEAR : l}</a>`).join('')}</nav>
     <div class="me"><div class="sbox" id="sbox"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Szukaj albumu, piosenki…" autocomplete="off" enterkeyhint="search" aria-label="Szukaj"><kbd>/</kbd><div class="sres" id="sres" hidden></div></div><button type="button" class="ico-l sbtn" id="sbtn" title="Szukaj" aria-label="Szukaj"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="themeB" class="ico hide-m" title="Motyw: ${THEME_NAMES[getTheme()]} (kliknij, żeby zmienić)" aria-label="Zmień motyw">${THEME_ICONS[getTheme()]}</button><a href="#/aktywnosc" class="ico-l bell ${cur === 'aktywnosc' ? 'on' : ''}" title="Aktywność znajomych${nc ? ': ' + nc + ' ' + pl(nc,'nowa ocena','nowe oceny','nowych ocen') : ''}" aria-label="Aktywność znajomych"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>${nc ? `<span class="nb">${nc > 99 ? '99+' : nc}</span>` : ''}</a><a href="#/osoba/${S.user.id}" class="meav ${cur === 'konto' ? 'on' : ''}" title="Mój profil"><span class="nm">${esc(me().display_name)}</span>${avatar(S.user.id, 30)}</a></div>
   </div></header>
-  <nav class="tabbar" aria-label="Menu">${TABS.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${ni(k)}${l}</a>`).join('')}
+  <nav class="tabbar" aria-label="Menu">${TABS.map(([k, l]) => k === 'rok' ? `<a href="#/rok" class="yrt ${cur === k ? 'on' : ''}" aria-label="${l}"><span class="y26tab">${l}</span></a>` : `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${ni(k)}<span>${l}</span></a>`).join('')}
     <button type="button" id="moreB" class="${MORE.some(([k]) => k === cur) ? 'on' : ''}">${ni('more')}Więcej</button></nav>
   <div class="sheet-bg" id="sheet"><div class="sheet" role="dialog" aria-label="Więcej"><div class="grab"></div>
     <div class="sheet-g">${MORE.map(([k, l]) => `<a href="#/${k}" class="${cur === k ? 'on' : ''}">${ni(k)}${l}</a>`).join('')}</div>
@@ -2441,7 +2513,7 @@ function render(){
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
   const V = {staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
-             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel}[page] || viewHome;
+             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
@@ -5068,12 +5140,12 @@ document.addEventListener('click', e => {
 /* ----- strona główna ----- */
 /* ----- zapowiedź Wrapped ----- */
 const WRAP_YEAR = 2026;
-function wrapTeaserHtml(){
-  if(new Date() >= new Date(WRAP_YEAR + 1, 0, 20)) return ''; // po styczniu zapowiedź znika sama
+function wrapTeaserHtml(always){
+  if(!always && new Date() >= new Date(WRAP_YEAR + 1, 0, 20)) return ''; // po styczniu zapowiedź znika sama
   return `<button type="button" class="wrapt" id="wrapT" aria-label="Wrapped ${WRAP_YEAR} - zapowiedź">
     <span class="wl"><span class="wt">WRAPPED<span class="wy">’${String(WRAP_YEAR).slice(2)}</span></span>
       <span class="ws">Twój rok w ocenach</span></span>
-    <span class="wpill">${wrapPreview() ? '▶ Podgląd' : '🔒 Wkrótce'}</span></button>`;
+    <span class="wpill">${wrapPreview() ? '🔒 Wkrótce · ▶ Podgląd' : '🔒 Wkrótce'}</span></button>`;
 }
 function openWrapTeaser(){
   if(wrapPreview()) return openWrapped();
@@ -5092,9 +5164,76 @@ function openWrapTeaser(){
   bg.onclick = e => { if(e.target === bg) close(); };
   bg.querySelector('#wOk').onclick = close; bg.querySelector('#wOk').focus();
 }
+/* ---------- zakładka roku (2026): Wrapped, plebiscyt i inne podsumowania - na razie zapowiedzi ---------- */
+function viewYear26(){
+  const Y = WRAP_YEAR, uid = S.user.id;
+  const yAlb = [...S.albums.values()].filter(a => a.year === Y && !isSingle(a));
+  const yR = S.ratings.filter(r => { const a = S.albums.get(r.album_id); return a && a.year === Y && !isSingle(a) && !isHidden(r); });
+  const mine = yR.filter(r => r.user_id === uid).length;
+  // [ikona, tytuł, opis, duży, kolor1, kolor2, kolor3]
+  const T = [
+    ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
+    ['🏆', 'Nagrody grupy', 'Rozczarowanie roku, najbardziej kontrowersyjna płyta, odkrycie roku i inne.', '', '#f5c400', '#8b5cf6'],
+    ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
+    ...(me().is_admin ? [['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z tego roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed']] : [])]; // test: gra widoczna tylko dla admina
+  const blindOn = !!me().is_admin;
+  app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
+    ${wrapTeaserHtml(true)}
+    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const play = big === 'blind' && blindOn;
+      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? 'role="button" tabindex="0" id="blindGo"' : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
+      <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Zagraj (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
+  const bgo = document.getElementById('blindGo'); if(bgo){ bgo.onclick = () => blindGame(); bgo.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); blindGame(); } }; }
+  const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
+}
+/* ---------- Ślepy test okładki: rozmyta okładka płyty z roku, 4 odpowiedzi, odsłanianie kosztuje punkty ---------- */
+function blindGame(){
+  const Y = WRAP_YEAR, R = 10, BL = [38, 22, 12, 5], PTS = [4, 3, 2, 1];
+  const pool = [...S.albums.values()].filter(a => a.year === Y && !isSingle(a) && safeUrl(a.cover_url) && (S.byAlbum.get(a.id) || []).some(r => !isHidden(r)));
+  if(pool.length < 4) return toast('Za mało płyt z okładkami z ' + Y + ' roku', true);
+  const mix = arr => { const x = arr.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+  const order = mix(pool).slice(0, Math.min(R, pool.length));
+  const G = {i:0, score:0, lvl:0, done:false, opts:[], log:[]};
+  const bg = document.createElement('div'); bg.className = 'modal-bg blgbg';
+  bg.innerHTML = `<div class="blgm" role="dialog" aria-modal="true" aria-label="Ślepy test okładki"><div class="blgh"><b>Ślepy test okładki</b><span id="blgS"></span><button type="button" class="blgx" aria-label="Zamknij">✕</button></div><div id="blgB"></div></div>`;
+  document.body.appendChild(bg);
+  const B = bg.querySelector('#blgB'), SC = bg.querySelector('#blgS');
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
+  const k = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', k); bg.querySelector('.blgx').onclick = close;
+  const round = () => {
+    const a = order[G.i]; G.lvl = 0; G.done = false;
+    const others = mix(pool.filter(x => x.id !== a.id && artKey(x.artist) !== artKey(a.artist))).slice(0, 3);
+    G.opts = mix([a, ...(others.length === 3 ? others : mix(pool.filter(x => x.id !== a.id)).slice(0, 3))]);
+    draw();
+  };
+  const draw = () => {
+    const a = order[G.i];
+    SC.innerHTML = `${G.i + 1}/${order.length} · <b>${G.score}</b> pkt`;
+    B.innerHTML = `<div class="blgc"><img src="${esc(safeUrl(a.cover_url))}" alt="" referrerpolicy="no-referrer" style="filter:blur(${G.done ? 0 : BL[G.lvl]}px)"></div>
+      <div class="blgo">${G.opts.map(o => `<button type="button" data-o="${o.id}" class="${G.done ? (o.id === a.id ? 'gy' : o.id === G.pick ? 'gn' : '') : ''}" ${G.done ? 'disabled' : ''}><b>${esc(o.title)}</b><small>${esc(o.artist)}</small></button>`).join('')}</div>
+      <div class="blgf">${G.done ? `<span>${G.pick === a.id ? `+${PTS[G.lvl]} pkt` : 'Pudło'}</span><button type="button" class="btn-p" id="blgN">${G.i + 1 < order.length ? 'Dalej' : 'Wynik'}</button>`
+        : `<span>Teraz za <b>${PTS[G.lvl]}</b> pkt</span>${G.lvl < BL.length - 1 ? '<button type="button" id="blgR">Odsłoń trochę</button>' : ''}`}</div>`;
+    B.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if(G.done) return; G.pick = Number(b.dataset.o); G.done = true;
+      const ok = G.pick === a.id; if(ok) G.score += PTS[G.lvl]; G.log.push({a, ok, pts:ok ? PTS[G.lvl] : 0}); draw(); });
+    const r = B.querySelector('#blgR'); if(r) r.onclick = () => { G.lvl++; draw(); };
+    const n = B.querySelector('#blgN'); if(n) n.onclick = () => { G.i++; G.i < order.length ? round() : end(); };
+  };
+  const end = () => {
+    const max = order.length * PTS[0], pct = G.score / max;
+    SC.innerHTML = '';
+    B.innerHTML = `<div class="blgend"><div class="blgbig">${G.score}<small>/${max}</small></div>
+      <p>${pct >= .8 ? 'Mistrz okładek! Znasz ten rok na pamięć.' : pct >= .55 ? 'Bardzo dobrze - większość od pierwszego rzutu oka.' : pct >= .3 ? 'Nieźle, ale okładki trzeba jeszcze pooglądać.' : 'Okładki to nie Twoja mocna strona… jeszcze.'}</p>
+      <div class="blglog">${G.log.map(x => `<a href="#/album/${x.a.id}" class="${x.ok ? 'gy' : 'gn'}">${coverHtml(x.a, 'c40')}<span>${esc(x.a.title)}</span><b>${x.ok ? '+' + x.pts : '✕'}</b></a>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button type="button" class="btn-p" id="blgA">Zagraj jeszcze raz</button><button type="button" id="blgC">Zamknij</button></div></div>`;
+    B.querySelector('#blgA').onclick = () => { close(); blindGame(); };
+    B.querySelector('#blgC').onclick = close;
+    B.querySelectorAll('.blglog a').forEach(x => x.addEventListener('click', close));
+  };
+  round();
+}
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '07.12 · v171'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v176'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -5516,10 +5655,9 @@ function viewHome(){
   // na komputerze aktywność jest w prawej kolumnie, na telefonie pod „Do posłuchania”
   const actCard = (cls, n) => `<section class="card ${cls}"><div class="shead"><h2>Aktywność znajomych${newCount2 ? ` <span class="nb">${newCount2} nowe</span>` : ''}</h2><a class="link small" href="#/aktywnosc">Zobacz wszystko →</a></div>
     ${feed.length ? `<div class="feedh">${feed.slice(0, n).map(feedItem).join('')}</div>` : '<div class="empty">Znajomi jeszcze nic nie ocenili.</div>'}</section>`;
-  setTimeout(() => { const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser; }, 0);
   app.innerHTML = `
   <div class="hello">${avatar(uid, 56)}<div class="htx"><h1>${hi}, ${esc(me().display_name)}!</h1>
-    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div>${wrapTeaserHtml()}</div>
+    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div></div>
   <div class="home">
     <div class="hmain">
       <section class="card">
