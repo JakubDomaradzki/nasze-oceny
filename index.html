@@ -498,6 +498,21 @@ tr.cl:hover td{background:var(--soft)}
 .krsm>b{font-size:20px}
 .krsm .krres{gap:8px}.krsm .krq{padding:8px 10px}.krsm .krqq{font-size:13px;margin-bottom:5px}.krsm .kry{font-size:13.5px;padding:5px 10px}
 .kro{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.krv .krvh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.krv .krsh{float:none;margin:0;flex:none}
+.krvm{font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}
+.krvs{font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1}.krvs small{font-size:22px;color:rgba(255,255,255,.55);margin-left:4px;letter-spacing:-.01em}
+.krcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin:40px 0 0}
+.krcol{display:grid;gap:6px;min-width:0}.krcol>span{text-align:center;font-weight:800;font-size:13px;color:rgba(255,255,255,.72)}
+.krct{position:relative;height:150px;border-radius:12px;background:rgba(255,255,255,.07)}
+.krct>i{position:absolute;left:0;right:0;bottom:0;border-radius:12px;background:linear-gradient(0deg,rgba(34,211,238,.85),rgba(163,230,53,.9));min-height:14px}
+.krct>b{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:800;margin-bottom:6px;white-space:nowrap}
+.krleg{display:grid;gap:6px;margin-top:14px}
+.krlg{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1.25fr);gap:10px;align-items:baseline;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.krlg>span{font-weight:800;color:rgba(255,255,255,.65)}.krlg>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.krlg>b i{font-weight:600;color:rgba(255,255,255,.5)}
+.krlg>em{font-style:normal;color:rgba(255,255,255,.62);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krlg.kno>b{color:rgba(255,255,255,.55)}
+@media (max-width:560px){.krlg{grid-template-columns:18px minmax(0,1fr);row-gap:2px}.krcols{gap:8px;margin-top:34px}.krlg>em{grid-column:2;white-space:normal}.krvs{font-size:44px}.krct{height:120px}.krv .krsh{font-size:12px;padding:5px 10px}}
 .kro span{font-size:12.5px;background:rgba(255,255,255,.1);padding:3px 8px;border-radius:999px}
 .kro small,.krr small{color:rgba(255,255,255,.65)}
 .krr{font-size:12.5px;color:rgba(255,255,255,.75);margin-top:6px}
@@ -1686,18 +1701,47 @@ async function fetchAll(table){
   }
   return out;
 }
-async function loadData(){
+// oszczędzanie transferu z Supabase: przy odświeżaniu w tle (powrót do karty) pobieramy z dużych tabel
+// tylko to, co się zmieniło od ostatniego razu; pełne pobranie przy starcie, po imporcie i co najmniej co 30 min
+const FULL_EVERY = 30 * 60 * 1000;
+const headCount = t => sb.from(t).select('*', {count:'exact', head:true});
+const maxStr = (rows, k) => rows.reduce((m, x) => x[k] && x[k] > m ? x[k] : m, '');
+async function loadInc(){
+  const Y = S.sync; if(!Y || !Y.r) return null;
+  const since = new Date(Date.parse(Y.r) - 5 * 60 * 1000).toISOString(); // zapas na wolniejsze zapisy
+  const hasH = !!S.histRaw;
+  const [rn, an, hn, rr, aa, hh] = await Promise.all([headCount('ratings'), headCount('albums'), hasH ? headCount('rating_history') : null,
+    fetchPaged(() => sb.from('ratings').select('*').gte('updated_at', since).order('updated_at')),
+    fetchPaged(() => sb.from('albums').select('*').gt('id', Y.a).order('id')),
+    hasH ? fetchPaged(() => sb.from('rating_history').select('*').gt('id', Y.h).order('id')) : null]);
+  if([rn, an, rr, aa, hn, hh].some(x => x && x.error) || rn.count == null || an.count == null) return null;
+  const rm = new Map(S.ratings.map(x => [x.album_id + '|' + x.user_id, x]));
+  for(const x of rr.data) rm.set(Number(x.album_id) + '|' + x.user_id, x);
+  const am = new Map(S.albums); for(const x of aa.data) am.set(Number(x.id), x);
+  const r = [...rm.values()], a = [...am.values()];
+  if(rn.count !== r.length || an.count !== a.length) return null; // coś usunięto - wtedy pełne pobranie
+  let h = null;
+  if(hasH){ const hm = new Map(S.histRaw.map(x => [Number(x.id), x])); for(const x of hh.data) hm.set(Number(x.id), x); h = [...hm.values()];
+    if(hn.count == null || hn.count !== h.length) return null; }
+  return {r, a, h};
+}
+async function loadData(light){
   let missing = false;
   const opt = t => fetchAll(t).catch(e => { console.warn(t, e); missing = true; return []; });
-  const [p, a, r, f, l, w] = await Promise.all([fetchAll('profiles'), fetchAll('albums'), fetchAll('ratings'), opt('favorites'), opt('listen_later'),
+  let inc = null;
+  if(light && S.fullAt && Date.now() - S.fullAt < FULL_EVERY && S.ratings && S.albums) inc = await loadInc().catch(e => { console.warn('loadInc', e); return null; });
+  const [p, a, r, f, l, w] = await Promise.all([fetchAll('profiles'), inc ? inc.a : fetchAll('albums'), inc ? inc.r : fetchAll('ratings'), opt('favorites'), opt('listen_later'),
     fetchAll('weekly_album').catch(e => { console.warn(e); S.noWeekly = true; return []; })]);
-  const [h, rc] = await Promise.all([fetchAll('rating_history').catch(e => { console.warn('rating_history', e); return null; }),
+  const [h, rc] = await Promise.all([inc ? inc.h : fetchAll('rating_history').catch(e => { console.warn('rating_history', e); return null; }),
     fetchAll('recommendations').catch(e => { console.warn('recommendations', e); return null; })]);
+  S.histRaw = h;
+  if(!inc){ // rzadko zmieniane / tylko moje - przy lekkim odświeżaniu zostają z pamięci
   const am = await fetchPaged(() => sb.from('artist_meta').select('name,country').order('name'));
   S.artMeta = am.error ? null : new Map(am.data.filter(x => x.country).map(x => [x.name, x.country])); // null = brak update11.sql
   const mt_ = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score').eq('user_id', S.user.id).order('album_id').order('position'));
   S.myTr = null; S.myTrPos = new Map();
   if(!mt_.error){ S.myTr = new Map(); for(const r of mt_.data){ if(r.score == null) continue; const id = Number(r.album_id); S.myTrPos.set(id + '|' + r.position, Number(r.score)); (S.myTr.get(id) || S.myTr.set(id, []).get(id)).push(Number(r.score)); } }
+  }
   const to_ = await fetchPaged(() => sb.from('tie_order').select('user_id,album_id,ord').order('user_id').order('album_id'));
   S.tieOrd = to_.error ? null : new Map(to_.data.map(x => [x.user_id + '|' + Number(x.album_id), x.ord])); // null = brak update16.sql
   const pl_ = await sb.from('listen_plan').select('album_id,day,created_at').eq('user_id', S.user.id);
@@ -1710,7 +1754,7 @@ async function loadData(){
   if(h){ S.hist = new Map(); h.sort((x, y) => Number(x.id) - Number(y.id)).forEach(x => push(S.hist, Number(x.album_id) + '|' + x.user_id,
     {old:x.old_score == null ? null : Number(x.old_score), score:Number(x.new_score), at:x.changed_at})); }
   S.weekly = w.map(x => ({...x, album_id:Number(x.album_id)}));
-  S.hasRevOpen = S.noWeekly ? false : !(await sb.from('weekly_album').select('reveal_open').limit(1)).error; // update17.sql
+  if(!inc || S.hasRevOpen === undefined) S.hasRevOpen = S.noWeekly ? false : !(await sb.from('weekly_album').select('reveal_open').limit(1)).error; // update17.sql
   S.favs = f.map(x => ({...x, album_id:Number(x.album_id)}));
   S.listen = l.map(x => ({...x, album_id:Number(x.album_id)}));
   if(missing && !S.missing) toast('Ulubione i „do posłuchania” nie działają - uruchom update.sql w Supabase', true);
@@ -1720,7 +1764,8 @@ async function loadData(){
   S.hasRel = a.length > 0 && 'release_date' in a[0]; // update9.sql uruchomiony
   S.hasGenre = a.length > 0 && 'genre' in a[0]; // update11.sql uruchomiony
   S.ratings = r.map(x => ({...x, album_id:Number(x.album_id), score:Number(x.score)}));
-  reindex(); S.loadedAt = Date.now(); S.allTr = null;
+  reindex(); S.loadedAt = Date.now(); if(!inc){ S.fullAt = S.loadedAt; if(S.allTr) S.allTr.full = 0; } // oceny piosenek odświeżają się same przy użyciu (allTrLoad)
+  S.sync = {r:maxStr(r, 'updated_at'), a:a.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0), h:h ? h.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) : 0};
   // tracklisty: zostaw tylko album otwarty na ekranie (jego oceny piosenek odświeżą się osobno)
   const open = route().page === 'album' ? Number(route().arg) : null;
   for(const k of Object.keys(S.tr)) if(Number(k) !== open) delete S.tr[k];
@@ -2589,8 +2634,8 @@ function render(){
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
-async function safeLoad(){
-  try { await loadData(); setTimeout(() => autoFillMeta(false), 4000); setTimeout(showNews, 900); }
+async function safeLoad(light){
+  try { await loadData(light); setTimeout(() => autoFillMeta(false), 4000); setTimeout(showNews, 900); }
   catch(e){ console.error(e); toast('Nie udało się pobrać danych: ' + errMsg(e), true); }
 }
 
@@ -3882,6 +3927,7 @@ async function saveTracklist(id, list){
   const changed = rows.filter(r => { const o = old.get(r.position); return !o || o.title !== r.title || !!o.skip !== r.skip || (o.duration || null) !== r.duration; });
   if(changed.length){ const { error } = await sb.from('tracks').upsert(changed, {onConflict:'album_id,position'}); if(error) return error; }
   if(old.size > rows.length){ const { error } = await sb.from('tracks').delete().eq('album_id', id).gt('position', rows.length); if(error) return error; }
+  if(S.allTr) S.allTr.full = 0; // nowa tracklista - przy następnym użyciu pełne pobranie
   return null;
 }
 async function initTracks(a){
@@ -4445,11 +4491,31 @@ function statsOverview(tabs){
     app.querySelectorAll('.mcrow[data-mgo]').forEach(a => a.onclick = () => { S.f.country = a.dataset.mgo; S.f.genre = ''; S.f.kind = T.kind; });
     const wm = document.getElementById('wmore'); if(wm) wm.onclick = () => { S.st.mapAll = !S.st.mapAll; keepY(); }; }
 }
+// wszystkie piosenki + oceny piosenek (statystyki, podsumowanie roku): trzymane w pamięci, przy kolejnym użyciu
+// dociągane są tylko zmienione oceny; pełne pobranie co 30 min albo gdy coś usunięto
+async function allTrLoad(){
+  const A = S.allTr, now = Date.now();
+  if(A && now - A.at < 60000) return A;
+  if(A && A.full && now - A.full < FULL_EVERY && A.sync){
+    try {
+      const since = new Date(Date.parse(A.sync) - 5 * 60 * 1000).toISOString();
+      const [tn, rn, rr] = await Promise.all([headCount('tracks'), headCount('track_ratings'),
+        fetchPaged(() => sb.from('track_ratings').select('*').gte('updated_at', since).order('updated_at'))]);
+      if(!tn.error && !rn.error && !rr.error && tn.count === A.tracks.length){
+        const m = new Map(A.ratings.map(x => [x.user_id + '|' + Number(x.album_id) + '|' + x.position, x]));
+        for(const x of rr.data) m.set(x.user_id + '|' + Number(x.album_id) + '|' + x.position, x);
+        if(rn.count === m.size){ A.ratings = [...m.values()]; A.at = now; A.sync = maxStr(A.ratings, 'updated_at') || A.sync; return A; }
+      }
+    } catch(e){ console.warn('allTrLoad', e); }
+  }
+  const [t, r] = await Promise.all([fetchAll('tracks'), fetchAll('track_ratings')]);
+  return S.allTr = {tracks:t, ratings:r, at:now, full:now, sync:maxStr(r, 'updated_at')};
+}
 async function statsSongs(tabs){
   const T = S.st, who = T.who === 'all' || S.profiles.has(T.who) ? T.who : 'all';
   app.innerHTML = `<h1>Piosenki</h1><p class="sub">Najlepsze utwory według naszych ocen piosenek.</p>${tabs}<div class="loading">Wczytuję oceny piosenek…</div>`;
-  if(!S.allTr){
-    try { const [t, r] = await Promise.all([fetchAll('tracks'), fetchAll('track_ratings')]); S.allTr = {tracks:t, ratings:r}; }
+  {
+    try { await allTrLoad(); }
     catch(e){ if(route().page === 'statystyki'){ app.querySelector('.loading').outerHTML = /tracks|track_ratings|relation|schema cache/i.test(e.message || '') ? '<div class="card muted">Żeby oceniać piosenki, uruchom <b>update3.sql</b> w Supabase.</div>' : `<div class="card err">${esc(errMsg(e))}</div>`; } return; }
   }
   if(route().page !== 'statystyki' || route().arg !== 'piosenki') return;
@@ -4544,7 +4610,7 @@ function statsControversial(tabs){
 // Podsumowanie roku: top 10 piosenek z wydawnictw z danego roku (min. 3 oceny, jak przy albumach)
 async function fillYearSongs(y, trim){
   const box = () => document.getElementById('ySongs');
-  if(!S.allTr){ try { const [t, r] = await Promise.all([fetchAll('tracks'), fetchAll('track_ratings')]); S.allTr = {tracks:t, ratings:r}; }
+  { try { await allTrLoad(); }
     catch(e){ const b = box(); if(b) b.remove(); return; } }
   const b = box(); if(!b || S.st.year !== y) return;
   const titles = new Map(S.allTr.tracks.map(t => [t.album_id + '|' + t.position, t.title])), agg = new Map();
@@ -5469,9 +5535,17 @@ const krDay = (d = new Date()) => d.toLocaleDateString('sv-SE'); // RRRR-MM-DD w
 const krPts = n => n <= 1 ? 100 : n <= 3 ? 70 : n <= 6 ? 40 : 10;
 async function krLoad(force){
   if(S.kr && !force) return S.kr;
+  // odświeżanie: przeszłe dni i ich wyniki się nie zmieniają - dociągamy tylko wczoraj, dziś (i przyszłe pytania admina)
+  if(S.kr && !S.kr.err && S.kr.full && Date.now() - S.kr.full < FULL_EVERY){
+    const t = krDay(new Date(Date.now() - 864e5)), [d, p] = await Promise.all([sb.from('krill_days').select('*').gte('day', t).order('day'), fetchPaged(() => sb.from('krill_plays').select('*').gte('day', t).order('day'))]);
+    if(!d.error && !p.error){
+      const days = new Map([...S.kr.days].filter(([k]) => k < t)); for(const x of d.data) days.set(x.day, x);
+      return (S.kr = {days, plays:S.kr.plays.filter(x => x.day < t).concat(p.data), full:S.kr.full});
+    }
+  }
   const [d, p] = await Promise.all([fetchPaged(() => sb.from('krill_days').select('*').order('day')), fetchPaged(() => sb.from('krill_plays').select('*').order('day'))]);
   if(d.error || p.error) return (S.kr = {err:d.error || p.error});
-  return (S.kr = {days:new Map(d.data.map(x => [x.day, x])), plays:p.data});
+  return (S.kr = {days:new Map(d.data.map(x => [x.day, x])), plays:p.data, full:Date.now()});
 }
 function krAlbums(){
   const cw = curWeekly(), hidW = cw && hiddenAlbum(cw.album_id) ? cw.album_id : null;
@@ -5559,12 +5633,15 @@ function krPeek(D, play){
     return `<div class="krq"><div class="krqq">${i + 1}. ${esc(q.q)}</div><div class="kry ${a.pts ? 'kyes' : 'kno'}" style="--w:${Math.min(100, a.pts || 0)}%"><span>${lab ? esc(lab) : '<i>brak odpowiedzi</i>'}</span><b>${a.pts ? '+' + a.pts : '0'}</b></div></div>`; }).join('')}</div>`;
 }
 function krResultHtml(D, mine, plays){
-  return `<div class="krcard krsm"><b>Twój wynik: ${mine.score || 0} pkt</b><button type="button" class="krsh" id="krSh">Udostępnij wynik</button><div class="krres">${D.questions.map((q, i) => {
-    const my = (mine.answers || [])[i] || {}, ans = new Map(q.answers.map(a => [a.id, a]));
-    const others = new Map(); for(const p of plays) if(p.user_id !== S.user.id){ const x = (p.answers || [])[i]; if(x && x.id){ const k = x.id; others.set(k, (others.get(k) || []).concat(p.user_id)); } }
-    return `<div class="krq"><div class="krqq">${i + 1}. ${esc(q.q)}</div>
-      <div class="kry ${my.pts ? 'kyes' : 'kno'}" style="--w:${Math.min(100, my.pts || 0)}%"><span>${my.id ? esc((ans.get(my.id) || {label:my.label || '?'}).label) : '<i>brak odpowiedzi</i>'}</span><b>${my.pts ? '+' + my.pts : '0'}</b></div>
-</div>`; }).join('')}</div></div>`;
+  // jak obrazek do udostępnienia: duży wynik, kolumny (wysokość = punkty) i legenda z odpowiedziami
+  const Q = D.questions, A = mine.answers || [];
+  const lab = (q, my) => my.id ? esc((q.answers.find(a => a.id === my.id) || {label:my.label || '?'}).label) : '<i>brak odpowiedzi</i>';
+  return `<div class="krcard krsm krv"><div class="krvh"><div><div class="krvm">Twój wynik · ${new Date(D.day + 'T12:00:00').toLocaleDateString('pl-PL')}</div>
+    <div class="krvs">${mine.score || 0}<small>/${Q.length * 100} pkt</small></div></div><button type="button" class="krsh" id="krSh">Udostępnij wynik</button></div>
+    <div class="krcols" style="--n:${Q.length}">${Q.map((q, i) => { const pts = (A[i] || {}).pts || 0, h = Math.min(100, pts);
+      return `<div class="krcol" title="${esc(q.q)}"><div class="krct">${pts ? `<i style="height:${h}%"></i>` : ''}<b style="bottom:${h}%">${pts ? '+' + pts : '✕'}</b></div><span>${i + 1}</span></div>`; }).join('')}</div>
+    <div class="krleg">${Q.map((q, i) => { const my = A[i] || {};
+      return `<div class="krlg${my.pts ? '' : ' kno'}"><span>${i + 1}</span><b>${lab(q, my)}</b><em>${esc(q.q)}</em></div>`; }).join('')}</div></div>`;
 }
 function krPlay(D, mine){
   const day = D.day, Q = D.questions, A = (mine && mine.answers || []).slice();
@@ -5727,7 +5804,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v197'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v199'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6872,7 +6949,7 @@ async function init(){
   document.addEventListener('visibilitychange', async () => {
     if(document.visibilityState === 'visible' && S.user) checkRevealOpen();
     if(document.visibilityState !== 'visible' || !S.user || Date.now() - S.loadedAt < 120000) return;
-    const p = route().page; await safeLoad();
+    const p = route().page; await safeLoad(true);
     if(['start','aktywnosc','ranking','lata','osoby','osoba','statystyki','wykonawca'].includes(p) && route().page === p) render();
     if(p === 'album' && route().page === 'album'){ const a = S.albums.get(Number(route().arg));
       if(a && S.tr[a.id] && S.tr[a.id].state === 'ok' && !S.tr[a.id].edit){ await loadTracks(a.id, true); refreshTrackRow(a, 0); } }
