@@ -5337,7 +5337,7 @@ function viewYear26(){
   ];
   // Gry na samej górze
   const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
-      <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek i ślepy test okładki.</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
+      <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek, ślepy test okładki i inne…</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     ${gamesTile}${wrapTeaserHtml(true)}
@@ -5351,17 +5351,17 @@ function viewYear26(){
 const gamesOn = () => true; // Gry dla wszystkich (pytania w Krillionie układa tylko admin)
 function viewGames(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
+  // gry testowe (flaga 1 na końcu) widzi tylko admin
   const G = [
     ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', '#/krillion', '#22d3ee', '#6366f1', 'big'],
+    ['💿', 'Album dnia', 'Jeden album z ' + WRAP_YEAR + ' na dzień, 6 prób. Po każdej pomyłce nowa podpowiedź.', 'daily', '#eab308', '#db2777', '', 1],
     ['🎯', 'Zgadnij ocenę', 'Album i osoba - ile dał? Im bliżej, tym więcej punktów.', 'guess', '#3fa64d', '#22d3ee'],
     ['💬', 'Czyja to opinia?', 'Komentarz bez podpisu - zgadnij, kto go napisał.', 'who', '#f59e0b', '#ef4444'],
     ['🎵', 'Najlepszy utwór', 'Który utwór z płyty grupa oceniła najwyżej?', 'track', '#8b5cf6', '#ec4899'],
-    ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
-    ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed']];
-  // nowe gry w testach - widzi je tylko admin
-  if(me().is_admin) G.push(['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316', '', 1],
+    ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed'],
+    ['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316', '', 1],
     ['🕵️', 'Czyj to gust?', 'Trzy oceny płyt z ' + WRAP_YEAR + ' jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1', '', 1],
-    ['💿', 'Album dnia', 'Jeden album z ' + WRAP_YEAR + ' na dzień, 6 prób. Po każdej pomyłce nowa podpowiedź.', 'daily', '#eab308', '#db2777', '', 1]);
+    ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e']].filter(g => !g[7] || me().is_admin);
   app.innerHTML = `<div class="y26"><a class="link small" href="#/rok">← ${WRAP_YEAR}</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Gry</div><div class="y26s">Kto zna nasz rok najlepiej?<br><span>Wszystko na płytach z ${WRAP_YEAR}</span></div></section>
     <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
       <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
@@ -5545,11 +5545,9 @@ function gameDaily(){
   const C = [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !hiddenAlbum(a.id)).map(a => ({a, k:kn(a.artist + ' ' + a.title)})); // tylko płyty z roku
   const ta = stats(A.id).avg, tg = genresOf(A.genre).map(simp), tc = albumCountries(A);
   const cmp = g => { const ga = stats(g.id).avg, chip = (ok, t) => `<i class="${ok ? 'ady' : 'adn'}">${t}</i>`;
-    // miesiąc premiery (▲ = później w roku), a bez daty - typ wydawnictwa
-    const mon = x => x.release_date ? Number(x.release_date.slice(5, 7)) : 0, ML = m => new Date(2026, m - 1, 15).toLocaleDateString('pl-PL', {month:'short'});
-    const yr = mon(g) && mon(A) ? (mon(g) === mon(A) ? chip(1, ML(mon(g))) : `<i class="adn">${ML(mon(g))} ${mon(A) > mon(g) ? '▲' : '▼'}</i>`) : chip((g.type || '') === (A.type || ''), g.type || 'typ');
+    // bez miesiąca/typu - to już jest w 1. podpowiedzi
     const av = ga == null ? '<i class="adn">śr. -</i>' : Math.round(ga) === Math.round(ta) ? chip(1, 'śr. ' + avgN(ga)) : `<i class="adn">śr. ${avgN(ga)} ${ta > ga ? '▲' : '▼'}</i>`;
-    return `${yr}${av}${chip(genresOf(g.genre).some(x => tg.includes(simp(x))), 'gatunek')}${chip(albumCountries(g).some(c => tc.includes(c)), 'kraj')}`; };
+    return `${av}${chip(genresOf(g.genre).some(x => tg.includes(simp(x))), 'gatunek')}${chip(albumCountries(g).some(c => tc.includes(c)), 'kraj')}`; };
   const draw = () => {
     const n = st.g.length, won = st.g.includes(A.id), over = won || n >= AD_MAX;
     if(over && !st.done){ st.done = true; st.won = won; save(); }
@@ -5947,7 +5945,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v203'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v204'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
