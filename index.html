@@ -485,7 +485,13 @@ tr.cl:hover td{background:var(--soft)}
 .krq{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
 .krqq{font-weight:700;font-size:14px;margin-bottom:6px}.krqq.big{font-size:19px;line-height:1.25;margin:6px 0 14px}
 .kry{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;font-size:14px}
-.kry.kyes{background:rgba(47,158,68,.45)}.kry.kno{background:rgba(224,87,58,.3)}
+.kry{position:relative;overflow:hidden;background:rgba(255,255,255,.08)}
+.kry::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:linear-gradient(90deg,rgba(34,211,238,.55),rgba(163,230,53,.6));border-radius:10px}
+.kry>*{position:relative}.kry span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kry.kno{background:rgba(224,87,58,.25)}
+.krcard.krsm{max-width:620px;padding:16px 18px}
+.krsm>b{font-size:20px}
+.krsm .krres{gap:8px}.krsm .krq{padding:8px 10px}.krsm .krqq{font-size:13px;margin-bottom:5px}.krsm .kry{font-size:13.5px;padding:5px 10px}
 .kro{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .kro span{font-size:12.5px;background:rgba(255,255,255,.1);padding:3px 8px;border-radius:999px}
 .kro small,.krr small{color:rgba(255,255,255,.65)}
@@ -5279,29 +5285,35 @@ async function makeGameImage(o){
   const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
   const logo = await safeCover(new URL('icon-192.png', location.href).href);
-  const W = 1080, H = 1080, P = 72, ctx0 = document.createElement('canvas'); ctx0.width = W; ctx0.height = H; const ctx = ctx0.getContext('2d');
+  const rows = o.rows || [], W = 1080, P = 64, rowH = 60, top = rows.length ? 380 : 0, H = rows.length ? top + rows.length * rowH + 130 : 1080;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
   ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, 0, W, H);
   const blob = (x, y, r, col) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
-  blob(0, 0, 820, o.c1); blob(W, H, 860, o.c2);
+  blob(0, 0, 820, o.c1); blob(W, H, 900, o.c2);
+  const tone = v => v == null ? 'rgba(255,255,255,.16)' : v >= .99 ? '#2fb94a' : v >= .6 ? '#8fd14f' : v >= .3 ? '#f0c419' : v > 0 ? '#f59e0b' : '#e0573a';
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 32px ${F}`; ctx.fillText(pname(S.user.id) + ' · ' + new Date().toLocaleDateString('pl-PL'), P, P + 32);
-  ctx.fillStyle = '#fff'; ctx.font = `800 92px ${F}`; ctx.fillText(o.title, P, P + 150);
-  if(o.sub){ ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 34px ${F}`; ctx.fillText(o.sub, P, P + 205); }
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 30px ${F}`; ctx.fillText(pname(S.user.id) + ' · ' + new Date().toLocaleDateString('pl-PL'), P, P + 30);
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${rows.length ? 80 : 92}px ${F}`; ctx.fillText(o.title, P, P + (rows.length ? 120 : 150));
+  if(o.sub && !rows.length){ ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 34px ${F}`; ctx.fillText(o.sub, P, P + 205); }
   // wynik
-  ctx.font = `800 260px ${F}`; ctx.fillStyle = '#fff'; const sw = ctx.measureText(String(o.score)).width;
-  ctx.fillText(String(o.score), P, 590);
-  ctx.font = `800 90px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + o.max, P + sw + 12, 590);
-  // kwadraciki
-  const n = o.cells.length, gap = 14, size = Math.min(120, (W - 2 * P - gap * (n - 1)) / n), y = 680;
-  o.cells.forEach((v, k) => { const x = P + k * (size + gap);
-    ctx.fillStyle = v == null ? 'rgba(255,255,255,.14)' : v >= .99 ? '#2fb94a' : v >= .6 ? '#8fd14f' : v >= .3 ? '#f0c419' : v > 0 ? '#f59e0b' : '#e0573a';
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, size, size, size * .22) : ctx.rect(x, y, size, size); ctx.fill();
-    if(o.labels && o.labels[k] != null){ ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(size * .34)}px ${F}`; ctx.textAlign = 'center'; ctx.fillText(String(o.labels[k]), x + size / 2, y + size * .62); ctx.textAlign = 'left'; } });
-  if(o.note){ ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `600 36px ${F}`; ctx.fillText(o.note, P, y + size + 80); }
-  // stopka
+  const sy = rows.length ? P + 270 : 590;
+  ctx.font = `800 ${rows.length ? 150 : 260}px ${F}`; ctx.fillStyle = '#fff'; const sw = ctx.measureText(String(o.score)).width;
+  ctx.fillText(String(o.score), P, sy);
+  ctx.font = `800 ${rows.length ? 60 : 90}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + o.max, P + sw + 12, sy);
+  // kwadraciki (przy liście rund - małe, obok wyniku)
+  const n = o.cells.length, gap = rows.length ? 8 : 14, area = rows.length ? W - P - (P + sw + 230) : W - 2 * P;
+  const size = Math.min(rows.length ? 44 : 120, (area - gap * (n - 1)) / n), y0 = rows.length ? sy - size - 10 : 680, x0 = rows.length ? W - P - (n * size + (n - 1) * gap) : P;
+  o.cells.forEach((v, k) => { const x = x0 + k * (size + gap); ctx.fillStyle = tone(v); rrect(ctx, x, y0, size, size, size * .22); ctx.fill();
+    if(!rows.length && o.labels && o.labels[k] != null){ ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(size * .34)}px ${F}`; ctx.textAlign = 'center'; ctx.fillText(String(o.labels[k]), x + size / 2, y0 + size * .62); ctx.textAlign = 'left'; } });
+  // lista rund: jedna linijka na rundę
+  rows.forEach((r, k) => { const y = top + k * rowH;
+    ctx.fillStyle = 'rgba(255,255,255,' + (k % 2 ? .04 : .08) + ')'; rrect(ctx, P, y, W - 2 * P, rowH - 8, 14); ctx.fill();
+    const pw = 96, px = W - P - pw - 10; ctx.fillStyle = tone(r.v); rrect(ctx, px, y + 8, pw, rowH - 24, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 24px ${F}`; ctx.textAlign = 'center'; ctx.fillText(r.r, px + pw / 2, y + 36); ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `600 25px ${F}`; ctx.fillText(wrapLines(ctx, r.t, px - P - 36, 1)[0] || '', P + 18, y + 35); });
   if(logo) ctx.drawImage(logo, P, H - P - 52, 52, 52);
   ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry ' + WRAP_YEAR, P + (logo ? 68 : 0), H - P - 16);
-  return new Promise(res => ctx0.toBlob(b => res({blob:b}), 'image/png'));
+  return new Promise(res => c.toBlob(b => res({blob:b}), 'image/png'));
 }
 // Krillion: grafika z pytaniami i Twoimi odpowiedziami
 async function makeKrImage(D, mine){
@@ -5359,7 +5371,7 @@ function gameGuess(){
   const ids = new Set(gameAlbums(6).map(a => a.id));
   const pool = S.ratings.filter(r => r.user_id !== S.user.id && ids.has(r.album_id) && !isHidden(r) && S.profiles.has(r.user_id));
   if(pool.length < 5) return toast('Za mało ocen do gry', true);
-  const Q = gMix(pool).slice(0, 10), box = gameBox('Zgadnij ocenę', '#3fa64d', '#22d3ee'), log = [], cells = [], labs = [];
+  const Q = gMix(pool).slice(0, 10), box = gameBox('Zgadnij ocenę', '#3fa64d', '#22d3ee'), log = [], cells = [], labs = [], rows = [];
   let i = 0, score = 0;
   const draw = (done, guess) => {
     const r = Q[i], a = S.albums.get(r.album_id), diff = done ? Math.abs(Math.round(r.score) - guess) : 0, pts = Math.max(0, 10 - Math.floor(diff / 2));
@@ -5372,9 +5384,9 @@ function gameGuess(){
     const R = box.B.querySelector('#gR'), V = box.B.querySelector('#gV');
     if(!done) R.oninput = () => { V.textContent = R.value; V.style.background = col(+R.value); };
     box.B.querySelector('#gN').onclick = () => {
-      if(!done){ const g = +R.value, d = Math.abs(Math.round(r.score) - g), p = Math.max(0, 10 - Math.floor(d / 2)); score += p; cells.push(p / 10); labs.push(p);
+      if(!done){ const g = +R.value, d = Math.abs(Math.round(r.score) - g), p = Math.max(0, 10 - Math.floor(d / 2)); score += p; cells.push(p / 10); labs.push(p); rows.push({t:`${pname(r.user_id)} · ${a.title}: ${num(r.score)} (Ty: ${g})`, r:'+' + p, v:p / 10});
         log.push(`<a href="#/album/${a.id}" class="${p >= 6 ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: ${num(r.score)} (Ty: ${g})</span><b>+${p}</b></a>`); draw(true, g); }
-      else { i++; i < Q.length ? draw(false) : gameEnd(box, score, Q.length * 10, log, gameGuess, {title:'Zgadnij ocenę', c1:'#3fa64d', c2:'#22d3ee', cells, labels:labs, sub:'Ile kto dał? Punkty w każdej rundzie:'}); }
+      else { i++; i < Q.length ? draw(false) : gameEnd(box, score, Q.length * 10, log, gameGuess, {title:'Zgadnij ocenę', c1:'#3fa64d', c2:'#22d3ee', cells, labels:labs, rows}); }
     };
   };
   draw(false);
@@ -5387,7 +5399,7 @@ function gameWho(){
   // do wyboru tylko osoby, które napisały jakąkolwiek opinię
   const people = [...new Set(S.ratings.filter(r => (r.comment || '').trim() && r.user_id !== S.user.id && S.profiles.has(r.user_id)).map(r => r.user_id))];
   if(pool.length < 5 || people.length < 2) return toast('Za mało komentarzy do gry', true);
-  const Q = gMix(pool).slice(0, 10), box = gameBox('Czyja to opinia?', '#f59e0b', '#ef4444'), log = [], cells = [];
+  const Q = gMix(pool).slice(0, 10), box = gameBox('Czyja to opinia?', '#f59e0b', '#ef4444'), log = [], cells = [], rows = [];
   let i = 0, score = 0;
   const draw = pick => {
     const r = Q[i], a = S.albums.get(r.album_id), done = pick != null;
@@ -5397,9 +5409,9 @@ function gameWho(){
       <blockquote class="gcm">„${esc(r.comment.trim())}”</blockquote>
       <div class="blgo gpeople">${r._opts.map(u => `<button type="button" data-u="${esc(u)}" class="${done ? (u === r.user_id ? 'gy' : u === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}>${avatar(u, 28)}<b>${esc(pname(u))}</b></button>`).join('')}</div>
       <div class="blgf"><span>${done ? (pick === r.user_id ? '+1 pkt' : 'Pudło') : 'Kto to napisał?'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < Q.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
-    box.B.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const ok = b.dataset.u === r.user_id; if(ok) score++; cells.push(ok ? 1 : 0);
+    box.B.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const ok = b.dataset.u === r.user_id; if(ok) score++; cells.push(ok ? 1 : 0); rows.push({t:`„${r.comment.trim()}” – ${pname(r.user_id)}${ok ? '' : ' (Ty: ' + pname(b.dataset.u) + ')'}`, r:ok ? '+1' : '✕', v:ok ? 1 : 0});
       log.push(`<a href="#/album/${a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: „${esc(r.comment.trim().slice(0, 40))}${r.comment.trim().length > 40 ? '…' : ''}”</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(b.dataset.u); });
-    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < Q.length ? draw(null) : gameEnd(box, score, Q.length, log, gameWho, {title:'Czyja to opinia?', c1:'#f59e0b', c2:'#ef4444', cells, sub:'Zgadnij autora komentarza'}); };
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < Q.length ? draw(null) : gameEnd(box, score, Q.length, log, gameWho, {title:'Czyja to opinia?', c1:'#f59e0b', c2:'#ef4444', cells, rows}); };
   };
   draw(null);
 }
@@ -5425,7 +5437,7 @@ async function gameTrack(){
     Q.push({a, best:T[0], opts:gMix([T[0], ...gMix(T.slice(1)).slice(0, 3)])});
   }
   if(Q.length < 3){ box.close(); return toast('Za mało ocenionych piosenek (trzeba min. 2 ocen na utwór)', true); }
-  const G = gMix(Q).slice(0, 8), log = [], cells = []; let i = 0, score = 0;
+  const G = gMix(Q).slice(0, 8), log = [], cells = [], rows = []; let i = 0, score = 0;
   const draw = pick => {
     const q = G[i], done = pick != null;
     box.SC.innerHTML = `${i + 1}/${G.length} · <b>${score}</b> pkt`;
@@ -5433,9 +5445,9 @@ async function gameTrack(){
       <p class="gask">Który utwór grupa oceniła najwyżej?</p>
       <div class="gtr">${q.opts.map(o => `<button type="button" data-p="${o.pos}" class="${done ? (o.pos === q.best.pos ? 'gy' : o.pos === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}><span>${o.pos}.</span><b>${esc(o.t)}</b>${done ? `<i>${avgN(o.avg)}</i>` : ''}</button>`).join('')}</div>
       <div class="blgf"><span>${done ? (pick === q.best.pos ? '+1 pkt' : 'Pudło') : 'Wybierz utwór'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < G.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
-    box.B.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const ok = +b.dataset.p === q.best.pos; if(ok) score++; cells.push(ok ? 1 : 0);
+    box.B.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const ok = +b.dataset.p === q.best.pos; if(ok) score++; cells.push(ok ? 1 : 0); rows.push({t:`${q.a.title}: ${q.best.t}${ok ? '' : ' (Ty: ' + ((q.opts.find(o => o.pos === +b.dataset.p) || {}).t || '?') + ')'}`, r:ok ? '+1' : '✕', v:ok ? 1 : 0});
       log.push(`<a href="#/album/${q.a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(q.a, 'c40')}<span>${esc(q.best.t)} (${avgN(q.best.avg)})</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(+b.dataset.p); });
-    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < G.length ? draw(null) : gameEnd(box, score, G.length, log, gameTrack, {title:'Najlepszy utwór', c1:'#8b5cf6', c2:'#ec4899', cells, sub:'Który utwór grupa oceniła najwyżej?'}); };
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < G.length ? draw(null) : gameEnd(box, score, G.length, log, gameTrack, {title:'Najlepszy utwór', c1:'#8b5cf6', c2:'#ec4899', cells, rows}); };
   };
   draw(null);
 }
@@ -5524,14 +5536,12 @@ async function viewKrillion(){
   if(me().is_admin) krAdmin(K);
 }
 function krResultHtml(D, mine, plays){
-  return `<div class="krcard"><b>Twój wynik: ${mine.score || 0} pkt</b><button type="button" class="krsh" id="krSh">Udostępnij wynik</button><div class="krres">${D.questions.map((q, i) => {
+  return `<div class="krcard krsm"><b>Twój wynik: ${mine.score || 0} pkt</b><button type="button" class="krsh" id="krSh">Udostępnij wynik</button><div class="krres">${D.questions.map((q, i) => {
     const my = (mine.answers || [])[i] || {}, ans = new Map(q.answers.map(a => [a.id, a]));
     const others = new Map(); for(const p of plays) if(p.user_id !== S.user.id){ const x = (p.answers || [])[i]; if(x && x.id){ const k = x.id; others.set(k, (others.get(k) || []).concat(p.user_id)); } }
-    const rare = q.answers.filter(a => !others.has(a.id) && a.id !== my.id).sort((a, b) => b.pts - a.pts).slice(0, 3);
     return `<div class="krq"><div class="krqq">${i + 1}. ${esc(q.q)}</div>
-      <div class="kry ${my.pts ? 'kyes' : 'kno'}">${my.id ? esc((ans.get(my.id) || {label:my.label || '?'}).label) : '<i>brak odpowiedzi</i>'}<b>${my.pts ? '+' + my.pts : '0'}</b></div>
-      ${others.size ? `<div class="kro">${[...others].map(([id, us]) => `<span title="${esc(us.map(pname).join(', '))}">${esc((ans.get(id) || {label:'?'}).label)} <small>×${us.length}${ans.has(id) ? ' · ' + ans.get(id).pts : ' · 0'}</small></span>`).join('')}</div>` : ''}
-      ${rare.length ? `<div class="krr">Rzadkie, których nikt nie dał: ${rare.map(a => `${esc(a.label)} <small>(${a.pts})</small>`).join(', ')}</div>` : ''}</div>`; }).join('')}</div></div>`;
+      <div class="kry ${my.pts ? 'kyes' : 'kno'}" style="--w:${Math.min(100, my.pts || 0)}%"><span>${my.id ? esc((ans.get(my.id) || {label:my.label || '?'}).label) : '<i>brak odpowiedzi</i>'}</span><b>${my.pts ? '+' + my.pts : '0'}</b></div>
+</div>`; }).join('')}</div></div>`;
 }
 function krPlay(D, mine){
   const day = D.day, Q = D.questions, A = (mine && mine.answers || []).slice();
@@ -5686,7 +5696,7 @@ function blindGame(){
       <p>${pct >= .8 ? 'Mistrz okładek! Znasz ten rok na pamięć.' : pct >= .55 ? 'Bardzo dobrze - większość od pierwszego rzutu oka.' : pct >= .3 ? 'Nieźle, ale okładki trzeba jeszcze pooglądać.' : 'Okładki to nie Twoja mocna strona… jeszcze.'}</p>
       <div class="blglog">${G.log.map(x => `<a href="#/album/${x.a.id}" class="${x.ok ? 'gy' : 'gn'}">${coverHtml(x.a, 'c40')}<span>${esc(x.a.title)}</span><b>${x.ok ? '+' + x.pts : '✕'}</b></a>`).join('')}</div>
       <div class="btns" style="justify-content:center"><button type="button" class="btn-p" id="blgA">Zagraj jeszcze raz</button><button type="button" id="blgS2">Udostępnij wynik</button><button type="button" id="blgC">Zamknij</button></div></div>`;
-    B.querySelector('#blgS2').onclick = () => gameShare({title:'Ślepy test okładki', c1:'#ff4fa3', c2:'#7c3aed', score:G.score, max, cells:G.log.map(x => x.pts / 4), labels:G.log.map(x => x.pts || '✕'), sub:'Zgadnij album po rozmytej okładce'});
+    B.querySelector('#blgS2').onclick = () => gameShare({title:'Ślepy test okładki', c1:'#ff4fa3', c2:'#7c3aed', score:G.score, max, cells:G.log.map(x => x.pts / 4), labels:G.log.map(x => x.pts || '✕'), rows:G.log.map(x => ({t:x.a.artist + ' – ' + x.a.title, r:x.pts ? '+' + x.pts : '✕', v:x.pts / 4}))});
     B.querySelector('#blgA').onclick = () => { close(); blindGame(); };
     B.querySelector('#blgC').onclick = close;
     B.querySelectorAll('.blglog a').forEach(x => x.addEventListener('click', close));
@@ -5695,7 +5705,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v186'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v188'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
