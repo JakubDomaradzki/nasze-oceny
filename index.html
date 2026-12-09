@@ -5332,11 +5332,14 @@ async function makeKrImage(D, mine){
   ctx.font = `800 60px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + D.questions.length * 100 + ' pkt', P + sw + 14, P + 300);
   D.questions.forEach((q, i) => {
     const y = top + i * rowH, a = A[i] || {}, pts = a.pts || 0, v = pts / 100;
-    ctx.fillStyle = 'rgba(255,255,255,.08)'; rrect(ctx, P, y, W - 2 * P, rowH - 18, 22); ctx.fill();
-    const bx = W - P - 150, bw = 126, bh = 74, byy = y + (rowH - 18 - bh) / 2;
-    ctx.fillStyle = !a.id ? 'rgba(255,255,255,.16)' : v >= .99 ? '#2fb94a' : v >= .6 ? '#8fd14f' : v >= .3 ? '#f0c419' : v > 0 ? '#f59e0b' : '#e0573a';
-    rrect(ctx, bx, byy, bw, bh, 18); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `800 40px ${F}`; ctx.textAlign = 'center'; ctx.fillText(pts ? '+' + pts : '✕', bx + bw / 2, byy + 51); ctx.textAlign = 'left';
+    // pasek wypełniony proporcjonalnie do punktów (100 = cała szerokość), jak w grze
+    const rw = W - 2 * P, rh = rowH - 18;
+    ctx.fillStyle = a.id && !pts ? 'rgba(224,87,58,.32)' : 'rgba(255,255,255,.08)'; rrect(ctx, P, y, rw, rh, 22); ctx.fill();
+    if(pts){ ctx.save(); rrect(ctx, P, y, rw, rh, 22); ctx.clip();
+      const g = ctx.createLinearGradient(P, 0, P + rw, 0); g.addColorStop(0, 'rgba(34,211,238,.75)'); g.addColorStop(1, 'rgba(163,230,53,.8)');
+      ctx.fillStyle = g; ctx.fillRect(P, y, rw * Math.min(1, v), rh); ctx.restore(); }
+    ctx.fillStyle = '#fff'; ctx.font = `800 42px ${F}`; ctx.textAlign = 'right'; ctx.fillText(pts ? '+' + pts : '✕', W - P - 28, y + rh / 2 + 15); ctx.textAlign = 'left';
+    const bx = W - P - 150;
     const tw = bx - P - 52;
     ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `600 27px ${F}`; ctx.fillText(wrapLines(ctx, (i + 1) + '. ' + q.q, tw, 1)[0] || '', P + 28, y + 54);
     ctx.fillStyle = a.id ? '#fff' : 'rgba(255,255,255,.5)'; ctx.font = `${a.id ? 800 : 600} 36px ${F}`;
@@ -5703,7 +5706,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v191'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v192'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
