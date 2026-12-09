@@ -2137,9 +2137,9 @@ function openLikeExplain(a){
   const P = likeParts(C, a, false), m = C.mult, res = likeCombine(P, m); if(!res) return;
   const rows = [];
   for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === C.me || isHidden(r)) continue; const u = C.U.get(r.user_id);
-    if(!u){ rows.push({t:`${esc(pname(r.user_id))} dał(a) ${num(r.score)}`, d:'pominięte - za mało wspólnych ocen z Tobą', v:null, w:0}); continue; }
+    if(!u){ rows.push({t:`${esc(pname(r.user_id))} dał ${num(r.score)}`, d:'pominięte - za mało wspólnych ocen z Tobą', v:null, w:0}); continue; }
     const x = P.o.find(o => Math.abs(o.v - (C.myMean + (r.score - u.mu) / u.sd * C.mySd)) < 1e-9);
-    rows.push({t:`${esc(pname(r.user_id))} dał(a) ${num(r.score)}`, d:`jego/jej średnia ${num(u.mu)} → na Twojej skali ok. ${Math.round(x.v)} · zgodność z Tobą ${compat(C.me, r.user_id).pct ?? '-'}%`, v:x.v, w:x.w * m.o}); }
+    rows.push({t:`${esc(pname(r.user_id))} dał ${num(r.score)}`, d:`jego/jej średnia ${num(u.mu)} → na Twojej skali ok. ${Math.round(x.v)} · zgodność z Tobą ${compat(C.me, r.user_id).pct ?? '-'}%`, v:x.v, w:x.w * m.o}); }
   if(P.a) rows.push({t:'Wykonawca', d:'Twoja średnia z innych albumów tego wykonawcy', v:P.a.v, w:P.a.w * m.a});
   if(P.g) rows.push({t:'Gatunek', d:`Twoja średnia z albumów w gatunkach: ${esc(genresOf(a.genre).join(', '))}`, v:P.g.v, w:P.g.w * m.g});
   if(P.s) rows.push({t:'Twoje oceny piosenek', d:`średnia ${num(mean_(S.myTr.get(a.id)))} z ${S.myTr.get(a.id).length} utw. ${C.songOff >= 0 ? '+' : '−'} ${num(Math.abs(C.songOff))} (tyle zwykle albumy różnią się od piosenek)`, v:P.s.v, w:P.s.w});
@@ -3433,7 +3433,7 @@ function viewEdit(arg){
 const lastSeenOf = p => { const a = Date.parse(p.last_active || '') || 0, r = (S.byUser.get(p.id) || []).reduce((m, x) => Math.max(m, tsOf(x)), 0);
   return a ? {t:Math.max(a, r), real:true} : {t:r, real:false}; };
 function seenLabel(t){
-  if(!t) return 'jeszcze nie był(a)';
+  if(!t) return 'jeszcze nie był';
   const m = Math.floor((Date.now() - t) / 60000);
   if(Date.now() - t < ONLINE_MS) return 'online';
   if(m < 60) return m + ' min temu';
@@ -4125,7 +4125,7 @@ async function showUserTracksPop(a, u, el){
   pop.innerHTML = `<div class="tph" style="display:flex;align-items:center;gap:8px">${avatar(u, 22)}<span style="overflow:hidden;text-overflow:ellipsis;flex:1">${onAlbum ? esc(pname(u)) + ' · piosenki' : `${esc(pname(u))} · <a class="link" href="#/album/${a.id}" style="display:inline;padding:0">${esc(a.title)}</a>`}</span></div>` +
     (u !== S.user.id && tracksHidden(a.id) ? `<div class="muted small" style="padding:8px 6px">🔒 Oceny piosenek są ukryte${hideWhy(a.id)} albumu.</div>`
     : !T || T.state !== 'ok' || !T.tracks.length ? '<div class="muted small" style="padding:8px 6px">Ten album nie ma jeszcze tracklisty.</div>'
-    : !any ? `<div class="muted small" style="padding:8px 6px">${esc(pname(u))} nie ocenił(a) piosenek z tego albumu.</div>`
+    : !any ? `<div class="muted small" style="padding:8px 6px">${esc(pname(u))} nie ocenił piosenek z tego albumu.</div>`
     : `<div class="tpl">${T.tracks.map(t => { const r = mine.get(t.position);
         return `<div class="tpr ${t.skip ? 'skip' : ''}"><span class="n">${t.position}</span><span class="t" title="${esc(t.title)}">${esc(t.title)}${r && r.fav ? ' <span style="color:#f5b301">★</span>' : ''}</span>${r && r.score != null ? badge(r.score, 'sm') : '<small class="muted">-</small>'}</div>`; }).join('')}</div>`);
   document.body.appendChild(pop); placePop(pop, el);
@@ -4415,7 +4415,7 @@ function statsOverview(tabs){
             return `<a class="hitem" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span>
               <span class="r2">${who === 'all' ? `<span title="${esc(pname(r.user_id))}">${avatar(r.user_id, 24)}</span>` : ''}${selB.lock ? lockBadge('sm', a.id) : badge(r.score, 'sm')}</span></a>`; }).join('')}</div></div>`
         : (R.length ? '<p class="note">Kliknij pasek, żeby zobaczyć albumy z danego przedziału.</p>' : '')}</section>
-      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliśmy' : 'które ocenił(a) ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
+      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliśmy' : 'które ocenił ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
         <div class="wbody"><div id="wmapBox"><div class="wmap wload"></div></div>
         <div class="wside">${CA.list.length ? `<div class="wlist">${CA.list.slice(0, S.st.mapAll ? 99 : 8).map((x, i) => `<a class="mcrow" href="#/ranking" data-mgo="${x.cc}"><span class="n">${i + 1}</span><span class="mcn">${flagHtml(x.cc)}<b>${esc(ccName(x.cc))}</b></span><small>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')}</small>${badge(x.avg, 'sm')}</a>`).join('')}</div>
           ${CA.list.length > 8 ? `<button type="button" class="linkbtn" id="wmore">${S.st.mapAll ? 'Mniej ▴' : `Wszystkie kraje (${CA.list.length}) ▾`}</button>` : ''}` : '<div class="empty">Brak albumów z uzupełnionym krajem.</div>'}</div></div>
@@ -4765,7 +4765,7 @@ function viewActivity(){
       <section class="card" style="margin:16px 0"><h2>Polecone dla Ciebie${toRate.length ? ` (${toRate.length})` : ''}</h2>${toRate.length ? recListHtml(toRate, true) : `<div class="empty">${rated.length ? 'Wszystkie polecone albumy już oceniłeś.' : 'Nikt Ci jeszcze nic nie polecił.'}</div>`}</section>
       ${rated.length ? `<section class="card" style="margin:0 0 16px"><h2>Już ocenione (${rated.length})</h2>${recListHtml(rated, true)}</section>` : ''}
       <section class="card"><h2>Twoje polecenia${sent.length ? ` (${sent.length})` : ''}</h2>${sent.length ? `<div class="recout">${sent.map(r => { const a = S.albums.get(r.album_id), got = (S.byAlbum.get(a.id) || []).find(x => x.user_id === r.to_user && !isHidden(x));
-        return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił(a)</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
+        return `<a class="recor" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small class="muted">dla ${esc(pname(r.to_user))} · ${timeAgo(r.created_at)}</small></span>${got ? badge(got.score, 'sm') : '<span class="muted small">jeszcze nie ocenił</span>'}</a>`; }).join('')}</div>` : '<div class="empty">Nie poleciłeś jeszcze nikomu albumu - przycisk „Poleć znajomemu” jest na stronie albumu.</div>'}</section>`;
     bindSeg('atab', v => { A.tab = v; render(); }); bindRecList(app);
     return;
   }
@@ -4843,7 +4843,7 @@ async function makeShareImage(a){
   // prawa kolumna
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   let y = P + 34;
-  ctx.fillStyle = '#9097a3'; ctx.font = `600 28px ${F}`; ctx.fillText(wrapLines(ctx, pname(S.user.id) + ' ocenił(a)', RW, 1)[0], X, y); y += 26;
+  ctx.fillStyle = '#9097a3'; ctx.font = `600 28px ${F}`; ctx.fillText(wrapLines(ctx, pname(S.user.id) + ' ocenił', RW, 1)[0], X, y); y += 26;
   ctx.fillStyle = '#ffffff'; ctx.font = `800 54px ${F}`;
   for(const l of tLines){ y += 60; ctx.fillText(l, X, y); }
   ctx.fillStyle = '#d5d8de'; ctx.font = `600 34px ${F}`;
@@ -5257,7 +5257,7 @@ function viewGames(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
   const G = [
     ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', '#/krillion', '#22d3ee', '#6366f1', 'big'],
-    ['🎯', 'Zgadnij ocenę', 'Album i osoba - ile dał(a)? Im bliżej, tym więcej punktów.', 'guess', '#3fa64d', '#22d3ee'],
+    ['🎯', 'Zgadnij ocenę', 'Album i osoba - ile dał? Im bliżej, tym więcej punktów.', 'guess', '#3fa64d', '#22d3ee'],
     ['💬', 'Czyja to opinia?', 'Komentarz bez podpisu - zgadnij, kto go napisał.', 'who', '#f59e0b', '#ef4444'],
     ['🎵', 'Najlepszy utwór', 'Który utwór z płyty grupa oceniła najwyżej?', 'track', '#8b5cf6', '#ec4899'],
     ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
@@ -5376,7 +5376,7 @@ function gameGuess(){
     const r = Q[i], a = S.albums.get(r.album_id), diff = done ? Math.abs(Math.round(r.score) - guess) : 0, pts = Math.max(0, 10 - Math.floor(diff / 2));
     box.SC.innerHTML = `${i + 1}/${Q.length} · <b>${score}</b> pkt`;
     box.B.innerHTML = `<div class="gq">${coverHtml(a, 'c64')}<div><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></div></div>
-      <div class="gwho">${avatar(r.user_id, 34)}<span>Ile dał(a) <b>${esc(pname(r.user_id))}</b>?</span></div>
+      <div class="gwho">${avatar(r.user_id, 34)}<span>Ile dał <b>${esc(pname(r.user_id))}</b>?</span></div>
       <div class="gsl"><span class="gval" id="gV" style="background:${col(done ? guess : 50)}">${done ? guess : 50}</span><input type="range" min="0" max="100" value="${done ? guess : 50}" id="gR" ${done ? 'disabled' : ''} aria-label="Twoja odpowiedź"></div>
       ${done ? `<div class="gres"><em>Prawdziwa ocena</em>${badge(r.score, 'big')}<b>${pts ? '+' + pts + ' pkt' : 'Pudło'}</b></div>` : ''}
       <div class="blgf"><span>${done ? (diff === 0 ? 'Idealnie!' : `Różnica: ${diff}`) : 'Przesuń suwak'}</span><button type="button" class="btn-p" id="gN">${done ? (i + 1 < Q.length ? 'Dalej' : 'Wynik') : 'Sprawdź'}</button></div>`;
@@ -5478,7 +5478,7 @@ const KR_TPL = {
   country:{n:'Kraj wykonawcy', ps:[['c', 'country']], q:p => p.c === 'XX' ? 'Album wykonawcy spoza USA i Wielkiej Brytanii' : `Album wykonawcy z kraju: ${COUNTRY_N[p.c] || p.c}`,
     v:p => krAlbums().filter(a => { const c = (countryOf(a.artist) || '').split(',').filter(Boolean); return p.c === 'XX' ? c.length && !c.some(x => x === 'US' || x === 'GB') : c.includes(p.c); }).map(krA)},
   genre:{n:'Gatunek', ps:[['g', 'genre']], q:p => `Album z gatunku: ${p.g}`, v:p => krAlbums().filter(a => genresOf(a).includes(p.g)).map(krA)},
-  person:{n:'Osoba oceniła na…+', ps:[['u', 'person'], ['x', 'num', 85]], q:p => `Album, który ${pname(p.u)} ocenił(a) na ${p.x} lub więcej`,
+  person:{n:'Osoba oceniła na…+', ps:[['u', 'person'], ['x', 'num', 85]], q:p => `Album, który ${pname(p.u)} ocenił na ${p.x} lub więcej`,
     v:p => krAlbums().filter(a => (S.byAlbum.get(a.id) || []).some(r => r.user_id === p.u && r.score >= +p.x)).map(krA)},
   ep:{n:'EP-ka z roku', ps:[], q:() => `EP-ka z ${WRAP_YEAR}`, v:() => krAlbums().filter(a => a.type === 'EP').map(krA)},
   month:{n:'Premiera w miesiącu', ps:[['m', 'month']], q:p => `Album z premierą w miesiącu: ${MONTHS_FULL[+p.m]}`, v:p => krAlbums().filter(a => a.release_date && +String(a.release_date).slice(5, 7) === +p.m + 1).map(krA)},
@@ -5703,7 +5703,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v190'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v191'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
