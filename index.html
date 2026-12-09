@@ -2136,6 +2136,9 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-reveal]'); if(r){ e.preventDefault(); revealAotw(Number(r.dataset.reveal)); return; }
   if(e.target.closest('[data-revopen]')){ e.preventDefault(); toggleRevealOpen(); }
 });
+// Krillion: wyniki odświeżają się same co minutę i po powrocie do aplikacji (bez przeładowania strony)
+setInterval(() => { if(S.user && !document.hidden && route().page === 'krillion' && !document.querySelector('.blgbg')) viewKrillion(); }, 60000);
+document.addEventListener('visibilitychange', () => { if(S.user && !document.hidden && route().page === 'krillion' && !document.querySelector('.blgbg')) viewKrillion(); });
 // rozpiska, z czego wyszła szansa (na chwilę dla wszystkich - zmień na false, żeby wrócić do samego admina)
 const LIKE_EXPLAIN_ALL = true;
 function openLikeExplain(a){
@@ -5522,8 +5525,8 @@ function krCustom(p){
 }
 async function viewKrillion(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
-  app.innerHTML = '<div class="loading">Ładowanie…</div>';
-  const K = await krLoad(); if(route().page !== 'krillion') return;
+  if(!S.kr) app.innerHTML = '<div class="loading">Ładowanie…</div>';
+  const K = await krLoad(true); if(route().page !== 'krillion') return; // zawsze świeże wyniki z bazy
   const head = `<div class="y26"><a class="link small" href="#/gry">← Gry</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(44px,9vw,80px)">Nasz Krillion</div></section>`;
   if(K.err){ app.innerHTML = head + `<div class="card"><p>Brak tabel gry. Uruchom <b>update22.sql</b> w Supabase.</p><p class="muted small">${esc(errMsg(K.err))}</p></div></div>`; return; }
   const today = krDay(), D = K.days.get(today), mine = K.plays.find(x => x.day === today && x.user_id === S.user.id);
@@ -5724,7 +5727,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v196'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v197'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
