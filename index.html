@@ -1774,7 +1774,10 @@ async function loadData(light){
   refreshListening(); refreshMyNow();
   S.hist = null;
   if(h){ S.hist = new Map(); h.sort((x, y) => Number(x.id) - Number(y.id)).forEach(x => push(S.hist, Number(x.album_id) + '|' + x.user_id,
-    {old:x.old_score == null ? null : Number(x.old_score), score:Number(x.new_score), at:x.changed_at})); }
+    {old:x.old_score == null ? null : Number(x.old_score), score:Number(x.new_score), at:x.changed_at}));
+    // ocena usunięta i dodana od nowa: baza zapisuje to jako nową ocenę (bez starej), ale historia sprzed usunięcia zostaje -
+    // traktujemy to jako zmianę z ostatniej wcześniejszej oceny (działa też dla usunięć sprzed tej wersji)
+    for(const H of S.hist.values()) for(let k = 1; k < H.length; k++) if(H[k].old == null){ H[k].old = H[k - 1].score; H[k].re = true; } }
   S.weekly = w.map(x => ({...x, album_id:Number(x.album_id)}));
   if(!inc || S.hasRevOpen === undefined) S.hasRevOpen = S.noWeekly ? false : !(await sb.from('weekly_album').select('reveal_open').limit(1)).error; // update17.sql
   S.favs = f.map(x => ({...x, album_id:Number(x.album_id)}));
@@ -1786,6 +1789,9 @@ async function loadData(light){
   S.hasRel = a.length > 0 && 'release_date' in a[0]; // update9.sql uruchomiony
   S.hasGenre = a.length > 0 && 'genre' in a[0]; // update11.sql uruchomiony
   S.ratings = r.map(x => ({...x, album_id:Number(x.album_id), score:Number(x.score)}));
+  // ponownie dodana ocena: data dodania = data pierwszej oceny (żeby nie wyglądała na nową)
+  if(S.hist) for(const x of S.ratings){ const H = S.hist.get(x.album_id + '|' + x.user_id);
+    if(H && H.some(h => h.re) && (Date.parse(H[0].at) || 0) < (Date.parse(x.created_at) || 0)){ x._cr0 = x._cr0 || x.created_at; x.created_at = H[0].at; } }
   reindex(); S.loadedAt = Date.now(); if(!inc){ S.fullAt = S.loadedAt; if(S.allTr) S.allTr.full = 0; } // oceny piosenek odświeżają się same przy użyciu (allTrLoad)
   S.sync = {r:maxStr(r, 'updated_at'), a:a.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0), h:h ? h.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) : 0};
   // tracklisty: zostaw tylko album otwarty na ekranie (jego oceny piosenek odświeżą się osobno)
@@ -1989,7 +1995,7 @@ function notifPrefs(){ try { return {...NOTIF_DEF, ...(JSON.parse(localStorage.g
 function updKind(r, since = S.prevSeen){
   const h = S.hist && S.hist.get(r.album_id + '|' + r.user_id);
   if(Date.parse(r.created_at || 0) > since || (h && h.length && h[0].old == null && Date.parse(h[0].at) > since)) return 'nw';
-  if(h && h.some(x => x.old != null && Date.parse(x.at) > since)) return 'sc';
+  if(h && h.some(x => x.old != null && x.old !== x.score && Date.parse(x.at) > since)) return 'sc';
   return 'cm';
 }
 const notifOk = r => { const P = notifPrefs(); return P[updKind(r)]; };
@@ -1998,7 +2004,7 @@ function feedTime(r, P = notifPrefs()){
   const H = (S.hist && S.hist.get(r.album_id + '|' + r.user_id)) || [], upd = tsOf(r);
   let cr = Date.parse(r.created_at || 0) || 0; if(!cr && H.length && H[0].old == null) cr = Date.parse(H[0].at) || 0;
   const ev = []; if(cr) ev.push(['nw', cr]);
-  for(const h of H) if(h.old != null) ev.push(['sc', Date.parse(h.at) || 0]);
+  for(const h of H) if(h.old != null && h.old !== h.score) ev.push(['sc', Date.parse(h.at) || 0]);
   if(!ev.some(([, t]) => Math.abs(t - upd) < 10000)) ev.push([cr ? 'cm' : 'nw', upd]); // ostatnia zmiana bez oceny = recenzja
   return Math.max(0, ...ev.filter(([k]) => P[k]).map(([, t]) => t));
 }
@@ -5968,7 +5974,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v206'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v207'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
