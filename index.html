@@ -602,6 +602,7 @@ tr.cl:hover td{background:var(--soft)}
 .adres{margin:0 0 12px;padding:12px 14px;border-radius:14px;font-weight:800;font-size:16px}.adres.kyes{background:rgba(47,158,68,.35)}.adres.kno{background:rgba(224,87,58,.3)}
 .adres small{display:block;font-weight:600;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px}
 .krsug button small{color:rgba(255,255,255,.6)}
+.adcm{margin:12px 0 0;font-size:12.5px;color:rgba(255,255,255,.7);text-align:center}
 .adbt button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
 .blgend .btns button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
 .y26t .y26k{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ts);margin-bottom:auto}
@@ -5533,10 +5534,15 @@ const AD_MAX = 6;
 function adTarget(day){
   const key = 'oceny_ad2_' + S.user.id + '_' + day; let st = null; try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
   if(st && S.albums.has(st.id) && S.albums.get(st.id).year === WRAP_YEAR) return {key, st};
+  const id = adPick(day, S.adSalt || ''); if(id == null) return null;
+  return {key, st:{id, g:[], done:false, own:!!S.adSalt}};
+}
+// album dnia wyliczany z daty - ten sam dla wszystkich (salt tylko przy testowym losowaniu admina)
+function adPick(day, salt = ''){
   const C = [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !hiddenAlbum(a.id) && stats(a.id).n >= 3 && (!a.created_at || a.created_at.slice(0, 10) < day)).sort((x, y) => x.id - y.id);
   if(!C.length) return null;
-  let h = 7; for(const ch of 'albumdnia' + day + (S.adSalt || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return {key, st:{id:C[h % C.length].id, g:[], done:false}};
+  let h = 7; for(const ch of 'albumdnia' + day + salt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return C[h % C.length].id;
 }
 function adHints(a){
   const st = stats(a.id), top = (S.byAlbum.get(a.id) || []).slice().sort((x, y) => y.score - x.score)[0], cs = albumCountries(a).map(c => COUNTRY_N[c] || c);
@@ -5566,12 +5572,14 @@ function gameDaily(){
         <div class="adres ${won ? 'kyes' : 'kno'}">${won ? `Brawo! Zgadłeś w ${n}. próbie - ${AD_MAX + 1 - n} pkt` : 'Tym razem się nie udało - 0 pkt'}<small>Nowy album jutro.</small></div>` : ''}
       <div class="adh">${H.slice(0, shown).map(([k, v], j) => `<div><span>${j + 1}</span><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
       ${st.g.length ? `<div class="adg">${st.g.map(id => { const g = S.albums.get(id); if(!g) return ''; return `<div class="${id === A.id ? 'ok1' : ''}"><b>${esc(g.artist)} – ${esc(g.title)}</b><span>${id === A.id ? '<i class="ady">trafiony!</i>' : cmp(g)}</span></div>`; }).join('')}</div>` : ''}
-      ${over ? `<div class="btns adbt" style="justify-content:center;margin-top:14px"><button type="button" class="btn-p" id="adSh">Udostępnij wynik</button><button type="button" id="adC">Zamknij</button>${me().is_admin ? '<button type="button" id="adR">🎲 Inny album (test)</button>' : ''}</div>`
+      ${over ? `<div class="btns adbt" style="justify-content:center;margin-top:14px"><button type="button" class="btn-p" id="adSh">Udostępnij wynik</button><button type="button" id="adC">Zamknij</button>${me().is_admin ? '<button type="button" id="adR">🎲 Inny album (test)</button>' : ''}${me().is_admin && st.id !== adPick(day) ? '<button type="button" id="adW">↩ Zagraj we wspólny</button>' : ''}</div>
+        ${me().is_admin ? (() => { const w = S.albums.get(adPick(day)); return w ? `<p class="adcm">Admin: wspólny album na dziś to <b>${esc(w.artist)} – ${esc(w.title)}</b>${st.id === adPick(day) ? ' (grasz w niego)' : ' - Ty grasz w wylosowany testowo'}.</p>` : ''; })() : ''}`
         : `<input id="krI" autocomplete="off" placeholder="Wpisz wykonawcę albo tytuł…" aria-label="Twój strzał"><div class="krsug" id="krS"></div>
         <div class="blgf"><span>Po każdej pomyłce - kolejna podpowiedź.</span><button type="button" id="adP">Pomiń próbę</button></div>`}`;
     if(over){
       box.B.querySelector('#adC').onclick = box.close;
       const rr = box.B.querySelector('#adR'); if(rr) rr.onclick = () => { try { localStorage.removeItem(T.key); } catch(e){} S.adSalt = String(Math.random()); box.close(); gameDaily(); };
+      const rw = box.B.querySelector('#adW'); if(rw) rw.onclick = () => { try { localStorage.removeItem(T.key); } catch(e){} S.adSalt = ''; box.close(); gameDaily(); };
       const cells = st.g.map(id => id === A.id ? 1 : 0); while(cells.length < AD_MAX) cells.push(null);
       const ar = x => x ? '▲' : '▼', rowsD = st.g.map((id, j) => { const g = S.albums.get(id);
         if(!g) return {t:`${j + 1}. próba pominięta`, r:'–', v:0};
@@ -5960,7 +5968,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v205'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v206'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
