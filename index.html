@@ -5552,7 +5552,10 @@ function krPlay(D, mine){
       <input id="krI" autocomplete="off" placeholder="${q.kind === 'track' ? 'Wpisz tytuł utworu…' : q.kind === 'artist' ? 'Wpisz wykonawcę…' : 'Wpisz wykonawcę albo tytuł…'}" aria-label="Odpowiedź">
       <div class="krsug" id="krS"></div><div class="blgf"><span id="krL">${KR_T} s</span><button type="button" id="krP">Pomiń</button></div>`;
     const I = box.B.querySelector('#krI'), SG = box.B.querySelector('#krS');
-    const fill = () => { const t = norm(I.value); cur = t ? C.filter(x => norm(x.label).includes(t)).slice(0, 6) : [];
+    // podpowiedzi od 3 znaków; porównanie bez wielkości liter, ogonków, spacji i znaków typu * $ ! - itp.
+    const kn = v => norm(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/\$/g, 's').replace(/[^\p{L}\p{N}]+/gu, ''); // $ jak s (Ke$ha, A$AP)
+    C.forEach(x => { if(x._k == null) x._k = kn(x.label); });
+    const fill = () => { const t = kn(I.value); cur = t.length >= 3 ? C.filter(x => x._k.includes(t)).slice(0, 6) : [];
       SG.innerHTML = cur.map((x, k) => `<button type="button" data-k="${k}">${esc(x.label)}</button>`).join('');
       SG.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(cur[+b.dataset.k].id)); };
     I.oninput = fill; I.onkeydown = e => { if(e.key === 'Enter' && cur[0]){ e.preventDefault(); answer(cur[0].id); } };
@@ -5680,7 +5683,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v183'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v184'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
