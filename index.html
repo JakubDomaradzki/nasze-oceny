@@ -471,6 +471,23 @@ tr.cl:hover td{background:var(--soft)}
 .y26t.go:hover{transform:translateY(-2px)}
 .y26t.go:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .blgbg{align-items:center}
+.gq{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.gq b{display:block;font-size:17px;line-height:1.2}.gq small{color:rgba(255,255,255,.7);font-size:13px}
+.gwho{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:16px}
+.gsl{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.gsl input{flex:1;accent-color:#fff;padding:0;background:none;border:0}
+.gval{min-width:54px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
+.gres{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.gres em{flex:1;font-style:normal;color:rgba(255,255,255,.8)}
+.gcm{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.45;font-style:italic}
+.blgo.gpeople button{flex-direction:row;align-items:center;gap:8px;min-height:50px}
+.gask{margin:0 0 10px;font-weight:700}
+.gtr{display:grid;gap:6px}
+.gtr button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;text-align:left;white-space:normal;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;min-height:0}
+.gtr button span{color:rgba(255,255,255,.6);font-weight:700}
+.gtr button i{font-style:normal;font-weight:800}
+.gtr button.gy{background:#2f9e44;border-color:#2f9e44}.gtr button.gn{background:#e0573a;border-color:#e0573a}
+.gtr button:disabled:not(.gy):not(.gn){opacity:.55}
 .blgm{width:min(440px,94vw);max-height:94vh;overflow:auto;border-radius:24px;padding:18px;color:#fff;
   background:radial-gradient(90% 70% at 0% 0%,rgba(255,79,163,.5),transparent 60%),radial-gradient(80% 70% at 100% 100%,rgba(124,58,237,.55),transparent 62%),#0d0e12;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .blgh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -2435,7 +2452,7 @@ function setTheme(t){
 
 /* ---------- layout ---------- */
 const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj'}; // podstrony podświetlają swoją zakładkę
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -2513,7 +2530,7 @@ function render(){
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
   const V = {staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
-             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26}[page] || viewHome;
+             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
@@ -3692,7 +3709,7 @@ function viewPerson(id){
   app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats">${isMe ? `<a class="duelgo" href="#/gra" title="Pojedynek albumów - wybierz lepszy z pary" aria-label="Pojedynek albumów">${SWORDS}</a>` : ''}<button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats"><button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -5175,15 +5192,145 @@ function viewYear26(){
     ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
     ['🏆', 'Nagrody grupy', 'Rozczarowanie roku, najbardziej kontrowersyjna płyta, odkrycie roku i inne.', '', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
-    ...(me().is_admin ? [['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z tego roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed']] : [])]; // test: gra widoczna tylko dla admina
-  const blindOn = !!me().is_admin;
+    ...(gamesOn() ? [['🎮', 'Gry', 'Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek i ślepy test okładki.', 'games', '#ff4fa3', '#7c3aed']] : [])];
+  const blindOn = false;
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     ${wrapTeaserHtml(true)}
-    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const play = big === 'blind' && blindOn;
-      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? 'role="button" tabindex="0" id="blindGo"' : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Zagraj (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
-  const bgo = document.getElementById('blindGo'); if(bgo){ bgo.onclick = () => blindGame(); bgo.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); blindGame(); } }; }
+    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const play = big === 'games';
+      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? 'role="link" tabindex="0" data-go="#/gry"' : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
+      <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Wejdź (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
+  app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); location.hash = t.dataset.go; } }; });
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
+}
+/* ---------- Gry (w zakładce 2026) - na razie tylko admin (test) ---------- */
+const gamesOn = () => !!me().is_admin;
+function viewGames(){
+  if(!gamesOn()){ location.hash = '#/rok'; return; }
+  const G = [
+    ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', 'soon', '#22d3ee', '#6366f1', 'big'],
+    ['🎯', 'Zgadnij ocenę', 'Album i osoba - ile dał(a)? Im bliżej, tym więcej punktów.', 'guess', '#3fa64d', '#22d3ee'],
+    ['💬', 'Czyja to opinia?', 'Komentarz bez podpisu - zgadnij, kto go napisał.', 'who', '#f59e0b', '#ef4444'],
+    ['🎵', 'Najlepszy utwór', 'Który utwór z płyty grupa oceniła najwyżej?', 'track', '#8b5cf6', '#ec4899'],
+    ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
+    ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed']];
+  app.innerHTML = `<div class="y26"><a class="link small" href="#/rok">← ${WRAP_YEAR}</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Gry</div><div class="y26s">Kto zna nasz rok najlepiej?<br><span>Wszystko na płytach z ${WRAP_YEAR}</span></div></section>
+    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
+  const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame})[k]();
+  app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
+}
+const gMix = arr => { const x = arr.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+// wspólne okienko gier: tytuł, kolory tła, licznik; zwraca {B, SC, close}
+function gameBox(title, c1, c2){
+  const bg = document.createElement('div'); bg.className = 'modal-bg blgbg';
+  bg.innerHTML = `<div class="blgm" style="background:radial-gradient(90% 70% at 0% 0%,${c1}88,transparent 60%),radial-gradient(80% 70% at 100% 100%,${c2}8c,transparent 62%),#0d0e12" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="blgh"><b>${esc(title)}</b><span id="gS"></span><button type="button" class="blgx" aria-label="Zamknij">✕</button></div><div id="gB"></div></div>`;
+  document.body.appendChild(bg);
+  const k = e => { if(e.key === 'Escape') close(); };
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
+  document.addEventListener('keydown', k); bg.querySelector('.blgx').onclick = close;
+  return {B:bg.querySelector('#gB'), SC:bg.querySelector('#gS'), close};
+}
+function gameEnd(box, score, max, log, again){
+  const pct = max ? score / max : 0;
+  box.SC.innerHTML = '';
+  box.B.innerHTML = `<div class="blgend"><div class="blgbig">${score}<small>/${max}</small></div>
+    <p>${pct >= .8 ? 'Mistrz! Znasz naszą grupę na wylot.' : pct >= .55 ? 'Bardzo dobrze!' : pct >= .3 ? 'Nieźle, ale jest co poprawiać.' : 'Następnym razem pójdzie lepiej.'}</p>
+    <div class="blglog">${log.join('')}</div>
+    <div class="btns" style="justify-content:center"><button type="button" class="btn-p" id="gA">Zagraj jeszcze raz</button><button type="button" id="gC">Zamknij</button></div></div>`;
+  box.B.querySelector('#gA').onclick = () => { box.close(); again(); };
+  box.B.querySelector('#gC').onclick = box.close;
+  box.B.querySelectorAll('.blglog a').forEach(x => x.addEventListener('click', box.close));
+}
+// płyty z roku (bez singli i ukrytych); gdy za mało - wszystkie
+function gameAlbums(min){
+  const ok = a => a && !isSingle(a) && !hiddenAlbum(a.id);
+  const y = [...S.albums.values()].filter(a => ok(a) && a.year === WRAP_YEAR);
+  return y.length >= min ? y : [...S.albums.values()].filter(ok);
+}
+/* Zgadnij ocenę: suwak 0-100, 10 pkt za trafienie, -1 pkt za każde 2 punkty różnicy */
+function gameGuess(){
+  const ids = new Set(gameAlbums(6).map(a => a.id));
+  const pool = S.ratings.filter(r => r.user_id !== S.user.id && ids.has(r.album_id) && !isHidden(r) && S.profiles.has(r.user_id));
+  if(pool.length < 5) return toast('Za mało ocen do gry', true);
+  const Q = gMix(pool).slice(0, 10), box = gameBox('Zgadnij ocenę', '#3fa64d', '#22d3ee'), log = [];
+  let i = 0, score = 0;
+  const draw = (done, guess) => {
+    const r = Q[i], a = S.albums.get(r.album_id), diff = done ? Math.abs(Math.round(r.score) - guess) : 0, pts = Math.max(0, 10 - Math.floor(diff / 2));
+    box.SC.innerHTML = `${i + 1}/${Q.length} · <b>${score}</b> pkt`;
+    box.B.innerHTML = `<div class="gq">${coverHtml(a, 'c64')}<div><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></div></div>
+      <div class="gwho">${avatar(r.user_id, 34)}<span>Ile dał(a) <b>${esc(pname(r.user_id))}</b>?</span></div>
+      <div class="gsl"><span class="gval" id="gV" style="background:${col(done ? guess : 50)}">${done ? guess : 50}</span><input type="range" min="0" max="100" value="${done ? guess : 50}" id="gR" ${done ? 'disabled' : ''} aria-label="Twoja odpowiedź"></div>
+      ${done ? `<div class="gres"><em>Prawdziwa ocena</em>${badge(r.score, 'big')}<b>${pts ? '+' + pts + ' pkt' : 'Pudło'}</b></div>` : ''}
+      <div class="blgf"><span>${done ? (diff === 0 ? 'Idealnie!' : `Różnica: ${diff}`) : 'Przesuń suwak'}</span><button type="button" class="btn-p" id="gN">${done ? (i + 1 < Q.length ? 'Dalej' : 'Wynik') : 'Sprawdź'}</button></div>`;
+    const R = box.B.querySelector('#gR'), V = box.B.querySelector('#gV');
+    if(!done) R.oninput = () => { V.textContent = R.value; V.style.background = col(+R.value); };
+    box.B.querySelector('#gN').onclick = () => {
+      if(!done){ const g = +R.value, d = Math.abs(Math.round(r.score) - g), p = Math.max(0, 10 - Math.floor(d / 2)); score += p;
+        log.push(`<a href="#/album/${a.id}" class="${p >= 6 ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: ${num(r.score)} (Ty: ${g})</span><b>+${p}</b></a>`); draw(true, g); }
+      else { i++; i < Q.length ? draw(false) : gameEnd(box, score, Q.length * 10, log, gameGuess); }
+    };
+  };
+  draw(false);
+}
+/* Czyja to opinia?: komentarz bez autora, 4 osoby do wyboru */
+function gameWho(){
+  const ids = new Set(gameAlbums(6).map(a => a.id));
+  let pool = S.ratings.filter(r => r.user_id !== S.user.id && ids.has(r.album_id) && !isHidden(r) && S.profiles.has(r.user_id) && (r.comment || '').trim().length >= 12);
+  if(pool.length < 5) pool = S.ratings.filter(r => r.user_id !== S.user.id && S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)) && !isHidden(r) && S.profiles.has(r.user_id) && (r.comment || '').trim().length >= 12);
+  const people = [...S.profiles.keys()].filter(u => u !== S.user.id);
+  if(pool.length < 5 || people.length < 2) return toast('Za mało komentarzy do gry', true);
+  const Q = gMix(pool).slice(0, 10), box = gameBox('Czyja to opinia?', '#f59e0b', '#ef4444'), log = [];
+  let i = 0, score = 0;
+  const draw = pick => {
+    const r = Q[i], a = S.albums.get(r.album_id), done = pick != null;
+    if(!r._opts) r._opts = gMix([r.user_id, ...gMix(people.filter(u => u !== r.user_id)).slice(0, 3)]);
+    box.SC.innerHTML = `${i + 1}/${Q.length} · <b>${score}</b> pkt`;
+    box.B.innerHTML = `<div class="gq">${coverHtml(a, 'c64')}<div><b>${esc(a.title)}</b><small>${esc(a.artist)}${done ? ' · ocena ' + num(r.score) : ''}</small></div></div>
+      <blockquote class="gcm">„${esc(r.comment.trim())}”</blockquote>
+      <div class="blgo gpeople">${r._opts.map(u => `<button type="button" data-u="${esc(u)}" class="${done ? (u === r.user_id ? 'gy' : u === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}>${avatar(u, 28)}<b>${esc(pname(u))}</b></button>`).join('')}</div>
+      <div class="blgf"><span>${done ? (pick === r.user_id ? '+1 pkt' : 'Pudło') : 'Kto to napisał?'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < Q.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
+    box.B.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const ok = b.dataset.u === r.user_id; if(ok) score++;
+      log.push(`<a href="#/album/${a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: „${esc(r.comment.trim().slice(0, 40))}${r.comment.trim().length > 40 ? '…' : ''}”</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(b.dataset.u); });
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < Q.length ? draw(null) : gameEnd(box, score, Q.length, log, gameWho); };
+  };
+  draw(null);
+}
+/* Najlepszy utwór: który utwór z płyty grupa oceniła najwyżej (średnia z min. 2 ocen) */
+async function gameTrack(){
+  const box = gameBox('Najlepszy utwór', '#8b5cf6', '#ec4899');
+  box.B.innerHTML = '<div class="muted" style="padding:40px 0;text-align:center;color:rgba(255,255,255,.7)">Wczytuję oceny piosenek…</div>';
+  const albums = gameAlbums(6), ids = albums.map(a => a.id), tr = [], tt = [];
+  try {
+    for(let k = 0; k < ids.length; k += 40){ const chunk = ids.slice(k, k + 40);
+      const a1 = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score,user_id').in('album_id', chunk).not('score', 'is', null).order('album_id').order('position'));
+      const a2 = await fetchPaged(() => sb.from('tracks').select('album_id,position,title').in('album_id', chunk).order('album_id').order('position'));
+      if(a1.error || a2.error) throw a1.error || a2.error; tr.push(...a1.data); tt.push(...a2.data); }
+  } catch(e){ box.close(); return toast('Nie udało się wczytać piosenek: ' + errMsg(e), true); }
+  const title = new Map(tt.map(t => [t.album_id + '|' + t.position, t.title]));
+  const by = new Map(); for(const r of tr){ if(r.score == null) continue; const key = r.album_id + '|' + r.position; if(!by.has(key)) by.set(key, []); by.get(key).push(Number(r.score)); }
+  const Q = [];
+  for(const a of albums){
+    const T = []; for(const [key, sc] of by){ const [aid, pos] = key.split('|'); if(+aid !== a.id || sc.length < 2) continue;
+      T.push({pos:+pos, t:title.get(key) || 'Utwór ' + pos, avg:sc.reduce((x, y) => x + y, 0) / sc.length, n:sc.length}); }
+    if(T.length < 4) continue; T.sort((x, y) => y.avg - x.avg);
+    if(T[0].avg - T[1].avg < 0.01) continue; // remis na szczycie - pomijamy
+    Q.push({a, best:T[0], opts:gMix([T[0], ...gMix(T.slice(1)).slice(0, 3)])});
+  }
+  if(Q.length < 3){ box.close(); return toast('Za mało ocenionych piosenek (trzeba min. 2 ocen na utwór)', true); }
+  const G = gMix(Q).slice(0, 8), log = []; let i = 0, score = 0;
+  const draw = pick => {
+    const q = G[i], done = pick != null;
+    box.SC.innerHTML = `${i + 1}/${G.length} · <b>${score}</b> pkt`;
+    box.B.innerHTML = `<div class="gq">${coverHtml(q.a, 'c64')}<div><b>${esc(q.a.title)}</b><small>${esc(q.a.artist)}</small></div></div>
+      <p class="gask">Który utwór grupa oceniła najwyżej?</p>
+      <div class="gtr">${q.opts.map(o => `<button type="button" data-p="${o.pos}" class="${done ? (o.pos === q.best.pos ? 'gy' : o.pos === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}><span>${o.pos}.</span><b>${esc(o.t)}</b>${done ? `<i>${avgN(o.avg)}</i>` : ''}</button>`).join('')}</div>
+      <div class="blgf"><span>${done ? (pick === q.best.pos ? '+1 pkt' : 'Pudło') : 'Wybierz utwór'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < G.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
+    box.B.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const ok = +b.dataset.p === q.best.pos; if(ok) score++;
+      log.push(`<a href="#/album/${q.a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(q.a, 'c40')}<span>${esc(q.best.t)} (${avgN(q.best.avg)})</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(+b.dataset.p); });
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < G.length ? draw(null) : gameEnd(box, score, G.length, log, gameTrack); };
+  };
+  draw(null);
 }
 /* ---------- Ślepy test okładki: rozmyta okładka płyty z roku, 4 odpowiedzi, odsłanianie kosztuje punkty ---------- */
 function blindGame(){
@@ -5233,7 +5380,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v176'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v178'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
