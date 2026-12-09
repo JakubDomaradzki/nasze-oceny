@@ -1425,6 +1425,8 @@ a.ps-row[href]:hover{background:var(--soft)}
 .rec .why .fan{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-left:4px}
 .rec .why .soon{color:var(--g);font-weight:700}
 .nsec{font-size:15px;margin:6px 0 10px}
+.calour{box-shadow:inset 3px 0 0 var(--accent)}
+.calnew{font-weight:800;color:var(--accent)!important}
 .nsec+.list{margin-bottom:22px}
 .cdown{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);line-height:1}
 .cdown b{font-size:20px;font-weight:800}
@@ -2837,7 +2839,8 @@ function listHtml(list, mvs){
 /* ---------- views ---------- */
 const secTabs = (cur, items) => `<div class="chips" style="margin-bottom:18px">${items.map(([k, l, h]) => `<a class="chip ${cur === k ? 'on' : ''}" href="${h}">${l}</a>`).join('')}</div>`;
 const rankTabs = cur => secTabs(cur, [['ranking','Wszech czasów','#/ranking'],['lata','Według lat','#/lata']]);
-const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie'],['nowosci','Nowości','#/odkrywaj/nowosci']]);
+const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie'],['nowosci','Nowości','#/odkrywaj/nowosci'],
+  ...(me() && me().is_admin ? [['kalendarz','Kalendarz','#/odkrywaj/kalendarz']] : [])]); // kalendarz premier - na razie tylko admin
 const addTabs = cur => secTabs(cur, [['jeden','Jeden album','#/dodaj'],['dyskografia','Cała dyskografia','#/dodaj/dyskografia'],['popularne','Popularne teraz','#/dodaj/popularne'],['import','Import ocen','#/import']]);
 function blindNote(){
   if(!blindOn()) return '';
@@ -5974,7 +5977,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v207'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v208'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6622,6 +6625,7 @@ function recommend(kind){
   return {myAvg, items:items.sort((x, y) => y.pred - x.pred || y.fans.length - x.fans.length)};
 }
 function viewDiscover(arg){
+  if(arg === 'kalendarz' && me().is_admin) return viewCalendar(discTabs(arg));
   if(arg !== 'nowosci' && arg !== 'dla-ciebie') return viewRandom();
   (arg === 'nowosci' ? viewNews : viewRecs)(discTabs(arg));
 }
@@ -6765,6 +6769,128 @@ function viewNews(tabs){
   draw();
   // bez zapisanych wyników - sprawdź od razu, bez klikania
   if(!D && !N.busy && newsArtists(N.scope).length) run();
+}
+/* ---------- kalendarz premier (Wikipedia „List of 20XX albums” + okładki z Deezera) ---------- */
+const MONTHS_EN = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const CAL_TTL = 6 * 3600e3;
+// tabele z Wikipedii: kolumny rozpoznawane po nagłówkach, rowspan (wspólna data dla kilku płyt) rozwijany do siatki
+function wikiAlbums(html, year){
+  const doc = new DOMParser().parseFromString(html, 'text/html'), out = [];
+  const txt = el => { if(!el) return ''; const c = el.cloneNode(true); c.querySelectorAll('sup, .reference, .sortkey, style, .mw-ref, .noprint').forEach(x => x.remove());
+    c.querySelectorAll('br').forEach(b => b.replaceWith(' ')); return c.textContent.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); };
+  const monthOf = t => { const m = String(t || '').toLowerCase().match(new RegExp('\\b(' + MONTHS_EN.join('|') + ')\\b')); return m ? MONTHS_EN.indexOf(m[1]) + 1 : 0; };
+  for(const t of doc.querySelectorAll('table.wikitable')){
+    const trs = [...t.querySelectorAll('tr')], grid = [];
+    trs.forEach((tr, ri) => { grid[ri] = grid[ri] || []; let ci = 0;
+      for(const cell of tr.children){ while(grid[ri][ci]) ci++; const rs = Math.min(+cell.getAttribute('rowspan') || 1, 200), cs = Math.min(+cell.getAttribute('colspan') || 1, 20);
+        for(let r = 0; r < rs; r++) for(let c = 0; c < cs; c++) (grid[ri + r] = grid[ri + r] || [])[ci + c] = cell;
+        ci += cs; } });
+    const hi = trs.findIndex(tr => [...tr.children].every(c => c.tagName === 'TH') && /artist/i.test(tr.textContent));
+    if(hi < 0) continue;
+    const H = grid[hi].map(c => txt(c).toLowerCase()), col = re => H.findIndex(h => re.test(h));
+    const cD = col(/date/), cA = col(/artist/), cT = col(/album|title/), cG = col(/genre/), cL = col(/label/);
+    if(cA < 0 || cT < 0) continue;
+    const capM = monthOf(txt(t.querySelector('caption')) || txt(t.previousElementSibling));
+    for(let ri = hi + 1; ri < trs.length; ri++){
+      const g = grid[ri]; if(!g || g === grid[hi]) continue;
+      if([...trs[ri].children].every(c => c.tagName === 'TH') && /artist/i.test(trs[ri].textContent)) continue; // powtórzony nagłówek
+      const artist = txt(g[cA]), title = txt(g[cT]); if(!artist || !title || g[cA] === g[cT]) continue;
+      const dt = cD >= 0 ? txt(g[cD]) : '', m = monthOf(dt) || (cD >= 0 ? capM : 0), dm = dt.match(/\b(\d{1,2})\b/), day = m && dm ? +dm[1] : 0;
+      const date = m && day ? `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}` : null;
+      out.push({artist, title, genre:cG >= 0 ? txt(g[cG]) : '', label:cL >= 0 ? txt(g[cL]) : '', date, month:m ? `${year}-${String(m).padStart(2, '0')}` : null, year});
+    }
+  }
+  return out;
+}
+async function fetchCalendar(){
+  const y = new Date().getFullYear(), res = {items:[], pages:[], at:Date.now()};
+  for(const Y of [y, y + 1]){
+    try {
+      const r = await fetch(`https://en.wikipedia.org/w/api.php?action=parse&page=List_of_${Y}_albums&prop=text&redirects=1&format=json&formatversion=2&origin=*`);
+      const j = await r.json(); if(!j.parse || !j.parse.text){ res.pages.push({Y, n:0}); continue; }
+      const its = wikiAlbums(j.parse.text, Y); res.pages.push({Y, n:its.length}); res.items.push(...its);
+    } catch(e){ console.warn('kalendarz', Y, e); res.pages.push({Y, n:0, err:true}); }
+  }
+  const seen = new Set(); res.items = res.items.filter(it => { const k = simp(it.artist) + '|' + simp(it.title) + '|' + (it.date || it.month || ''); if(seen.has(k)) return false; seen.add(k); return true; });
+  return res;
+}
+const calTba = it => /^(tba|tbd|untitled)/i.test(it.title);
+function calFans(){
+  const m = new Map();
+  for(const r of visRatings()){ const a = S.albums.get(r.album_id); if(!a) continue;
+    for(const p of artistParts(a.artist)){ const k = simp(p); if(!k) continue; (m.get(k) || m.set(k, new Set()).get(k)).add(r.user_id); } }
+  return it => { const u = new Set(); for(const p of artistParts(it.artist)) for(const x of m.get(simp(p)) || []) u.add(x); return [...u]; };
+}
+function viewCalendar(tabs){
+  const C = S.cal || (S.cal = {only:false, busy:false, data:null, cov:{}});
+  if(!C.data){ try { const c = JSON.parse(localStorage.getItem('oceny_cal') || 'null'); if(c && Date.now() - c.at < CAL_TTL) C.data = c; } catch(e){} }
+  try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
+  app.innerHTML = `<h1>Odkrywaj</h1><p class="sub">Kalendarz premier - zapowiedziane płyty, także wykonawców, których jeszcze nie słuchacie.</p>${tabs}
+    <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
+      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>↻ Odśwież</button></div>
+    <div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
+  const ckey = it => simp(it.artist) + '|' + simp(it.title);
+  const draw = () => {
+    const box = document.getElementById('clist'), st = document.getElementById('cst'), D = C.data; if(!box) return;
+    if(!D){ box.innerHTML = C.busy ? '<div class="card empty">Pobieram kalendarz z Wikipedii…</div>' : '<div class="card empty">Brak danych - kliknij „Odśwież”.</div>'; return; }
+    const fans = calFans(), d0 = new Date(); d0.setHours(0, 0, 0, 0); const today = d0.getTime(), from = today - 7 * 864e5;
+    const ym = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0');
+    let L = D.items.map((it, i) => ({...it, i, ts:it.date ? Date.parse(it.date + 'T12:00:00') : null, fans:fans(it)}))
+      .filter(it => it.ts ? it.ts >= from : it.month ? it.month >= ym : true);
+    if(C.only) L = L.filter(it => it.fans.length);
+    st.textContent = `Źródło: Wikipedia (${D.pages.map(p => `List of ${p.Y} albums: ${p.err ? 'błąd' : p.n}`).join(', ')}) · ${timeAgo(new Date(D.at).toISOString())}`;
+    // grupy: tygodnie (od poniedziałku), potem miesiące bez dnia, na końcu bez daty
+    const wk = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
+    const cw = wk(today), G = new Map();
+    for(const it of L.filter(x => x.ts).sort((a, b) => a.ts - b.ts || (b.fans.length - a.fans.length))){ const k = 'w' + wk(it.ts); (G.get(k) || G.set(k, []).get(k)).push(it); }
+    for(const it of L.filter(x => !x.ts && x.month).sort((a, b) => a.month.localeCompare(b.month))){ const k = 'm' + it.month; (G.get(k) || G.set(k, []).get(k)).push(it); }
+    const nd = L.filter(x => !x.ts && !x.month); if(nd.length) G.set('x', nd.sort((a, b) => b.fans.length - a.fans.length));
+    const head = k => { if(k === 'x') return 'Bez daty';
+      if(k[0] === 'm'){ const [Y, M] = k.slice(1).split('-'); return new Date(+Y, +M - 1, 1).toLocaleDateString('pl-PL', {month:'long', year:'numeric'}) + ' - dzień nieznany'; }
+      const w = +k.slice(1), e = new Date(w + 6 * 864e5), f = d => new Date(d).toLocaleDateString('pl-PL', {day:'numeric', month:'short', ...(new Date(d).getFullYear() !== d0.getFullYear() ? {year:'numeric'} : {})});
+      return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w) + ' – ' + f(e); };
+    const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
+      return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:cv && cv.t}, 'c56')}
+        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre) : ''}</span>
+          <small class="why">${it.ts ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : ''}${it.label ? `${it.ts ? ' · ' : ''}${esc(it.label)}` : ''}${it.fans.length ? ' · słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''}</small>
+          ${calTba(it) ? '' : `<div class="btns">${a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}<button type="button" class="sm ${lis ? 'btn-on' : ''}" data-cl="${it.i}">${lis ? '✓ Do posłuchania' : '+ Do posłuchania'}</button></div>`}</div>
+        <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
+    box.innerHTML = L.length ? [...G].map(([k, arr]) => `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`).join('')
+      : `<div class="card empty">${C.only ? 'Brak zapowiedzi Waszych wykonawców.' : 'Brak zapowiedzi.'}</div>`;
+    const item = i => { const it = D.items[+i], cv = C.cov[ckey(it)] || {};
+      return {artist:it.artist, title:it.title, year:it.year, type:'LP', cover:cv.c || '', date:it.date || null}; };
+    box.querySelectorAll('[data-ca]').forEach(b => b.onclick = async () => { b.disabled = true; const a = await addFromDz(item(b.dataset.ca)); if(a){ toast('Dodano „' + a.title + '”'); draw(); } else b.disabled = false; });
+    box.querySelectorAll('[data-cl]').forEach(b => b.onclick = async () => { b.disabled = true; const a = await addFromDz(item(b.dataset.cl)); if(!a){ b.disabled = false; return; }
+      if(await (inListen(a.id) ? removeListen(a.id) : addListen(a.id))) toast(inListen(a.id) ? 'Dodano do listy do posłuchania' : 'Usunięto z listy do posłuchania'); draw(); });
+    covers(L.filter(it => !calTba(it) && !(C.cov[ckey(it)]) && !findAlbum(it.artist, it.title)).slice(0, 40));
+  };
+  // okładki z Deezera dla widocznych pozycji (zapamiętywane; brak = pusty wpis, żeby nie pytać ciągle)
+  let cbusy = false;
+  const covers = async list => {
+    if(cbusy || !list.length) return; cbusy = true; let got = 0;
+    for(const it of list){
+      if(route().arg !== 'kalendarz') break;
+      try { const d = await dzGet('https://api.deezer.com/search/album?limit=5&output=jsonp&q=' + encodeURIComponent(`artist:"${it.artist}" album:"${it.title}"`));
+        const hit = ((d && d.data) || []).find(x => simp(x.title).includes(simp(cleanT(it.title))) || simp(cleanT(it.title)).includes(simp(x.title)));
+        C.cov[ckey(it)] = hit ? {c:hit.cover_xl || hit.cover_big || '', t:hit.cover_medium || hit.cover_xl || ''} : {n:Date.now()};
+        if(hit){ got++;
+          const r = document.querySelector(`[data-ck="${CSS.escape(ckey(it))}"]`); if(r){ const f = r.firstElementChild; const t = document.createElement('div'); t.innerHTML = coverHtml({title:it.title, cover_url:C.cov[ckey(it)].t}, 'c56'); f.replaceWith(t.firstElementChild); } }
+      } catch(e){ C.cov[ckey(it)] = {n:Date.now()}; }
+    }
+    try { localStorage.setItem('oceny_calcov', JSON.stringify(C.cov)); } catch(e){}
+    cbusy = false;
+  };
+  const run = async () => {
+    if(C.busy) return; C.busy = true; draw(); const b = document.getElementById('cref'); if(b) b.disabled = true;
+    const res = await fetchCalendar(); C.busy = false;
+    if(res.items.length){ C.data = res; try { localStorage.setItem('oceny_cal', JSON.stringify(res)); } catch(e){} }
+    else toast('Nie udało się pobrać kalendarza z Wikipedii', true);
+    if(route().page === 'odkrywaj' && route().arg === 'kalendarz') render();
+  };
+  bindSeg('cscope', v => { C.only = v === 'our'; draw(); });
+  document.getElementById('cref').onclick = run;
+  draw();
+  if(!C.data && !C.busy) run();
 }
 const daysTo = ts => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return Math.max(0, Math.round((new Date(ts).setHours(0, 0, 0, 0) - d0) / 864e5)); };
 // karta na stronie głównej: najbliższe premiery z ostatniego sprawdzenia nowości (nic nie pobiera sama)
