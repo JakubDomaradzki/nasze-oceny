@@ -5320,7 +5320,8 @@ async function makeKrImage(D, mine){
   const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
   const logo = await safeCover(new URL('icon-192.png', location.href).href);
-  const A = mine.answers || [], W = 1080, P = 64, rowH = 168, top = 400, H = top + D.questions.length * rowH + 130;
+  const A = mine.answers || [], Q = D.questions, n = Q.length, W = 1080, P = 64, base = 860, maxH = 420, legH = 68;
+  const H = base + 80 + n * legH + 120;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
   ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, 0, W, H);
   const blob = (x, y, r, col) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
@@ -5329,23 +5330,22 @@ async function makeKrImage(D, mine){
   ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `600 32px ${F}`; ctx.fillText(pname(S.user.id) + ' · ' + new Date(D.day + 'T12:00:00').toLocaleDateString('pl-PL'), P, P + 32);
   ctx.fillStyle = '#fff'; ctx.font = `800 92px ${F}`; ctx.fillText('Nasz Krillion', P, P + 140);
   ctx.font = `800 150px ${F}`; const sc = String(mine.score || 0), sw = ctx.measureText(sc).width; ctx.fillText(sc, P, P + 300);
-  ctx.font = `800 60px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + D.questions.length * 100 + ' pkt', P + sw + 14, P + 300);
-  D.questions.forEach((q, i) => {
-    const y = top + i * rowH, a = A[i] || {}, pts = a.pts || 0, v = pts / 100;
-    // pasek wypełniony proporcjonalnie do punktów (100 = cała szerokość), jak w grze
-    const rw = W - 2 * P, rh = rowH - 18;
-    ctx.fillStyle = a.id && !pts ? 'rgba(224,87,58,.32)' : 'rgba(255,255,255,.08)'; rrect(ctx, P, y, rw, rh, 22); ctx.fill();
-    if(pts){ ctx.save(); rrect(ctx, P, y, rw, rh, 22); ctx.clip();
-      const g = ctx.createLinearGradient(P, 0, P + rw, 0); g.addColorStop(0, 'rgba(34,211,238,.75)'); g.addColorStop(1, 'rgba(163,230,53,.8)');
-      ctx.fillStyle = g; ctx.fillRect(P, y, rw * Math.min(1, v), rh); ctx.restore(); }
-    ctx.fillStyle = '#fff'; ctx.font = `800 42px ${F}`; ctx.textAlign = 'right'; ctx.fillText(pts ? '+' + pts : '✕', W - P - 28, y + rh / 2 + 15); ctx.textAlign = 'left';
-    const bx = W - P - 150;
-    const tw = bx - P - 52;
-    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `600 27px ${F}`; ctx.fillText(wrapLines(ctx, (i + 1) + '. ' + q.q, tw, 1)[0] || '', P + 28, y + 54);
-    ctx.fillStyle = a.id ? '#fff' : 'rgba(255,255,255,.5)'; ctx.font = `${a.id ? 800 : 600} 36px ${F}`;
+  ctx.font = `800 60px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + n * 100 + ' pkt', P + sw + 14, P + 300);
+  // kolumny: wysokość = punkty (100 = pełna), przy 0 pkt bez paska
+  const gap = 24, cw = (W - 2 * P - gap * (n - 1)) / n;
+  Q.forEach((q, i) => { const cx = P + i * (cw + gap), pts = (A[i] && A[i].pts) || 0, h = maxH * Math.min(1, pts / 100);
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; rrect(ctx, cx, base - maxH, cw, maxH, 18); ctx.fill();
+    if(pts){ const g = ctx.createLinearGradient(0, base, 0, base - h); g.addColorStop(0, 'rgba(34,211,238,.85)'); g.addColorStop(1, 'rgba(163,230,53,.9)');
+      ctx.fillStyle = g; rrect(ctx, cx, base - h, cw, h, Math.min(18, h / 2)); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `800 44px ${F}`; ctx.fillText(pts ? '+' + pts : '✕', cx + cw / 2, base - h - 16);
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `800 30px ${F}`; ctx.fillText(String(i + 1), cx + cw / 2, base + 44); ctx.textAlign = 'left'; });
+  // legenda: numer, Twoja odpowiedź, pytanie
+  Q.forEach((q, i) => { const y = base + 80 + i * legH, a = A[i] || {};
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; rrect(ctx, P, y, W - 2 * P, legH - 10, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = `800 24px ${F}`; ctx.fillText(String(i + 1), P + 18, y + 38);
     const lab = a.id ? ((q.answers.find(x => x.id === a.id) || {}).label || a.label || '?') : 'brak odpowiedzi';
-    ctx.fillText(wrapLines(ctx, lab, tw, 1)[0] || '', P + 28, y + 108);
-  });
+    ctx.fillStyle = a.id ? '#fff' : 'rgba(255,255,255,.5)'; ctx.font = `700 25px ${F}`; ctx.fillText(wrapLines(ctx, lab, 330, 1)[0] || '', P + 52, y + 38);
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = `600 22px ${F}`; ctx.fillText(wrapLines(ctx, q.q, W - 2 * P - 420, 1)[0] || '', P + 400, y + 37); });
   if(logo) ctx.drawImage(logo, P, H - P - 52, 52, 52);
   ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry ' + WRAP_YEAR, P + (logo ? 68 : 0), H - P - 16);
   return new Promise(res => c.toBlob(b => res({blob:b}), 'image/png'));
@@ -5706,7 +5706,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v192'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v193'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
