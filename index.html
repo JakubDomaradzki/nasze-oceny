@@ -582,6 +582,27 @@ tr.cl:hover td{background:var(--soft)}
 .blglog>div span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blglog>div{color:#fff}.blglog>div.gy b{color:#6ee07a}.blglog>div.gn b{color:#ff8a70}
 .blgend .btns{flex-wrap:wrap}
+.hlc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.08)}
+.hlc b{display:block;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hlc small{color:rgba(255,255,255,.7);font-size:13px}
+.hlc>div{min-width:0}.hls{text-align:center;min-width:64px}.hls b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}.hls small{display:block;font-size:11.5px}
+.hlvs{text-align:center;font-size:13px;color:rgba(255,255,255,.75);margin:10px 0}
+.blgo.hlb{margin-top:12px}.blgo.hlb button{align-items:center;justify-content:center;min-height:52px}.blgo.hlb button b{font-size:16px}
+.tsl{display:grid;gap:6px;margin-bottom:12px}
+.tsr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.08)}
+.tsr>div{min-width:0}.tsr b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsr small{font-size:12px;color:rgba(255,255,255,.7)}
+.adh{display:grid;gap:6px;margin-bottom:10px}
+.adh>div{display:grid;grid-template-columns:22px 108px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
+.adh span{font-weight:800;color:rgba(255,255,255,.55)}.adh small{color:rgba(255,255,255,.65);font-size:12.5px}.adh b{min-width:0;overflow-wrap:anywhere}
+.adg{display:grid;gap:6px;margin-bottom:10px}
+.adg>div{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.adg>div.ok1{border-color:#2f9e44;background:rgba(47,158,68,.25)}
+.adg b{display:block;font-size:13.5px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adg span{display:flex;flex-wrap:wrap;gap:5px}.adg i,.adres i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.ady{background:#2f9e44;color:#fff}.adn{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+.adres{margin:0 0 12px;padding:12px 14px;border-radius:14px;font-weight:800;font-size:16px}.adres.kyes{background:rgba(47,158,68,.35)}.adres.kno{background:rgba(224,87,58,.3)}
+.adres small{display:block;font-weight:600;font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px}
+.krsug button small{color:rgba(255,255,255,.6)}
+.adbt button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
 .blgend .btns button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
 .y26t .y26k{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ts);margin-bottom:auto}
 /* Wrapped w zakładce: w jasnym motywie jasny */
@@ -5337,10 +5358,14 @@ function viewGames(){
     ['🎵', 'Najlepszy utwór', 'Który utwór z płyty grupa oceniła najwyżej?', 'track', '#8b5cf6', '#ec4899'],
     ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
     ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed']];
+  // nowe gry w testach - widzi je tylko admin
+  if(me().is_admin) G.push(['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316', '', 1],
+    ['🕵️', 'Czyj to gust?', 'Pięć ocen jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1', '', 1],
+    ['💿', 'Album dnia', 'Jeden album na dzień, 6 prób. Po każdej pomyłce nowa podpowiedź.', 'daily', '#eab308', '#db2777', '', 1]);
   app.innerHTML = `<div class="y26"><a class="link small" href="#/rok">← ${WRAP_YEAR}</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Gry</div><div class="y26s">Kto zna nasz rok najlepiej?<br><span>Wszystko na płytach z ${WRAP_YEAR}</span></div></section>
-    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
-      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
-  const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame})[k]();
+    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
+  const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame, hl:gameHL, taste:gameTaste, daily:gameDaily})[k]();
   app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
 }
 const gMix = arr => { const x = arr.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -5374,7 +5399,7 @@ async function makeGameImage(o){
   const sy = rows.length ? P + 270 : 590;
   ctx.font = `800 ${rows.length ? 150 : 260}px ${F}`; ctx.fillStyle = '#fff'; const sw = ctx.measureText(String(o.score)).width;
   ctx.fillText(String(o.score), P, sy);
-  ctx.font = `800 ${rows.length ? 60 : 90}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('/' + o.max, P + sw + 12, sy);
+  ctx.font = `800 ${rows.length ? 60 : 90}px ${F}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText(o.max == null ? ' z rzędu' : '/' + o.max, P + sw + 12, sy);
   // kwadraciki (przy liście rund - małe, obok wyniku)
   const n = o.cells.length, gap = rows.length ? 8 : 14, area = rows.length ? W - P - (P + sw + 230) : W - 2 * P;
   const size = Math.min(rows.length ? 44 : 120, (area - gap * (n - 1)) / n), y0 = rows.length ? sy - size - 10 : 680, x0 = rows.length ? W - P - (n * size + (n - 1) * gap) : P;
@@ -5427,15 +5452,124 @@ async function makeKrImage(D, mine){
 }
 const gameShare = o => openShareImg(() => makeGameImage(o), `${o.title} - ${pname(S.user.id)}`, `${o.title}: ${o.score}/${o.max}`, 'Udostępnij wynik');
 function gameEnd(box, score, max, log, again, img){
-  const pct = max ? score / max : 0;
+  const pct = max ? score / max : score >= 10 ? .9 : score >= 6 ? .6 : score >= 3 ? .35 : 0; // max = null: seria (bez limitu)
   box.SC.innerHTML = '';
-  box.B.innerHTML = `<div class="blgend"><div class="blgbig">${score}<small>/${max}</small></div>
+  box.B.innerHTML = `<div class="blgend"><div class="blgbig">${score}<small${max == null ? ' style="margin-left:10px;letter-spacing:0"' : ''}>${max == null ? 'z rzędu' : '/' + max}</small></div>
     <p>${pct >= .8 ? 'Mistrz! Znasz naszą grupę na wylot.' : pct >= .55 ? 'Bardzo dobrze!' : pct >= .3 ? 'Nieźle, ale jest co poprawiać.' : 'Następnym razem pójdzie lepiej.'}</p>
     <div class="blglog">${log.join('')}</div>
     <div class="btns" style="justify-content:center"><button type="button" class="btn-p" id="gA">Zagraj jeszcze raz</button>${img ? '<button type="button" id="gSh">Udostępnij wynik</button>' : ''}<button type="button" id="gC">Zamknij</button></div></div>`;
   box.B.querySelector('#gA').onclick = () => { box.close(); again(); };
   const sh = box.B.querySelector('#gSh'); if(sh) sh.onclick = () => gameShare({...img, score, max});
   box.B.querySelector('#gC').onclick = box.close;
+}
+/* ---------- gry testowe (na razie widzi je tylko admin) ---------- */
+// Wyżej czy niżej: średnia grupy następnego albumu - wyższa czy niższa? Gra trwa do pierwszej pomyłki
+function gameHL(){
+  const pool = gMix(gameAlbums(10).filter(a => stats(a.id).n >= 2));
+  if(pool.length < 4) return toast('Za mało ocenionych albumów do gry', true);
+  const box = gameBox('Wyżej czy niżej', '#06b6d4', '#f97316'), log = [], cells = [], rows = [];
+  let L = pool.shift(), score = 0;
+  const card = (a, show) => { const st = stats(a.id); return `<div class="hlc">${coverHtml(a, 'c64')}<div><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></div>
+    <span class="hls">${show ? `<b>${avgN(st.avg)}</b><small>${ocen(st.n)}</small>` : '<b>?</b>'}</span></div>`; };
+  const draw = pick => {
+    if(!pool.length) pool.push(...gMix(gameAlbums(10).filter(a => stats(a.id).n >= 2 && a.id !== L.id)));
+    const R = pool[0], la = stats(L.id).avg, ra = stats(R.id).avg, done = pick != null;
+    const ok = done && (Math.abs(ra - la) < 1e-9 || (pick === 'up') === (ra > la));
+    box.SC.innerHTML = `seria: <b>${score}</b>`;
+    box.B.innerHTML = `${card(L, true)}<div class="hlvs">Średnia grupy tego albumu jest…</div>${card(R, done)}
+      <div class="blgo hlb">${done ? '' : `<button type="button" data-hl="up"><b>▲ Wyższa</b></button><button type="button" data-hl="dn"><b>▼ Niższa</b></button>`}</div>
+      <div class="blgf"><span>${done ? (ok ? 'Dobrze! +1' : `Pudło - ${avgN(ra)} vs ${avgN(la)}`) : 'Wyższa czy niższa niż ' + avgN(la) + '?'}</span>${done ? `<button type="button" class="btn-p" id="gN">${ok ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
+    box.B.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { const up = b.dataset.hl === 'up', good = Math.abs(ra - la) < 1e-9 || up === (ra > la);
+      if(good) score++; cells.push(good ? 1 : 0); rows.push({t:`${R.artist} – ${R.title}: ${avgN(ra)} (${up ? '▲' : '▼'} od ${avgN(la)})`, r:good ? '+1' : '✕', v:good ? 1 : 0});
+      log.push(`<div class="${good ? 'gy' : 'gn'}">${coverHtml(R, 'c40')}<span>${esc(R.title)} · ${avgN(ra)}</span><b>${good ? '+1' : '✕'}</b></div>`); draw(b.dataset.hl); });
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { if(ok){ L = pool.shift(); draw(null); }
+      else gameEnd(box, score, null, log.slice(-12), gameHL, {title:'Wyżej czy niżej', c1:'#06b6d4', c2:'#f97316', cells:cells.slice(-12), rows:rows.slice(-12)}); };
+  };
+  draw(null);
+}
+// Czyj to gust? 5 ocen jednej osoby (najbardziej odstających od średniej grupy) - zgadnij, kto to
+function gameTaste(){
+  const vis = u => (S.byUser.get(u) || []).filter(r => S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)) && !isHidden(r) && stats(r.album_id).n >= 2);
+  const people = [...S.profiles.keys()].filter(u => u !== S.user.id && vis(u).length >= 8);
+  if(people.length < 2) return toast('Za mało ocen do gry', true);
+  const N = Math.min(8, Math.max(5, people.length * 2)), Q = [];
+  for(let k = 0; k < N; k++) Q.push(people[k % people.length]);
+  const order = gMix(Q), box = gameBox('Czyj to gust?', '#10b981', '#6366f1'), log = [], cells = [], rows = [];
+  let i = 0, score = 0;
+  const round = u => { const rs = vis(u).map(r => ({r, d:Math.abs(r.score - stats(r.album_id).avg)})).sort((x, y) => y.d - x.d).slice(0, 15);
+    return {u, rs:gMix(rs).slice(0, 5).map(x => x.r), opts:gMix([u, ...gMix(people.filter(x => x !== u)).slice(0, 3)])}; };
+  let R = round(order[0]);
+  const draw = pick => {
+    const done = pick != null;
+    box.SC.innerHTML = `${i + 1}/${order.length} · <b>${score}</b> pkt`;
+    box.B.innerHTML = `<div class="tsl">${R.rs.map(r => { const a = S.albums.get(r.album_id), st = stats(r.album_id);
+      return `<div class="tsr">${coverHtml(a, 'c40')}<div><b>${esc(a.title)}</b><small>${esc(a.artist)} · grupa ${avgN(st.avg)}</small></div>${badge(r.score, 'sm')}</div>`; }).join('')}</div>
+      <div class="blgo gpeople">${R.opts.map(u => `<button type="button" data-u="${esc(u)}" class="${done ? (u === R.u ? 'gy' : u === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}>${avatar(u, 28)}<b>${esc(pname(u))}</b></button>`).join('')}</div>
+      <div class="blgf"><span>${done ? (pick === R.u ? '+1 pkt' : 'Pudło - to ' + esc(pname(R.u))) : 'Czyje to oceny?'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < order.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
+    box.B.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const ok = b.dataset.u === R.u; if(ok) score++; cells.push(ok ? 1 : 0);
+      rows.push({t:`${pname(R.u)}${ok ? '' : ' (Ty: ' + pname(b.dataset.u) + ')'}`, r:ok ? '+1' : '✕', v:ok ? 1 : 0});
+      log.push(`<div class="${ok ? 'gy' : 'gn'}">${avatar(R.u, 40)}<span>${esc(pname(R.u))}${ok ? '' : ' · Ty: ' + esc(pname(b.dataset.u))}</span><b>${ok ? '+1' : '✕'}</b></div>`); draw(b.dataset.u); });
+    const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; if(i < order.length){ R = round(order[i]); draw(null); }
+      else gameEnd(box, score, order.length, log, gameTaste, {title:'Czyj to gust?', c1:'#10b981', c2:'#6366f1', cells, rows}); };
+  };
+  draw(null);
+}
+// Album dnia (jak Wordle): jeden album na dzień, 6 prób; po każdej pomyłce kolejna podpowiedź i porównanie z Twoim strzałem
+const AD_MAX = 6;
+function adTarget(day){
+  const key = 'oceny_ad_' + S.user.id + '_' + day; let st = null; try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
+  if(st && S.albums.has(st.id)) return {key, st};
+  const C = gameAlbums(20).filter(a => stats(a.id).n >= 3 && (!a.created_at || a.created_at.slice(0, 10) < day)).sort((x, y) => x.id - y.id);
+  if(!C.length) return null;
+  let h = 7; for(const ch of 'album' + day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return {key, st:{id:C[h % C.length].id, g:[], done:false}};
+}
+function adHints(a){
+  const st = stats(a.id), top = (S.byAlbum.get(a.id) || []).slice().sort((x, y) => y.score - x.score)[0], cs = albumCountries(a).map(c => COUNTRY_N[c] || c);
+  const ini = s => s.split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '·'.repeat(Math.max(0, [...w].length - 1))).join(' ');
+  return [['Typ i rok', `${a.type || 'album'} · ${a.year || '?'}`], ['Gatunek', genresOf(a.genre).join(', ') || 'nieznany'], ['Kraj wykonawcy', cs.join(', ') || 'nieznany'],
+    ['Średnia grupy', `${avgN(st.avg)} (${ocen(st.n)})`], ['Najwyżej ocenił', top ? `${pname(top.user_id)} - ${num(top.score)}` : '-'], ['Wykonawca', ini(a.artist)]];
+}
+function gameDaily(){
+  const day = krDay(), T = adTarget(day); if(!T) return toast('Za mało ocenionych albumów do gry', true);
+  const st = T.st, A = S.albums.get(st.id), H = adHints(A), box = gameBox('Album dnia', '#eab308', '#db2777');
+  const save = () => { try { localStorage.setItem(T.key, JSON.stringify(st)); } catch(e){} };
+  save();
+  const kn = v => norm(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/\$/g, 's').replace(/[^\p{L}\p{N}]+/gu, '');
+  const C = [...S.albums.values()].filter(a => !isSingle(a) && !hiddenAlbum(a.id)).map(a => ({a, k:kn(a.artist + ' ' + a.title)}));
+  const ta = stats(A.id).avg, tg = genresOf(A.genre).map(simp), tc = albumCountries(A);
+  const cmp = g => { const ga = stats(g.id).avg, chip = (ok, t) => `<i class="${ok ? 'ady' : 'adn'}">${t}</i>`;
+    const yr = g.year === A.year ? chip(1, g.year) : `<i class="adn">${g.year || '?'} ${A.year > g.year ? '▲' : '▼'}</i>`;
+    const av = ga == null ? '<i class="adn">śr. -</i>' : Math.round(ga) === Math.round(ta) ? chip(1, 'śr. ' + avgN(ga)) : `<i class="adn">śr. ${avgN(ga)} ${ta > ga ? '▲' : '▼'}</i>`;
+    return `${yr}${av}${chip(genresOf(g.genre).some(x => tg.includes(simp(x))), 'gatunek')}${chip(albumCountries(g).some(c => tc.includes(c)), 'kraj')}`; };
+  const draw = () => {
+    const n = st.g.length, won = st.g.includes(A.id), over = won || n >= AD_MAX;
+    if(over && !st.done){ st.done = true; st.won = won; save(); }
+    const shown = over ? H.length : Math.min(H.length, n + 1);
+    box.SC.innerHTML = `${new Date().toLocaleDateString('pl-PL')} · próba <b>${Math.min(n + (over ? 0 : 1), AD_MAX)}</b>/${AD_MAX}`;
+    box.B.innerHTML = `${over ? `<div class="gq">${coverHtml(A, 'c64')}<div><b>${esc(A.title)}</b><small>${esc(A.artist)}</small></div></div>
+        <div class="adres ${won ? 'kyes' : 'kno'}">${won ? `Brawo! Zgadłeś w ${n}. próbie - ${AD_MAX + 1 - n} pkt` : 'Tym razem się nie udało - 0 pkt'}<small>Nowy album jutro.</small></div>` : ''}
+      <div class="adh">${H.slice(0, shown).map(([k, v], j) => `<div><span>${j + 1}</span><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
+      ${st.g.length ? `<div class="adg">${st.g.map(id => { const g = S.albums.get(id); if(!g) return ''; return `<div class="${id === A.id ? 'ok1' : ''}"><b>${esc(g.artist)} – ${esc(g.title)}</b><span>${id === A.id ? '<i class="ady">trafiony!</i>' : cmp(g)}</span></div>`; }).join('')}</div>` : ''}
+      ${over ? `<div class="btns adbt" style="justify-content:center;margin-top:14px"><button type="button" class="btn-p" id="adSh">Udostępnij wynik</button><button type="button" id="adC">Zamknij</button></div>`
+        : `<input id="krI" autocomplete="off" placeholder="Wpisz wykonawcę albo tytuł…" aria-label="Twój strzał"><div class="krsug" id="krS"></div>
+        <div class="blgf"><span>Po każdej pomyłce - kolejna podpowiedź.</span><button type="button" id="adP">Pomiń próbę</button></div>`}`;
+    if(over){
+      box.B.querySelector('#adC').onclick = box.close;
+      const cells = st.g.map(id => id === A.id ? 1 : 0); while(cells.length < AD_MAX) cells.push(null);
+      box.B.querySelector('#adSh').onclick = () => gameShare({title:'Album dnia', c1:'#eab308', c2:'#db2777', score:won ? AD_MAX + 1 - n : 0, max:AD_MAX, cells, labels:cells.map((v, j) => j < n ? j + 1 : '')});
+      return;
+    }
+    const I = box.B.querySelector('#krI'), SG = box.B.querySelector('#krS'); let cur = [];
+    const guess = id => { st.g.push(id); save(); draw(); };
+    const fill = () => { const t = kn(I.value); cur = t.length >= 3 ? C.filter(x => x.k.includes(t) && !st.g.includes(x.a.id)).slice(0, 6) : [];
+      SG.innerHTML = cur.map((x, k) => `<button type="button" data-k="${k}">${esc(x.a.artist)} – ${esc(x.a.title)} <small>${x.a.year || ''}</small></button>`).join('');
+      SG.querySelectorAll('[data-k]').forEach(b => b.onclick = () => guess(cur[+b.dataset.k].a.id)); };
+    I.oninput = fill; I.onkeydown = e => { if(e.key === 'Enter' && cur[0]){ e.preventDefault(); guess(cur[0].a.id); } };
+    box.B.querySelector('#adP').onclick = () => guess(0);
+    setTimeout(() => I.focus(), 50);
+  };
+  draw();
 }
 // płyty z roku (bez singli i ukrytych); gdy za mało - wszystkie
 function gameAlbums(min){
@@ -5804,7 +5938,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v200'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v201'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
