@@ -5224,10 +5224,13 @@ function viewYear26(){
     ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
     ['🏆', 'Nagrody grupy', 'Rozczarowanie roku, najbardziej kontrowersyjna płyta, odkrycie roku i inne.', '', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
-    ...(gamesOn() ? [['🎮', 'Gry', 'Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek i ślepy test okładki.', 'games', '#ff4fa3', '#7c3aed']] : [])];
+  ];
+  // Gry na samej górze - na razie tylko admin (test)
+  const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
+      <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek i ślepy test okładki.</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
-    ${wrapTeaserHtml(true)}
+    ${gamesTile}${wrapTeaserHtml(true)}
     <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const play = big === 'games';
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? 'role="link" tabindex="0" data-go="#/gry"' : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
       <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Wejdź (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
@@ -5569,7 +5572,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v179'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v180'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
