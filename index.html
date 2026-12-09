@@ -478,7 +478,10 @@ tr.cl:hover td{background:var(--soft)}
 .krcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media (max-width:700px){.krcols{grid-template-columns:1fr}}
 .krlb{display:grid;gap:4px}
-.krlb a{width:100%;justify-self:stretch;display:grid;grid-template-columns:22px 28px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
+.krlr{display:grid;grid-template-columns:22px 28px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
+.krlr.me{background:var(--soft)}.krlr>span{color:var(--muted);font-weight:700;text-align:center}.krlr>i{font-style:normal;font-weight:800}
+.krpk{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;min-height:0}
+.krpk:hover{border-color:var(--accent);color:var(--accent)}
 .krlb a.me{background:var(--soft)}
 .krlb a span{color:var(--muted);font-weight:700;text-align:center}.krlb a i{font-style:normal;font-weight:800}
 .krres{display:grid;gap:10px;margin-top:8px;min-width:0}
@@ -5525,7 +5528,9 @@ async function viewKrillion(){
   if(K.err){ app.innerHTML = head + `<div class="card"><p>Brak tabel gry. Uruchom <b>update22.sql</b> w Supabase.</p><p class="muted small">${esc(errMsg(K.err))}</p></div></div>`; return; }
   const today = krDay(), D = K.days.get(today), mine = K.plays.find(x => x.day === today && x.user_id === S.user.id);
   const doneMine = mine && (mine.answers || []).length >= (D ? D.questions.length : 5);
-  const lb = list => list.length ? `<div class="krlb">${list.map(([u, sc], i) => `<a href="#/osoba/${u}" class="${u === S.user.id ? 'me' : ''}"><span>${i + 1}</span>${avatar(u, 28)}<b>${esc(pname(u))}</b><i>${sc}</i></a>`).join('')}</div>` : '<p class="muted small">Jeszcze nikt nie grał.</p>';
+  // w rankingu dnia klik w punkty pokazuje odpowiedzi tej osoby - dopiero gdy sam już zagrałeś (admin zawsze)
+  const canPeek = doneMine || !!me().is_admin;
+  const lb = (list, peek) => list.length ? `<div class="krlb">${list.map(([u, sc], i) => `<div class="krlr ${u === S.user.id ? 'me' : ''}"><span>${i + 1}</span><a href="#/osoba/${u}">${avatar(u, 28)}</a><a href="#/osoba/${u}"><b>${esc(pname(u))}</b></a>${peek && canPeek ? `<button type="button" class="krpk" data-krp="${esc(u)}" title="Pokaż odpowiedzi">${sc} ›</button>` : `<i>${sc}</i>`}</div>`).join('')}</div>` : '<p class="muted small">Jeszcze nikt nie grał.</p>';
   // admin układa pytania, więc nie ma go w rankingach
   const inRank = u => !(S.profiles.get(u) || {}).is_admin;
   const todayL = K.plays.filter(x => x.day === today && (x.answers || []).length && inRank(x.user_id)).map(x => [x.user_id, x.score || 0]).sort((a, b) => b[1] - a[1]);
@@ -5536,11 +5541,19 @@ async function viewKrillion(){
   else if(!doneMine) main = `<div class="krcard"><b>Dzisiejsze nurkowanie</b><p>${D.questions.length} pytań · ${KR_T} sekund na każde · jedno podejście. Wpisz odpowiedź i wybierz z listy - im mniej osób oceniło album lub utwór, tym więcej punktów (10 / 40 / 70 / 100).</p>
     <button type="button" class="btn-p" id="krGo">${mine && (mine.answers || []).length ? 'Dokończ' : 'Zagraj'}</button></div>`;
   else main = krResultHtml(D, mine, K.plays.filter(x => x.day === today));
-  app.innerHTML = head + main + `<div class="krcols"><section class="card"><h2>Ranking dnia</h2>${lb(todayL)}</section><section class="card"><h2>Ranking ogólny</h2>${lb(totL)}</section></div>`
+  app.innerHTML = head + main + `<div class="krcols"><section class="card"><h2>Ranking dnia</h2>${lb(todayL, true)}${D && !canPeek && todayL.length ? '<p class="muted small" style="margin:8px 0 0">Odpowiedzi innych zobaczysz po swojej grze.</p>' : ''}</section><section class="card"><h2>Ranking ogólny</h2>${lb(totL)}</section></div>`
     + (me().is_admin ? `<section class="card kradm" id="krAdm"></section>` : '') + '</div>';
   const g = document.getElementById('krGo'); if(g) g.onclick = () => krPlay(D, mine);
+  app.querySelectorAll('[data-krp]').forEach(b => b.onclick = () => { const pl_ = K.plays.find(x => x.day === today && x.user_id === b.dataset.krp); if(D && pl_) krPeek(D, pl_); });
   const sh = document.getElementById('krSh'); if(sh) sh.onclick = () => openShareImg(() => makeKrImage(D, mine), `Nasz Krillion ${D.day} - ${pname(S.user.id)}`, `Nasz Krillion: ${mine.score || 0} pkt`, 'Udostępnij wynik');
   if(me().is_admin) krAdmin(K);
+}
+// odpowiedzi wybranej osoby (okienko)
+function krPeek(D, play){
+  const box = gameBox('Odpowiedzi: ' + pname(play.user_id), '#22d3ee', '#6366f1'), A = play.answers || [];
+  box.SC.innerHTML = `<b>${play.score || 0}</b> pkt`;
+  box.B.innerHTML = `<div class="krres">${D.questions.map((q, i) => { const a = A[i] || {}, lab = a.id ? ((q.answers.find(x => x.id === a.id) || {}).label || a.label || '?') : null;
+    return `<div class="krq"><div class="krqq">${i + 1}. ${esc(q.q)}</div><div class="kry ${a.pts ? 'kyes' : 'kno'}" style="--w:${Math.min(100, a.pts || 0)}%"><span>${lab ? esc(lab) : '<i>brak odpowiedzi</i>'}</span><b>${a.pts ? '+' + a.pts : '0'}</b></div></div>`; }).join('')}</div>`;
 }
 function krResultHtml(D, mine, plays){
   return `<div class="krcard krsm"><b>Twój wynik: ${mine.score || 0} pkt</b><button type="button" class="krsh" id="krSh">Udostępnij wynik</button><div class="krres">${D.questions.map((q, i) => {
@@ -5711,7 +5724,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v195'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v196'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
