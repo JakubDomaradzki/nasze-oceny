@@ -557,9 +557,9 @@ tr.cl:hover td{background:var(--soft)}
 .blgbig small{font-size:28px;color:rgba(255,255,255,.6)}
 .blgend p{margin:6px 0 14px;color:rgba(255,255,255,.85)}
 .blglog{display:grid;gap:6px;margin:0 0 16px;text-align:left}
-.blglog a{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07)}
-.blglog a span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blglog a{color:#fff}.blglog a.gy b{color:#6ee07a}.blglog a.gn b{color:#ff8a70}
+.blglog>div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.07)}
+.blglog>div span{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blglog>div{color:#fff}.blglog>div.gy b{color:#6ee07a}.blglog>div.gn b{color:#ff8a70}
 .blgend .btns{flex-wrap:wrap}
 .blgend .btns button:not(.btn-p){border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}
 .y26t .y26k{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ts);margin-bottom:auto}
@@ -5239,7 +5239,7 @@ function viewYear26(){
     ['🏆', 'Nagrody grupy', 'Rozczarowanie roku, najbardziej kontrowersyjna płyta, odkrycie roku i inne.', '', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
-  // Gry na samej górze - na razie tylko admin (test)
+  // Gry na samej górze
   const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
       <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek i ślepy test okładki.</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
@@ -5251,8 +5251,8 @@ function viewYear26(){
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); location.hash = t.dataset.go; } }; });
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
 }
-/* ---------- Gry (w zakładce 2026) - na razie tylko admin (test) ---------- */
-const gamesOn = () => !!me().is_admin;
+/* ---------- Gry (w zakładce 2026) ---------- */
+const gamesOn = () => true; // Gry dla wszystkich (pytania w Krillionie układa tylko admin)
 function viewGames(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
   const G = [
@@ -5358,7 +5358,6 @@ function gameEnd(box, score, max, log, again, img){
   box.B.querySelector('#gA').onclick = () => { box.close(); again(); };
   const sh = box.B.querySelector('#gSh'); if(sh) sh.onclick = () => gameShare({...img, score, max});
   box.B.querySelector('#gC').onclick = box.close;
-  box.B.querySelectorAll('.blglog a').forEach(x => x.addEventListener('click', box.close));
 }
 // płyty z roku (bez singli i ukrytych); gdy za mało - wszystkie
 function gameAlbums(min){
@@ -5385,7 +5384,7 @@ function gameGuess(){
     if(!done) R.oninput = () => { V.textContent = R.value; V.style.background = col(+R.value); };
     box.B.querySelector('#gN').onclick = () => {
       if(!done){ const g = +R.value, d = Math.abs(Math.round(r.score) - g), p = Math.max(0, 10 - Math.floor(d / 2)); score += p; cells.push(p / 10); labs.push(p); rows.push({t:`${pname(r.user_id)} · ${a.title}: ${num(r.score)} (Ty: ${g})`, r:'+' + p, v:p / 10});
-        log.push(`<a href="#/album/${a.id}" class="${p >= 6 ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: ${num(r.score)} (Ty: ${g})</span><b>+${p}</b></a>`); draw(true, g); }
+        log.push(`<div class="${p >= 6 ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: ${num(r.score)} (Ty: ${g})</span><b>+${p}</b></div>`); draw(true, g); }
       else { i++; i < Q.length ? draw(false) : gameEnd(box, score, Q.length * 10, log, gameGuess, {title:'Zgadnij ocenę', c1:'#3fa64d', c2:'#22d3ee', cells, labels:labs, rows}); }
     };
   };
@@ -5410,7 +5409,7 @@ function gameWho(){
       <div class="blgo gpeople">${r._opts.map(u => `<button type="button" data-u="${esc(u)}" class="${done ? (u === r.user_id ? 'gy' : u === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}>${avatar(u, 28)}<b>${esc(pname(u))}</b></button>`).join('')}</div>
       <div class="blgf"><span>${done ? (pick === r.user_id ? '+1 pkt' : 'Pudło') : 'Kto to napisał?'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < Q.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
     box.B.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const ok = b.dataset.u === r.user_id; if(ok) score++; cells.push(ok ? 1 : 0); rows.push({t:`„${r.comment.trim()}” – ${pname(r.user_id)}${ok ? '' : ' (Ty: ' + pname(b.dataset.u) + ')'}`, r:ok ? '+1' : '✕', v:ok ? 1 : 0});
-      log.push(`<a href="#/album/${a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: „${esc(r.comment.trim().slice(0, 40))}${r.comment.trim().length > 40 ? '…' : ''}”</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(b.dataset.u); });
+      log.push(`<div class="${ok ? 'gy' : 'gn'}">${coverHtml(a, 'c40')}<span>${esc(pname(r.user_id))}: „${esc(r.comment.trim().slice(0, 40))}${r.comment.trim().length > 40 ? '…' : ''}”</span><b>${ok ? '+1' : '✕'}</b></div>`); draw(b.dataset.u); });
     const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < Q.length ? draw(null) : gameEnd(box, score, Q.length, log, gameWho, {title:'Czyja to opinia?', c1:'#f59e0b', c2:'#ef4444', cells, rows}); };
   };
   draw(null);
@@ -5446,7 +5445,7 @@ async function gameTrack(){
       <div class="gtr">${q.opts.map(o => `<button type="button" data-p="${o.pos}" class="${done ? (o.pos === q.best.pos ? 'gy' : o.pos === pick ? 'gn' : '') : ''}" ${done ? 'disabled' : ''}><span>${o.pos}.</span><b>${esc(o.t)}</b>${done ? `<i>${avgN(o.avg)}</i>` : ''}</button>`).join('')}</div>
       <div class="blgf"><span>${done ? (pick === q.best.pos ? '+1 pkt' : 'Pudło') : 'Wybierz utwór'}</span>${done ? `<button type="button" class="btn-p" id="gN">${i + 1 < G.length ? 'Dalej' : 'Wynik'}</button>` : ''}</div>`;
     box.B.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const ok = +b.dataset.p === q.best.pos; if(ok) score++; cells.push(ok ? 1 : 0); rows.push({t:`${q.a.title}: ${q.best.t}${ok ? '' : ' (Ty: ' + ((q.opts.find(o => o.pos === +b.dataset.p) || {}).t || '?') + ')'}`, r:ok ? '+1' : '✕', v:ok ? 1 : 0});
-      log.push(`<a href="#/album/${q.a.id}" class="${ok ? 'gy' : 'gn'}">${coverHtml(q.a, 'c40')}<span>${esc(q.best.t)} (${avgN(q.best.avg)})</span><b>${ok ? '+1' : '✕'}</b></a>`); draw(+b.dataset.p); });
+      log.push(`<div class="${ok ? 'gy' : 'gn'}">${coverHtml(q.a, 'c40')}<span>${esc(q.best.t)} (${avgN(q.best.avg)})</span><b>${ok ? '+1' : '✕'}</b></div>`); draw(+b.dataset.p); });
     const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; i < G.length ? draw(null) : gameEnd(box, score, G.length, log, gameTrack, {title:'Najlepszy utwór', c1:'#8b5cf6', c2:'#ec4899', cells, rows}); };
   };
   draw(null);
@@ -5694,18 +5693,17 @@ function blindGame(){
     SC.innerHTML = '';
     B.innerHTML = `<div class="blgend"><div class="blgbig">${G.score}<small>/${max}</small></div>
       <p>${pct >= .8 ? 'Mistrz okładek! Znasz ten rok na pamięć.' : pct >= .55 ? 'Bardzo dobrze - większość od pierwszego rzutu oka.' : pct >= .3 ? 'Nieźle, ale okładki trzeba jeszcze pooglądać.' : 'Okładki to nie Twoja mocna strona… jeszcze.'}</p>
-      <div class="blglog">${G.log.map(x => `<a href="#/album/${x.a.id}" class="${x.ok ? 'gy' : 'gn'}">${coverHtml(x.a, 'c40')}<span>${esc(x.a.title)}</span><b>${x.ok ? '+' + x.pts : '✕'}</b></a>`).join('')}</div>
+      <div class="blglog">${G.log.map(x => `<div class="${x.ok ? 'gy' : 'gn'}">${coverHtml(x.a, 'c40')}<span>${esc(x.a.title)}</span><b>${x.ok ? '+' + x.pts : '✕'}</b></div>`).join('')}</div>
       <div class="btns" style="justify-content:center"><button type="button" class="btn-p" id="blgA">Zagraj jeszcze raz</button><button type="button" id="blgS2">Udostępnij wynik</button><button type="button" id="blgC">Zamknij</button></div></div>`;
     B.querySelector('#blgS2').onclick = () => gameShare({title:'Ślepy test okładki', c1:'#ff4fa3', c2:'#7c3aed', score:G.score, max, cells:G.log.map(x => x.pts / 4), labels:G.log.map(x => x.pts || '✕'), rows:G.log.map(x => ({t:x.a.artist + ' – ' + x.a.title, r:x.pts ? '+' + x.pts : '✕', v:x.pts / 4}))});
     B.querySelector('#blgA').onclick = () => { close(); blindGame(); };
     B.querySelector('#blgC').onclick = close;
-    B.querySelectorAll('.blglog a').forEach(x => x.addEventListener('click', close));
   };
   round();
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v188'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v190'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
