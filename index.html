@@ -481,7 +481,9 @@ tr.cl:hover td{background:var(--soft)}
 .krlb a{width:100%;justify-self:stretch;display:grid;grid-template-columns:22px 28px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
 .krlb a.me{background:var(--soft)}
 .krlb a span{color:var(--muted);font-weight:700;text-align:center}.krlb a i{font-style:normal;font-weight:800}
-.krres{display:grid;gap:10px;margin-top:8px}
+.krres{display:grid;gap:10px;margin-top:8px;min-width:0}
+.krres>*,.krq,.kry{min-width:0}
+.krcard{overflow:hidden;min-width:0}
 .krq{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
 .krqq{font-weight:700;font-size:14px;margin-bottom:6px}.krqq.big{font-size:19px;line-height:1.25;margin:6px 0 14px}
 .kry{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;font-size:14px}
@@ -512,7 +514,8 @@ tr.cl:hover td{background:var(--soft)}
 @keyframes krpbIn{from{width:0}}.krout small{font-weight:500;color:rgba(255,255,255,.75)}
 .krout.kyes{background:rgba(47,158,68,.45)}.krout.kno{background:rgba(224,87,58,.3)}
 .kradm .kred{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
-.kradm select,.kradm input{width:auto}
+.kradm select,.kradm input{width:auto;max-width:100%;min-width:0}
+.kradm{overflow:hidden}.kradm .btns{flex-wrap:wrap}
 .krans{display:grid;gap:4px;max-height:220px;overflow:auto;margin:6px 0}
 .krans label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .krans input{width:72px;padding:4px 6px}
@@ -5523,8 +5526,10 @@ async function viewKrillion(){
   const today = krDay(), D = K.days.get(today), mine = K.plays.find(x => x.day === today && x.user_id === S.user.id);
   const doneMine = mine && (mine.answers || []).length >= (D ? D.questions.length : 5);
   const lb = list => list.length ? `<div class="krlb">${list.map(([u, sc], i) => `<a href="#/osoba/${u}" class="${u === S.user.id ? 'me' : ''}"><span>${i + 1}</span>${avatar(u, 28)}<b>${esc(pname(u))}</b><i>${sc}</i></a>`).join('')}</div>` : '<p class="muted small">Jeszcze nikt nie grał.</p>';
-  const todayL = K.plays.filter(x => x.day === today && (x.answers || []).length).map(x => [x.user_id, x.score || 0]).sort((a, b) => b[1] - a[1]);
-  const tot = new Map(); for(const x of K.plays) tot.set(x.user_id, (tot.get(x.user_id) || 0) + (x.score || 0));
+  // admin układa pytania, więc nie ma go w rankingach
+  const inRank = u => !(S.profiles.get(u) || {}).is_admin;
+  const todayL = K.plays.filter(x => x.day === today && (x.answers || []).length && inRank(x.user_id)).map(x => [x.user_id, x.score || 0]).sort((a, b) => b[1] - a[1]);
+  const tot = new Map(); for(const x of K.plays) if(inRank(x.user_id)) tot.set(x.user_id, (tot.get(x.user_id) || 0) + (x.score || 0));
   const totL = [...tot].sort((a, b) => b[1] - a[1]);
   let main;
   if(!D) main = `<div class="krcard"><b>Na dziś nie ma pytań</b><p>Zajrzyj jutro.</p></div>`;
@@ -5706,7 +5711,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v193'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v195'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
