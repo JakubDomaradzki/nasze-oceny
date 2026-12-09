@@ -502,8 +502,8 @@ tr.cl:hover td{background:var(--soft)}
 .krv .krsh{float:none;margin:0;flex:none}
 .krvm{font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}
 .krvs{font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1}.krvs small{font-size:22px;color:rgba(255,255,255,.55);margin-left:4px;letter-spacing:-.01em}
-.krcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin:40px 0 0}
-.krcol{display:grid;gap:6px;min-width:0}.krcol>span{text-align:center;font-weight:800;font-size:13px;color:rgba(255,255,255,.72)}
+.krvb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin:40px 0 0}
+.krvc{display:grid;gap:6px;min-width:0}.krvc>span{text-align:center;font-weight:800;font-size:13px;color:rgba(255,255,255,.72)}
 .krct{position:relative;height:150px;border-radius:12px;background:rgba(255,255,255,.07)}
 .krct>i{position:absolute;left:0;right:0;bottom:0;border-radius:12px;background:linear-gradient(0deg,rgba(34,211,238,.85),rgba(163,230,53,.9));min-height:14px}
 .krct>b{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:800;margin-bottom:6px;white-space:nowrap}
@@ -512,7 +512,7 @@ tr.cl:hover td{background:var(--soft)}
 .krlg>span{font-weight:800;color:rgba(255,255,255,.65)}.krlg>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.krlg>b i{font-weight:600;color:rgba(255,255,255,.5)}
 .krlg>em{font-style:normal;color:rgba(255,255,255,.62);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .krlg.kno>b{color:rgba(255,255,255,.55)}
-@media (max-width:560px){.krlg{grid-template-columns:18px minmax(0,1fr);row-gap:2px}.krcols{gap:8px;margin-top:34px}.krlg>em{grid-column:2;white-space:normal}.krvs{font-size:44px}.krct{height:120px}.krv .krsh{font-size:12px;padding:5px 10px}}
+@media (max-width:560px){.krlg{grid-template-columns:18px minmax(0,1fr);row-gap:2px}.krvb{gap:8px;margin-top:34px}.krlg>em{grid-column:2;white-space:normal}.krvs{font-size:44px}.krct{height:120px}.krv .krsh{font-size:12px;padding:5px 10px}}
 .kro span{font-size:12.5px;background:rgba(255,255,255,.1);padding:3px 8px;border-radius:999px}
 .kro small,.krr small{color:rgba(255,255,255,.65)}
 .krr{font-size:12.5px;color:rgba(255,255,255,.75);margin-top:6px}
@@ -5638,8 +5638,8 @@ function krResultHtml(D, mine, plays){
   const lab = (q, my) => my.id ? esc((q.answers.find(a => a.id === my.id) || {label:my.label || '?'}).label) : '<i>brak odpowiedzi</i>';
   return `<div class="krcard krsm krv"><div class="krvh"><div><div class="krvm">Twój wynik · ${new Date(D.day + 'T12:00:00').toLocaleDateString('pl-PL')}</div>
     <div class="krvs">${mine.score || 0}<small>/${Q.length * 100} pkt</small></div></div><button type="button" class="krsh" id="krSh">Udostępnij wynik</button></div>
-    <div class="krcols" style="--n:${Q.length}">${Q.map((q, i) => { const pts = (A[i] || {}).pts || 0, h = Math.min(100, pts);
-      return `<div class="krcol" title="${esc(q.q)}"><div class="krct">${pts ? `<i style="height:${h}%"></i>` : ''}<b style="bottom:${h}%">${pts ? '+' + pts : '✕'}</b></div><span>${i + 1}</span></div>`; }).join('')}</div>
+    <div class="krvb" style="--n:${Q.length}">${Q.map((q, i) => { const pts = (A[i] || {}).pts || 0, h = Math.min(100, pts);
+      return `<div class="krvc" title="${esc(q.q)}"><div class="krct">${pts ? `<i style="height:${h}%"></i>` : ''}<b style="bottom:${h}%">${pts ? '+' + pts : '✕'}</b></div><span>${i + 1}</span></div>`; }).join('')}</div>
     <div class="krleg">${Q.map((q, i) => { const my = A[i] || {};
       return `<div class="krlg${my.pts ? '' : ' kno'}"><span>${i + 1}</span><b>${lab(q, my)}</b><em>${esc(q.q)}</em></div>`; }).join('')}</div></div>`;
 }
@@ -5804,7 +5804,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v199'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '09.12 · v200'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
