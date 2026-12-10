@@ -2586,7 +2586,7 @@ function setTheme(t){
 
 /* ---------- layout ---------- */
 const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok'}; // podstrony podświetlają swoją zakładkę
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -2663,7 +2663,7 @@ function render(){
   app.classList.toggle('narrow', ['ranking','lata','konto','import','dodaj','aktywnosc','edytuj','porownaj','gra'].includes(page));
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
-  const V = {staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
+  const V = {nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
              osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, krillion:viewKrillion}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
@@ -3844,7 +3844,7 @@ function viewPerson(id){
   app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats"><button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats">${me().is_admin ? `<a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a>` : ''}<button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -5044,6 +5044,59 @@ function openShare(a){
     r => !r.cover && safeUrl(a.cover_url) ? 'Serwer okładki nie pozwolił jej skopiować - w grafice jest litera zamiast okładki.' : '');
 }
 // pick: n => ({gen, name, alt}) - w okienku przełącznik Top 10 / 20 / 30 (tyle, ile jest pozycji)
+/* ---------- Do nadrobienia: albumy, których osoba jeszcze nie oceniła (na razie tylko admin) ---------- */
+function todoList(uid, T){
+  const mine = new Set((S.byUser.get(uid) || []).map(r => r.album_id));
+  return [...S.albums.values()].filter(a => !isSingle(a) && !hiddenAlbum(a.id) && !mine.has(a.id)
+      && (T.year === 'all' || a.year === +T.year) && (T.type === 'all' || a.type === T.type))
+    .map(a => ({a, st:visStats(a.id)})).filter(x => x.st.n >= T.min)
+    .sort((x, y) => y.st.n - x.st.n || y.st.avg - x.st.avg || x.a.artist.localeCompare(y.a.artist, 'pl'));
+}
+function viewTodo(uid){
+  if(!me().is_admin || !S.profiles.has(uid)){ location.hash = '#/osoba/' + uid; return; }
+  const T = S.todo || (S.todo = {year:String(WRAP_YEAR), min:4, type:'all'});
+  const years = [...new Set([...S.albums.values()].map(a => a.year).filter(Boolean))].sort((a, b) => b - a);
+  const name = pname(uid), L = todoList(uid, T);
+  const desc = () => `${T.type === 'all' ? 'Albumy i EP-ki' : T.type === 'LP' ? 'Albumy (LP)' : T.type === 'EP' ? 'EP-ki' : 'Wydawnictwa (' + T.type + ')'}${T.year === 'all' ? '' : ' z ' + T.year} z co najmniej ${T.min} ${pl(T.min, 'oceną', 'ocenami', 'ocenami')} grupy, których jeszcze nie ocenił`;
+  app.innerHTML = `<a class="link small" href="#/osoba/${uid}">← ${esc(name)}</a><h1>Do nadrobienia: ${esc(name)}</h1><p class="sub">${esc(desc())}.</p>
+    <div class="filters"><label>Rok<select id="tdY"><option value="all" ${T.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option value="${y}" ${String(y) === T.year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+      <label>Min. ocen<input type="number" id="tdM" min="1" max="50" value="${T.min}" style="width:80px"></label>
+      ${segHtml('tdT', T.type, [['all','Wszystkie'],['LP','LP'],['EP','EP']])}
+      <button type="button" class="btn-p" id="tdS" ${L.length ? '' : 'disabled'}>📸 Grafika</button></div>
+    <p class="muted small" style="margin:-4px 0 10px">${L.length} ${pl(L.length, 'album', 'albumy', 'albumów')}${L.length > 30 ? ' · grafika pokaże pierwsze 30' : ''}</p>
+    ${L.length ? `<div class="list">${L.map((x, i) => `<a class="row" href="#/album/${x.a.id}"><span class="muted" style="width:26px;text-align:right;font-weight:800">${i + 1}</span>${coverHtml(x.a, 'c40')}
+      <div class="meta"><b>${esc(x.a.title)}</b><span>${esc(x.a.artist)}${T.year === 'all' ? ' · ' + (x.a.year || '?') : ''}${T.type === 'all' ? ' · ' + esc(x.a.type || '') : ''}</span></div>
+      <div class="pred">${badge(x.st.avg)}<small>${ocen(x.st.n)}</small></div></a>`).join('')}</div>` : '<div class="card empty">Nic do nadrobienia przy tych ustawieniach.</div>'}`;
+  document.getElementById('tdY').onchange = e => { T.year = e.target.value; render(); };
+  document.getElementById('tdM').onchange = e => { T.min = Math.max(1, Math.min(50, +e.target.value || 1)); render(); };
+  bindSeg('tdT', v => { T.type = v; render(); });
+  document.getElementById('tdS').onclick = () => openShareImg(() => makeTodoImage(name, desc(), L.slice(0, 30), L.length), 'Do nadrobienia - ' + name, 'Do nadrobienia: ' + name, 'Do nadrobienia');
+}
+async function makeTodoImage(name, sub, L, total){
+  const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
+  const W = 1080, P = 64, rowH = 84, top = 250, more = total > L.length ? 50 : 0, H = top + L.length * rowH + 90 + more;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, W * .6, H); g.addColorStop(0, '#1b2230'); g.addColorStop(.6, '#14161c'); g.addColorStop(1, '#2a1830'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.font = `800 52px ${F}`; ctx.fillText(wrapLines(ctx, 'Do nadrobienia: ' + name, W - 2 * P, 1)[0] || '', P, P + 52);
+  ctx.fillStyle = '#9ca3af'; ctx.font = `500 25px ${F}`; wrapLines(ctx, sub, W - 2 * P, 2).forEach((l, k) => ctx.fillText(l, P, P + 100 + k * 32));
+  ctx.font = `700 19px ${F}`; ctx.fillStyle = '#9ca3af'; ctx.fillText('#', P + 16, top - 16); ctx.fillText('Album', P + 76, top - 16);
+  ctx.textAlign = 'center'; ctx.fillText('Ocen', W - P - 190, top - 16); ctx.textAlign = 'right'; ctx.fillText('Średnia', W - P - 16, top - 16); ctx.textAlign = 'left';
+  const tone = v => v >= 70 ? '#2f9e44' : v >= 50 ? '#c9a227' : '#e0573a';
+  L.forEach((x, k) => { const y = top + k * rowH;
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; rrect(ctx, P, y, W - 2 * P, rowH - 10, 16); ctx.fill();
+    ctx.fillStyle = '#9ca3af'; ctx.font = `800 22px ${F}`; ctx.fillText(String(k + 1), P + 16, y + 45);
+    ctx.fillStyle = '#fff'; ctx.font = `700 26px ${F}`; ctx.fillText(wrapLines(ctx, x.a.title, W - 2 * P - 400, 1)[0] || '', P + 76, y + 33);
+    ctx.fillStyle = '#9ca3af'; ctx.font = `500 21px ${F}`; ctx.fillText(wrapLines(ctx, x.a.artist, W - 2 * P - 400, 1)[0] || '', P + 76, y + 61);
+    ctx.fillStyle = '#fff'; ctx.font = `800 24px ${F}`; ctx.textAlign = 'center'; ctx.fillText(String(x.st.n), W - P - 190, y + 46);
+    const t = x.st.avg == null ? '-' : (Math.round(x.st.avg * 10) / 10).toFixed(1); ctx.font = `800 24px ${F}`; const pw = ctx.measureText(t).width + 32;
+    ctx.fillStyle = x.st.avg == null ? 'rgba(255,255,255,.15)' : tone(x.st.avg); rrect(ctx, W - P - 16 - pw, y + 19, pw, 38, 19); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(t, W - P - 16 - pw / 2, y + 46); ctx.textAlign = 'left'; });
+  const fy = top + L.length * rowH + 30;
+  if(more){ ctx.fillStyle = '#cbd5e1'; ctx.font = `700 22px ${F}`; ctx.fillText(`…i jeszcze ${total - L.length}`, P + 16, fy); }
+  ctx.fillStyle = '#6b7280'; ctx.font = `500 19px ${F}`; ctx.fillText('Nasze oceny · ' + new Date().toLocaleDateString('pl-PL'), P, fy + more + 10);
+  return new Promise(res => c.toBlob(b => res({blob:b}), 'image/png'));
+}
 async function openShareImg(gen, name, alt, heading, note, pick){
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" role="dialog" aria-label="${esc(heading)}"><div class="shead" style="margin:0"><h2 style="margin:0">${esc(heading)}</h2><button type="button" class="link" id="mClose">Zamknij</button></div>
@@ -6010,7 +6063,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v216'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v217'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
