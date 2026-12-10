@@ -5564,10 +5564,20 @@ function adHints(a){
   return [['Typ i premiera', `${a.type || 'album'}${mo ? ' · ' + mo : ''}`], ['Gatunek', genresOf(a.genre).join(', ') || 'nieznany'], ['Kraj wykonawcy', cs.join(', ') || 'nieznany'],
     ['Średnia grupy', `${avgN(st.avg)} (${ocen(st.n)})`], ['Najwyżej ocenił', top ? `${pname(top.user_id)} - ${num(top.score)}` : '-'], ['Wykonawca', ini(a.artist)]];
 }
-function gameDaily(){
+async function gameDaily(){
   const day = krDay(), T = adTarget(day); if(!T) return toast('Za mało ocenionych albumów do gry', true);
+  // gra zapisana w bazie (update26.sql) - wygrywa z pamięcią urządzenia, więc na telefonie i komputerze to ta sama gra
+  if(S.adDb !== false){
+    const r = await sb.from('album_day_plays').select('*').eq('day', day).eq('user_id', S.user.id).maybeSingle();
+    if(r.error) S.adDb = false;
+    else if(r.data && S.albums.has(Number(r.data.album_id))) T.st = {id:Number(r.data.album_id), g:(r.data.guesses || []).map(Number), done:!!r.data.done, won:!!r.data.won};
+  }
   const st = T.st, A = S.albums.get(st.id), H = adHints(A), box = gameBox('Album dnia', '#eab308', '#db2777');
-  const save = () => { try { localStorage.setItem(T.key, JSON.stringify(st)); } catch(e){} };
+  const save = () => { try { localStorage.setItem(T.key, JSON.stringify(st)); } catch(e){}
+    if(S.adDb === false) return;
+    const won = st.g.includes(st.id), n = st.g.length;
+    sb.from('album_day_plays').upsert({day, user_id:S.user.id, album_id:st.id, guesses:st.g, done:!!st.done, won, score:won ? AD_MAX + 1 - n : 0, updated_at:new Date().toISOString()}, {onConflict:'day,user_id'})
+      .then(({ error }) => { if(error){ console.warn('album dnia', error); if(/album_day_plays|relation|schema cache/i.test(error.message || '')) S.adDb = false; } }); };
   save();
   const kn = v => norm(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/\$/g, 's').replace(/[^\p{L}\p{N}]+/gu, '');
   const C = [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !hiddenAlbum(a.id)).map(a => ({a, k:kn(a.artist + ' ' + a.title)})); // tylko płyty z roku
@@ -5591,8 +5601,10 @@ function gameDaily(){
         <div class="blgf"><span>Po każdej pomyłce - kolejna podpowiedź.</span><button type="button" id="adP">Pomiń próbę</button></div>`}`;
     if(over){
       box.B.querySelector('#adC').onclick = box.close;
-      const rr = box.B.querySelector('#adR'); if(rr) rr.onclick = () => { try { localStorage.removeItem(T.key); } catch(e){} S.adSalt = String(Math.random()); box.close(); gameDaily(); };
-      const rw = box.B.querySelector('#adW'); if(rw) rw.onclick = () => { try { localStorage.removeItem(T.key); } catch(e){} S.adSalt = ''; box.close(); gameDaily(); };
+      const reset = async salt => { try { localStorage.removeItem(T.key); } catch(e){} if(S.adDb !== false) await sb.from('album_day_plays').delete().eq('day', day).eq('user_id', S.user.id);
+        S.adSalt = salt; box.close(); gameDaily(); };
+      const rr = box.B.querySelector('#adR'); if(rr) rr.onclick = () => reset(String(Math.random()));
+      const rw = box.B.querySelector('#adW'); if(rw) rw.onclick = () => reset('');
       const cells = st.g.map(id => id === A.id ? 1 : 0); while(cells.length < AD_MAX) cells.push(null);
       const ar = x => x ? '▲' : '▼', rowsD = st.g.map((id, j) => { const g = S.albums.get(id);
         if(!g) return {t:`${j + 1}. próba pominięta`, r:'–', v:0};
@@ -5998,7 +6010,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v215'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v216'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
