@@ -2285,6 +2285,7 @@ const GENRE_GROUPS = [
   ['R&B i soul', ['R&B','Alt-R&B','Neo-soul','Soul','Funk','Gospel']],
   ['Elektronika', ['Elektronika','House','Techno','Dance','UK garage','Drum and bass','Dubstep','Ambient','IDM','Trip-hop','Breakbeat','Synthwave','Downtempo']],
   ['Inne', ['Singer-songwriter','Folk','Indie folk','Country','Americana','Jazz','Blues','Reggae','Dancehall','Afrobeats','Latin','Reggaeton','Klasyczna','Soundtrack','Eksperymentalna','Noise','Poezja śpiewana','Disco polo']]];
+for(const g of GENRE_GROUPS) g[1] = g[1].map(x => x.toLocaleLowerCase('pl')); // podpowiedzi też małymi
 const GENRES = GENRE_GROUPS.flatMap(g => g[1]);
 const DZ_GENRE = {'Rap/Hip Hop':'Hip-hop','Alternative':'Alternatywa','Electro':'Elektronika','Dance':'Dance','Pop':'Pop','Rock':'Rock','R&B':'R&B','Soul & Funk':'Soul',
   'Jazz':'Jazz','Metal':'Metal','Reggae':'Reggae','Folk':'Folk','Country':'Country','Classical':'Klasyczna','Latin Music':'Latin','Indie Rock':'Indie rock','Indie Pop':'Indie pop','Asian Music':'K-pop','African Music':'Afrobeats',
@@ -2317,10 +2318,10 @@ const flagEmoji = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch
 const flagsHtml = v => ccList(v).map(c => flagHtml(c)).join('');
 const flagHtml = c => c ? `<img class="flag" src="https://flagcdn.com/${c.toLowerCase()}.svg" alt="${flagEmoji(c)}" title="${esc(COUNTRY_N[c] || c)}" loading="lazy">` : '';
 // kilka gatunków w jednym polu, oddzielone przecinkami: "Alt-pop, Rap" (max 3, razem do 100 znaków)
-const genresOf = v => String((v && v.genre !== undefined ? v.genre : v) || '').split(',').map(x => x.trim()).filter(Boolean);
-function genreNorm(v){
+const genresOf = v => String((v && v.genre !== undefined ? v.genre : v) || '').split(',').map(x => x.trim().toLocaleLowerCase('pl')).filter(Boolean);
+function genreNorm(v){ // gatunki zawsze małymi literami
   const out = [], seen = new Set();
-  for(const g of String(v || '').split(/\s*[,;]\s*/)){ const t = g.trim().replace(/\s+/g, ' '); if(!t || seen.has(simp(t))) continue; seen.add(simp(t)); out.push(t); }
+  for(const g of String(v || '').split(/\s*[,;]\s*/)){ const t = g.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pl'); if(!t || seen.has(simp(t))) continue; seen.add(simp(t)); out.push(t); }
   let r = out.slice(0, 3).join(', '); while(r.length > 100 && r.includes(', ')) r = r.slice(0, r.lastIndexOf(', '));
   return r.slice(0, 100) || null;
 }
@@ -2979,7 +2980,7 @@ function artistGenre(a){
   const best = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]; return best ? best[0] : null;
 }
 async function afGenre(a){
-  const g = (await dzGenreHint(a)) || artistGenre(a);
+  const g = genreNorm((await dzGenreHint(a)) || artistGenre(a));
   if(g && !a.genre){ const { error } = await sb.from('albums').update({genre:g}).eq('id', a.id); if(!error){ a.genre = g; AF.g++; return true; } }
   else afMark('g' + a.id);
   return false;
@@ -5979,7 +5980,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '09.12 · v210'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v211'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6915,7 +6916,7 @@ function viewCalendar(tabs){
       return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w) + ' – ' + f(e); };
     const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
-        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre) : ''}</span>
+        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>
           <small class="why">${[it.ts ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
           ${calTba(it) ? '' : `<div class="btns">${a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}<button type="button" class="sm ${lis ? 'btn-on' : ''}" data-cl="${it.i}">${lis ? '✓ Do posłuchania' : '+ Do posłuchania'}</button>${isA && it.mid ? `<button type="button" class="sm" data-cd="${it.mid}" title="Usuń z kalendarza">✕</button>` : ''}</div>`}
