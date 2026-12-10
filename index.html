@@ -4657,7 +4657,8 @@ async function fillYearSongs(y, trim){
     const o = agg.get(k) || {aid, pos:Number(r.position), title:t, sum:0, n:0, v:[]}; o.sum += Number(r.score); o.n++; o.v.push(Number(r.score)); agg.set(k, o); }
   const L = [...agg.values()].map(o => { if(!trim) return {...o, avg:o.sum / o.n};
     const v = o.v.slice().sort((p, q) => p - q).slice(1, -1); return {...o, avg:v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0}; });
-  let min = 7, top = []; // piosenki od 7 ocen (tak jak albumy) while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1 || trim) break; min--; }
+  // piosenki od 7 ocen (tak jak albumy)
+  let min = 7, top = []; while(min >= 1){ top = L.filter(o => o.n >= min).sort((p, q) => q.avg - p.avg || q.n - p.n || p.title.localeCompare(q.title, 'pl')).slice(0, 10); if(top.length || min === 1 || trim) break; min--; }
   b.innerHTML = `<h2>Top 10 piosenek ${y}</h2>${top.length ? `<div class="ysrows ${top.length >= 8 ? 'fill' : ''}">` + top.map((o, i) => { const a = S.albums.get(o.aid);
       return `<a class="mrow" href="#/album/${a.id}"><span class="rk">${i + 1}</span>${coverHtml(a, 'c48')}<span class="meta"><b>${esc(o.title)}</b><span>${esc(a.artist)} · ${esc(a.title)}</span><small><button type="button" class="whob" data-whot="${o.aid}|${o.pos}" aria-expanded="false">${ocen(o.n)} <i>▾</i></button></small></span><span class="r2">${tieBadge(top.map(z => z.avg), i, 'big')}</span></a>`; }).join('') + '</div>'
     + `<p class="note">Piosenki z wydawnictw z ${y} roku${min > 1 ? `, z min. ${min} ocenami` : ''}${trim ? ', średnia bez najwyższej i najniższej oceny' : ''}. Więcej w zakładce <a class="link" href="#/statystyki/piosenki">Piosenki</a>.</p>` : `<div class="empty">${trim ? 'Brak piosenek z min. 7 ocenami w tym roku.' : 'Brak ocen piosenek z tego roku.'}</div>`}`;
@@ -6065,7 +6066,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v223'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v224'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
