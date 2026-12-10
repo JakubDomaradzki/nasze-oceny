@@ -5057,12 +5057,12 @@ function viewTodo(uid){
   const T = S.todo || (S.todo = {year:String(WRAP_YEAR), min:4, type:'all'});
   const years = [...new Set([...S.albums.values()].map(a => a.year).filter(Boolean))].sort((a, b) => b - a);
   const name = pname(uid), L = todoList(uid, T);
-  const desc = () => `${T.type === 'all' ? 'Albumy i EP-ki' : T.type === 'LP' ? 'Albumy (LP)' : T.type === 'EP' ? 'EP-ki' : 'Wydawnictwa (' + T.type + ')'}${T.year === 'all' ? '' : ' z ' + T.year} z co najmniej ${T.min} ${pl(T.min, 'oceną', 'ocenami', 'ocenami')} grupy, których jeszcze nie ocenił`;
-  app.innerHTML = `<a class="link small" href="#/osoba/${uid}">← ${esc(name)}</a><h1>Do nadrobienia: ${esc(name)}</h1><p class="sub">${esc(desc())}.</p>
+  const desc = () => `${T.type === 'all' ? 'Albumy i EP-ki' : T.type === 'LP' ? 'Albumy (LP)' : T.type === 'EP' ? 'EP-ki' : 'Wydawnictwa (' + T.type + ')'}${T.year === 'all' ? '' : ' z ' + T.year} z co najmniej ${T.min} ${pl(T.min, 'oceną', 'ocenami', 'ocenami')} grupy, których jeszcze nie ${uid === S.user.id ? 'oceniłeś' : 'ocenił'}`;
+  app.innerHTML = `<a class="link small" href="#/osoba/${uid}">← ${esc(name)}</a><h1>Do nadrobienia${uid === S.user.id ? '' : ': ' + esc(name)}</h1><p class="sub">${esc(desc())}.</p>
     <div class="filters"><label>Rok<select id="tdY"><option value="all" ${T.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option value="${y}" ${String(y) === T.year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
       <label>Min. ocen<input type="number" id="tdM" min="1" max="50" value="${T.min}" style="width:80px"></label>
       ${segHtml('tdT', T.type, [['all','Wszystkie'],['LP','LP'],['EP','EP']])}
-      <button type="button" class="btn-p" id="tdS" ${L.length ? '' : 'disabled'}>📸 Grafika</button></div>
+      <button type="button" class="pshare" id="tdS" ${L.length ? '' : 'disabled'} title="Udostępnij grafikę" aria-label="Udostępnij listę jako grafikę">${SHARE}</button></div>
     <p class="muted small" style="margin:-4px 0 10px">${L.length} ${pl(L.length, 'album', 'albumy', 'albumów')}${L.length > 30 ? ' · grafika pokaże pierwsze 30' : ''}</p>
     ${L.length ? `<div class="list">${L.map((x, i) => `<a class="row" href="#/album/${x.a.id}"><span class="muted" style="width:26px;text-align:right;font-weight:800">${i + 1}</span>${coverHtml(x.a, 'c40')}
       <div class="meta"><b>${esc(x.a.title)}</b><span>${esc(x.a.artist)}${T.year === 'all' ? ' · ' + (x.a.year || '?') : ''}${T.type === 'all' ? ' · ' + esc(x.a.type || '') : ''}</span></div>
@@ -6063,7 +6063,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v217'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v218'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
