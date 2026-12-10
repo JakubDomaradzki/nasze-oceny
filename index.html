@@ -2046,9 +2046,9 @@ function compat(u1, u2){
   const ma = pairs.reduce((s, p) => s + p.a, 0) / n, mb = pairs.reduce((s, p) => s + p.b, 0) / n;
   let cv = 0, va = 0, vb = 0; for(const p of pairs){ cv += (p.a - ma) * (p.b - mb); va += (p.a - ma) ** 2; vb += (p.b - mb) ** 2; }
   const r = va && vb ? cv / Math.sqrt(va * vb) : 0, dir = (r + 1) * 50;
-  // 3) mało wspólnych płyt → bliżej 50% (pełna wartość od 10 wspólnych)
-  const w = Math.min(1, n / 10), pct = Math.round(50 + ((close + dir) / 2 - 50) * w);
-  return {n, pct:Math.max(0, Math.min(100, pct)), mad, pairs, low:n < 10};
+  // 3) mało wspólnych płyt → bliżej 50% (pełna wartość od 25 wspólnych)
+  const w = Math.min(1, n / 25), pct = Math.round(50 + ((close + dir) / 2 - 50) * w);
+  return {n, pct:Math.max(0, Math.min(100, pct)), mad, pairs, low:n < 25};
 }
 // średnia wszystkich (widocznych) ocen osoby - do wyrównania stylu oceniania w zgodności
 function userMean(u){
@@ -2084,7 +2084,7 @@ function likeCtx(){
     const sim = Math.max(0.05, (c.pct || 0) / 100), v = rs.map(r => r.score);
     U.set(p.id, {mu:mean_(v), sd:Math.max(5, sd(v)), w:sim * sim * c.n / (c.n + 6) * 2}); }
   // jak z moich ocen piosenek wychodzi u mnie ocena albumu: zwykła średnia czy przelicznik z kalkulatora (wybierane to, co lepiej pasuje)
-  const C = LK = {key, ref:S.ratings, me, mine, myMean, mySd, U, song:songFit(mine), mult:{o:1, a:1, g:1}, sigma:mySd * 0.85, mae:null, nCal:0,
+  const C = LK = {key, ref:S.ratings, me, mine, myMean, mySd, U, song:songFit(mine), mult:{mode:'b', o:1, a:1, g:1}, sigma:mySd * 0.85, mae:null, nCal:0,
     aKeys:new Map(mine.map(r => [r.album_id, artistParts(S.albums.get(r.album_id).artist).map(simp)])),
     gKeys:new Map(mine.map(r => [r.album_id, genresOf(S.albums.get(r.album_id).genre).map(simp)]))};
   likeCalibrate(C);
@@ -2112,32 +2112,50 @@ function likeParts(C, a, excl){
   for(const r of C.mine){ if(r.album_id === a.id) continue;
     if(C.aKeys.get(r.album_id).some(k => ak.includes(k))) aS.push(r.score);
     if(gk.length && C.gKeys.get(r.album_id).some(k => gk.includes(k))) gS.push(r.score); }
-  if(aS.length) P.a = {v:mean_(aS), w:Math.min(1.6, 0.6 * aS.length)};
-  if(gS.length >= 3) P.g = {v:mean_(gS), w:Math.min(0.6, 0.1 * gS.length)};
+  if(aS.length) P.a = {v:mean_(aS), w:Math.min(1.6, 0.6 * aS.length), k:aS.length};
+  if(gS.length >= 3) P.g = {v:mean_(gS), w:Math.min(0.6, 0.1 * gS.length), k:gS.length};
   if(!excl){ const t = S.myTr && S.myTr.get(a.id); if(t && t.length) P.s = {v:songVal(C, t), w:5 * t.length / (t.length + 2)}; }
   return P;
 }
-function likeCombine(P, m){
+// sposób „a” (dawny): wszystkie źródła razem, ważone; potem ściągnięcie do mojej średniej przy małej pewności
+// sposób „b”: wykonawca + gatunek + moja średnia = punkt wyjścia; oceny tej płyty przez innych i moje piosenki go przesuwają
+function likeCombine(P, m, C){
+  if(m.mode === 'b'){
+    const pr = likePrior(P, m, C); let W = 1, X = pr.v;
+    const add = (v, w) => { W += w; X += v * w; };
+    P.o.forEach(x => add(x.v, x.w * m.o)); if(P.s) add(P.s.v, P.s.w);
+    return {pred:X / W, W, final:X / W, prior:pr};
+  }
   let W = 0, X = 0; const add = (v, w) => { W += w; X += v * w; };
   P.o.forEach(x => add(x.v, x.w * m.o)); if(P.a) add(P.a.v, P.a.w * m.a); if(P.g) add(P.g.v, P.g.w * m.g); if(P.s) add(P.s.v, P.s.w);
-  return W < 0.15 ? null : {pred:X / W, W};
+  if(W < 0.15) return null;
+  const conf = W / (W + 0.8), pred = X / W;
+  return {pred, W, final:C.myMean + (pred - C.myMean) * conf};
+}
+// punkt wyjścia: moja średnia, wykonawca (z 1-2 albumów tylko częściowo, w pełni od 3) i gatunek
+function likePrior(P, m, C){
+  let W = 1, X = C.myMean; const parts = [];
+  if(P.a){ const f = Math.min(1, P.a.k / 3), v = C.myMean + (P.a.v - C.myMean) * f, w = 1.2 * m.a; W += w; X += v * w; parts.push({k:'a', raw:P.a.v, v, n:P.a.k, w}); }
+  if(P.g){ const w = Math.min(0.6, 0.1 * P.g.k) * m.g; W += w; X += P.g.v * w; parts.push({k:'g', raw:P.g.v, v:P.g.v, n:P.g.k, w}); }
+  return {v:X / W, W, parts};
 }
 // sprawdzian na moich ocenionych albumach → najlepsze mnożniki wag + rozrzut błędu
 function likeCalibrate(C){
   const sample = C.mine.slice(-300).map(r => ({y:r.score, P:likeParts(C, S.albums.get(r.album_id), true)}));
   const M = [0.5, 1, 2]; let best = null;
-  for(const o of M) for(const a of M) for(const g of M){ const m = {o, a, g}; let se = 0, ae = 0, n = 0;
-    for(const x of sample){ const p = likeCombine(x.P, m); if(!p) continue; const e = x.y - p.pred; se += e * e; ae += Math.abs(e); n++; }
-    if(n >= 10 && (!best || se / n < best.mse)) best = {m, mse:se / n, mae:ae / n, n}; }
+  // oba sposoby liczenia, wszystkie mnożniki - zostaje to, co na moich ocenach myli się najmniej
+  for(const mode of ['a', 'b']) for(const o of M) for(const a of M) for(const g of M){ const m = {mode, o, a, g}; let se = 0, ae = 0, n = 0;
+    for(const x of sample){ if(mode === 'b' && !x.P.o.length && !x.P.a && !x.P.g) continue; const p = likeCombine(x.P, m, C); if(!p) continue; const e = x.y - p.final; se += e * e; ae += Math.abs(e); n++; }
+    if(n >= 10 && (!best || se / n < best.mse - 1e-9)) best = {m, mse:se / n, mae:ae / n, n}; }
   if(best){ C.mult = best.m; C.sigma = Math.max(5, Math.sqrt(best.mse)); C.mae = best.mae; C.nCal = best.n; }
 }
 // przewidywana ocena (0-100) dla nieocenionego albumu; mało danych → bliżej mojej średniej
 function likeChance(a){
   if(myRating(a.id)) return null;
   const C = likeCtx(); if(C.none) return null;
-  const p = likeCombine(likeParts(C, a, false), C.mult); if(!p) return null;
-  const conf = p.W / (p.W + 0.8);
-  return Math.max(0, Math.min(100, Math.round(C.myMean + (p.pred - C.myMean) * conf)));
+  const P = likeParts(C, a, false); if(C.mult.mode === 'b' && !P.o.length && !P.s && !P.a && !P.g) return null;
+  const p = likeCombine(P, C.mult, C); if(!p) return null;
+  return Math.max(0, Math.min(100, Math.round(p.final)));
 }
 // moje oceny piosenek (do szansy) - wczytywane przy starcie, aktualizowane przy zapisie
 function myTrSet(aid, pos, score){ if(!S.myTr) return; const m = S.myTrPos || (S.myTrPos = new Map()), k = aid + '|' + pos;
@@ -2250,14 +2268,18 @@ document.addEventListener('visibilitychange', () => { if(S.user && !document.hid
 const LIKE_EXPLAIN_ALL = true;
 function openLikeExplain(a){
   const C = likeCtx(); if(C.none) return;
-  const P = likeParts(C, a, false), m = C.mult, res = likeCombine(P, m); if(!res) return;
+  const P = likeParts(C, a, false), m = C.mult, res = likeCombine(P, m, C); if(!res) return; const B = m.mode === 'b';
   const rows = [];
   for(const r of (S.byAlbum.get(a.id) || [])){ if(r.user_id === C.me || isHidden(r)) continue; const u = C.U.get(r.user_id);
     if(!u){ rows.push({t:`${esc(pname(r.user_id))} dał ${num(r.score)}`, d:'pominięte - za mało wspólnych ocen z Tobą', v:null, w:0}); continue; }
     const x = P.o.find(o => Math.abs(o.v - (C.myMean + (r.score - u.mu) / u.sd * C.mySd)) < 1e-9);
     rows.push({t:`${esc(pname(r.user_id))} dał ${num(r.score)}`, d:`jego średnia ${num(u.mu)} → na Twojej skali ok. ${Math.round(x.v)} · zgodność z Tobą ${compat(C.me, r.user_id).pct ?? '-'}%`, v:x.v, w:x.w * m.o}); }
+  if(B){ const pr = res.prior, pa = pr.parts.find(x => x.k === 'a'), pg = pr.parts.find(x => x.k === 'g');
+    rows.unshift({t:'Punkt wyjścia', d:[`Twoja średnia ${num(C.myMean)}`, pa ? `wykonawca ${num(pa.raw)} z ${pa.n} ${pl(pa.n, 'albumu', 'albumów', 'albumów')}${pa.n < 3 ? ` (liczony ostrożnie → ${Math.round(pa.v)})` : ''}` : '',
+      pg ? `gatunek ${esc(genresOf(a.genre).join(', '))} ${num(pg.raw)}` : ''].filter(Boolean).join(' · ') + ' - tego można się spodziewać, zanim ktokolwiek oceni płytę', v:pr.v, w:1}); }
+  else {
   if(P.a) rows.push({t:'Wykonawca', d:'Twoja średnia z innych albumów tego wykonawcy', v:P.a.v, w:P.a.w * m.a});
-  if(P.g) rows.push({t:'Gatunek', d:`Twoja średnia z albumów w gatunkach: ${esc(genresOf(a.genre).join(', '))}`, v:P.g.v, w:P.g.w * m.g});
+  if(P.g) rows.push({t:'Gatunek', d:`Twoja średnia z albumów w gatunkach: ${esc(genresOf(a.genre).join(', '))}`, v:P.g.v, w:P.g.w * m.g}); }
   if(P.s){ const t = S.myTr.get(a.id), G = C.song, cc = calcCompute(t);
     rows.push({t:'Twoje oceny piosenek', d:`${G.kind === 'calc' ? `przelicznik z kalkulatora ${num(cc ? cc.F : mean_(t))}` : `średnia ${num(mean_(t))}`} z ${t.length} utw. - ${G.n >= 3 ? `tak u Ciebie zwykle wychodzi ocena albumu (${G.kind === 'calc' ? 'bliżej przelicznika niż zwykłej średniej' : 'bliżej zwykłej średniej niż przelicznika'})` : 'za mało Twoich albumów z ocenami piosenek, by dopasować'}`, v:P.s.v, w:P.s.w}); }
   const conf = res.W / (res.W + 0.8), pct = likeChance(a);
@@ -2265,8 +2287,9 @@ function openLikeExplain(a){
   bg.innerHTML = `<div class="modal lxm" role="dialog" aria-modal="true" aria-label="Jak policzono przewidywaną ocenę"><div class="shead" style="margin:0 0 6px"><h2 style="margin:0">Jak policzono ${pct}</h2><button type="button" class="link" data-x>Zamknij</button></div>
     <div class="small muted" style="margin-bottom:6px">${esc(a.artist)} - ${esc(a.title)}</div>
     ${rows.map(r => `<div class="lxrow"><span>${r.t}<small>${r.d}</small></span>${r.v == null ? '<span></span>' : badge(Math.round(r.v), 'sm')}<span class="lxw">${r.w ? Math.round(r.w / res.W * 100) + '%' : '-'}</span></div>`).join('')}
-    <div class="lxsum">Ze źródeł wychodzi: <b>${Math.round(res.pred)}</b> (prawy procent = udział w wyniku). Oceny innych są przeliczone na Twoją skalę - kto zwykle ocenia wyżej, temu jego ocena się obniża, i odwrotnie.<br>
-      Twoja średnia: <b>${num(C.myMean)}</b>, pewność danych ${Math.round(conf * 100)}% (mało danych ciągnie wynik w stronę Twojej średniej) → <b>${pct}</b><br>
+    <div class="lxsum">${B ? `Punkt wyjścia przesuwają oceny tej płyty przez innych${P.s ? ' i Twoje oceny piosenek' : ''} - im bardziej ktoś ma podobny gust, tym mocniej → <b>${pct}</b> (prawy procent = udział w wyniku).`
+      : `Ze źródeł wychodzi: <b>${Math.round(res.pred)}</b> (prawy procent = udział w wyniku). Twoja średnia: <b>${num(C.myMean)}</b>, pewność danych ${Math.round(conf * 100)}% (mało danych ciągnie wynik w stronę Twojej średniej) → <b>${pct}</b>`}<br>
+      Oceny innych są przeliczone na Twoją skalę - kto zwykle ocenia wyżej, temu jego ocena się obniża, i odwrotnie.<br>
       ${C.mae != null ? `Na Twoich ocenionych albumach takie przewidywanie myli się średnio o ±${Math.round(C.mae)} pkt.` : ''}</div></div>`;
   document.body.appendChild(bg);
   const close = () => bg.remove();
@@ -3581,7 +3604,7 @@ function viewPeople(){
     ${rows.map(r => `<tr class="cl" data-id="${esc(r.p.id)}"><td style="width:48px">${avatar(r.p.id)}</td><td><b>${esc(r.p.display_name || r.p.username)}</b>${r.p.id === S.user.id ? ' <span class="muted small">(Ty)</span>' : ''}</td>
       <td class="n">${r.n}</td><td class="n">${r.avg == null ? '-' : badge(r.avg, 'sm')}</td><td class="n">${r.c ? pctBadge(r.c) : ''}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): po połowie - czy dajecie podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubicie te same płyty. Przy mniej niż 10 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
+    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): po połowie - czy dajecie podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubicie te same płyty. Przy mniej niż 25 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
     <aside class="pside">${peopleSide(rows)}</aside></div>`;
   app.querySelectorAll('tr.cl').forEach(tr => tr.onclick = () => location.hash = '#/osoba/' + tr.dataset.id);
 }
@@ -4640,7 +4663,7 @@ function statsCompat(tabs){
       ${P.map(a => `<tr><th class="rh">${nm(a)}</th>${P.map(b => { if(a.id === b.id) return '<td><div class="self"></div></td>'; const c = compat(a.id, b.id);
         return `<td class="${a.id === S.user.id || b.id === S.user.id ? 'mine' : ''}"><a href="#/porownaj/${a.id}/${b.id}" title="${nm(a)} vs ${nm(b)}: ${c.n} wspólnych" style="background:${pctCol(c.pct)}">${c.pct == null ? '-' : c.pct + '%'}</a></td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Połowa wyniku: czy dajecie podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej); połowa: czy te same płyty są u was wyżej, a te same niżej. Przy mniej niż 10 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
+    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Połowa wyniku: czy dajecie podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej); połowa: czy te same płyty są u was wyżej, a te same niżej. Przy mniej niż 25 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
 }
 function viewCompare(u1, u2){
   const A = S.profiles.get(u1), B = S.profiles.get(u2);
@@ -6099,7 +6122,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v227'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v229'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
