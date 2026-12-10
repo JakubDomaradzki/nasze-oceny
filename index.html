@@ -2046,8 +2046,10 @@ function compat(u1, u2){
   const ma = pairs.reduce((s, p) => s + p.a, 0) / n, mb = pairs.reduce((s, p) => s + p.b, 0) / n;
   let cv = 0, va = 0, vb = 0; for(const p of pairs){ cv += (p.a - ma) * (p.b - mb); va += (p.a - ma) ** 2; vb += (p.b - mb) ** 2; }
   const r = va && vb ? cv / Math.sqrt(va * vb) : 0, dir = (r + 1) * 50;
+  // waga kolejności zależy od rozrzutu wspólnych ocen: przy wąskim zakresie (np. wszystko 60-80) kolejność mało mówi → 25%, przy szerokim → 50%
+  const spread = (Math.sqrt(va / n) + Math.sqrt(vb / n)) / 2, wd = 0.25 + 0.25 * Math.max(0, Math.min(1, (spread - 8) / 8));
   // 3) mało wspólnych płyt → bliżej 50% (pełna wartość od 25 wspólnych)
-  const w = Math.min(1, n / 25), pct = Math.round(50 + ((close + dir) / 2 - 50) * w);
+  const w = Math.min(1, n / 25), pct = Math.round(50 + (close * (1 - wd) + dir * wd - 50) * w);
   return {n, pct:Math.max(0, Math.min(100, pct)), mad, pairs, low:n < 25};
 }
 // średnia wszystkich (widocznych) ocen osoby - do wyrównania stylu oceniania w zgodności
@@ -3604,7 +3606,7 @@ function viewPeople(){
     ${rows.map(r => `<tr class="cl" data-id="${esc(r.p.id)}"><td style="width:48px">${avatar(r.p.id)}</td><td><b>${esc(r.p.display_name || r.p.username)}</b>${r.p.id === S.user.id ? ' <span class="muted small">(Ty)</span>' : ''}</td>
       <td class="n">${r.n}</td><td class="n">${r.avg == null ? '-' : badge(r.avg, 'sm')}</td><td class="n">${r.c ? pctBadge(r.c) : ''}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): po połowie - czy dajecie podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubicie te same płyty. Przy mniej niż 25 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
+    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): czy dajecie podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubicie te same płyty (ta część waży mniej, gdy oceniacie w wąskim zakresie). Przy mniej niż 25 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
     <aside class="pside">${peopleSide(rows)}</aside></div>`;
   app.querySelectorAll('tr.cl').forEach(tr => tr.onclick = () => location.hash = '#/osoba/' + tr.dataset.id);
 }
@@ -4663,7 +4665,7 @@ function statsCompat(tabs){
       ${P.map(a => `<tr><th class="rh">${nm(a)}</th>${P.map(b => { if(a.id === b.id) return '<td><div class="self"></div></td>'; const c = compat(a.id, b.id);
         return `<td class="${a.id === S.user.id || b.id === S.user.id ? 'mine' : ''}"><a href="#/porownaj/${a.id}/${b.id}" title="${nm(a)} vs ${nm(b)}: ${c.n} wspólnych" style="background:${pctCol(c.pct)}">${c.pct == null ? '-' : c.pct + '%'}</a></td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Połowa wyniku: czy dajecie podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej); połowa: czy te same płyty są u was wyżej, a te same niżej. Przy mniej niż 25 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
+    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Wynik łączy: czy dajecie podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej) i czy te same płyty są u was wyżej, a te same niżej - ta druga część waży od 25% (gdy oceniacie w wąskim zakresie) do 50% (gdy w szerokim). Przy mniej niż 25 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
 }
 function viewCompare(u1, u2){
   const A = S.profiles.get(u1), B = S.profiles.get(u2);
@@ -6122,7 +6124,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v229'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v230'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
