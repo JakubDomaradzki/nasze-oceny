@@ -3846,7 +3846,7 @@ function viewPerson(id){
   app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats">${me().is_admin ? `<a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a>` : ''}<button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats"><a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a><button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -5046,7 +5046,7 @@ function openShare(a){
     r => !r.cover && safeUrl(a.cover_url) ? 'Serwer okładki nie pozwolił jej skopiować - w grafice jest litera zamiast okładki.' : '');
 }
 // pick: n => ({gen, name, alt}) - w okienku przełącznik Top 10 / 20 / 30 (tyle, ile jest pozycji)
-/* ---------- Do nadrobienia: albumy, których osoba jeszcze nie oceniła (na razie tylko admin) ---------- */
+/* ---------- Do nadrobienia: albumy, których osoba jeszcze nie oceniła ---------- */
 function todoList(uid, T){
   const mine = new Set((S.byUser.get(uid) || []).map(r => r.album_id));
   return [...S.albums.values()].filter(a => !isSingle(a) && !hiddenAlbum(a.id) && !mine.has(a.id)
@@ -5055,7 +5055,7 @@ function todoList(uid, T){
     .sort((x, y) => y.st.n - x.st.n || y.st.avg - x.st.avg || x.a.artist.localeCompare(y.a.artist, 'pl'));
 }
 function viewTodo(uid){
-  if(!me().is_admin || !S.profiles.has(uid)){ location.hash = '#/osoba/' + uid; return; }
+  if(!S.profiles.has(uid)){ location.hash = '#/osoby'; return; }
   const T = S.todo || (S.todo = {year:String(WRAP_YEAR), min:4, type:'all'});
   const years = [...new Set([...S.albums.values()].map(a => a.year).filter(Boolean))].sort((a, b) => b - a);
   const name = pname(uid), L = todoList(uid, T);
@@ -6065,7 +6065,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v220'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v221'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
