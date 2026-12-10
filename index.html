@@ -5830,9 +5830,16 @@ function krPlay(D, mine){
   const stop = () => { if(timer){ clearInterval(timer); timer = null; } };
   const oc = box.close; box.close = () => { stop(); oc(); render(); };
   box.B.closest('.modal-bg').querySelector('.blgx').onclick = box.close;
-  const save = async () => { const { error } = await sb.from('krill_plays').upsert({day, user_id:S.user.id, answers:A, score}, {onConflict:'day,user_id'}); if(error) toast(errMsg(error), true);
-    const K = S.kr; if(K && !K.err){ const ex = K.plays.find(x => x.day === day && x.user_id === S.user.id); if(ex){ ex.answers = A.slice(); ex.score = score; } else K.plays.push({day, user_id:S.user.id, answers:A.slice(), score}); } };
-  const answer = id => { const q = Q[i], a = q.answers.find(x => x.id === id);
+  // cur_q + cur_start (update25.sql): które pytanie jest otwarte i od kiedy - po wyjściu i powrocie zostaje tylko pozostały czas
+  let cq = mine && mine.cur_q != null ? mine.cur_q : null, cs = mine && mine.cur_start ? Date.parse(mine.cur_start) : null;
+  const save = async () => {
+    const row = {day, user_id:S.user.id, answers:A, score}, ext = S.krCur !== false ? {cur_q:cq, cur_start:cs ? new Date(cs).toISOString() : null} : {};
+    let { error } = await sb.from('krill_plays').upsert({...row, ...ext}, {onConflict:'day,user_id'});
+    if(error && S.krCur !== false && /cur_q|cur_start|column/i.test(error.message || '')){ S.krCur = false; ({ error } = await sb.from('krill_plays').upsert(row, {onConflict:'day,user_id'})); } // brak update25.sql
+    if(error) toast(errMsg(error), true);
+    const K = S.kr; if(K && !K.err){ const ex = K.plays.find(x => x.day === day && x.user_id === S.user.id), v = {answers:A.slice(), score, cur_q:cq, cur_start:cs ? new Date(cs).toISOString() : null};
+      if(ex) Object.assign(ex, v); else K.plays.push({day, user_id:S.user.id, ...v}); } };
+  const answer = (id, late) => { const q = Q[i], a = q.answers.find(x => x.id === id); S.krLate = !!late;
     // zła odpowiedź nie kończy pytania - można próbować dalej, dopóki jest czas
     if(id && !a){ const I = box.B.querySelector('#krI'), M = box.B.querySelector('#krM'), lab0 = (krCands(q).find(x => x.id === id) || {}).label || '';
       if(M){ M.textContent = `„${lab0}” nie pasuje - próbuj dalej`; M.classList.remove('shake'); void M.offsetWidth; M.classList.add('shake'); }
@@ -5843,12 +5850,15 @@ function krPlay(D, mine){
   const showRes = (a, lab) => {
     box.SC.innerHTML = `${i + 1}/${Q.length} · <b>${score}</b> pkt`;
     box.B.innerHTML = `<div class="krqq big">${esc(Q[i].q)}</div><div class="krout ${a ? 'kyes' : 'kno'}">${lab ? esc(lab) : 'Czas minął'}<b>${a ? '+' + a.pts + ' pkt' : '0 pkt'}</b>
-      <div class="krpb" role="img" aria-label="${a ? a.pts : 0} na 100 punktów"><i style="width:${a ? Math.min(100, a.pts) : 0}%"></i></div>${!a && lab ? '<small>Nie pasuje do pytania</small>' : ''}</div>
+      <div class="krpb" role="img" aria-label="${a ? a.pts : 0} na 100 punktów"><i style="width:${a ? Math.min(100, a.pts) : 0}%"></i></div>${!a && lab ? '<small>Nie pasuje do pytania</small>' : ''}${S.krLate ? '<small>Czas na to pytanie minął, gdy Cię nie było.</small>' : ''}</div>
       <div class="blgf"><span></span><button type="button" class="btn-p" id="krN">${i + 1 < Q.length ? 'Następne pytanie' : 'Wynik'}</button></div>`;
     box.B.querySelector('#krN').onclick = () => { i++; i < Q.length ? ask() : box.close(); };
   };
   const ask = () => {
     const q = Q[i], C = krCands(q); let left = KR_T, cur = [];
+    // to pytanie było już otwarte (wyjście w trakcie) - liczy się czas od pierwszego otwarcia
+    if(cq === i && cs){ left = Math.min(KR_T, KR_T - (Date.now() - cs) / 1000); if(left <= 0){ answer(null, true); return; } }
+    else { cq = i; cs = Date.now(); save(); }
     box.SC.innerHTML = `${i + 1}/${Q.length} · <b>${score}</b> pkt`;
     box.B.innerHTML = `<div class="krbar"><i id="krT" style="width:100%"></i></div><div class="krqq big">${esc(q.q)}</div>
       <input id="krI" autocomplete="off" placeholder="${q.kind === 'track' ? 'Wpisz tytuł utworu…' : q.kind === 'artist' ? 'Wpisz wykonawcę…' : 'Wpisz wykonawcę albo tytuł…'}" aria-label="Odpowiedź">
@@ -5988,7 +5998,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v214'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v215'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
