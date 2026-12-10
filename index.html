@@ -478,7 +478,7 @@ tr.cl:hover td{background:var(--soft)}
 .krcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media (max-width:700px){.krcols{grid-template-columns:1fr}}
 .krlb{display:grid;gap:4px}
-.krlr{display:grid;grid-template-columns:22px 28px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
+.krlr{display:grid;grid-template-columns:22px 28px 1fr auto auto;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
 .krlr.me{background:var(--soft)}.krlr>span{color:var(--muted);font-weight:700;text-align:center}.krlr>i{font-style:normal;font-weight:800}
 .krpk{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;min-height:0}
 .krpk:hover{border-color:var(--accent);color:var(--accent)}
@@ -499,6 +499,7 @@ tr.cl:hover td{background:var(--soft)}
 .krsm .krres{gap:8px}.krsm .krq{padding:8px 10px}.krsm .krqq{font-size:13px;margin-bottom:5px}.krsm .kry{font-size:13.5px;padding:5px 10px}
 .kro{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .krdraft{color:#d97706}
+.krng{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .krv .krvh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .krv .krsh{float:none;margin:0;flex:none}
 .krvm{font-size:13px;font-weight:600;color:rgba(255,255,255,.72)}
@@ -5785,12 +5786,14 @@ async function viewKrillion(){
   const doneMine = mine && (mine.answers || []).length >= (D ? D.questions.length : 5);
   // w rankingu dnia klik w punkty pokazuje odpowiedzi tej osoby - dopiero gdy sam już zagrałeś (admin zawsze)
   const canPeek = doneMine || !!me().is_admin;
-  const lb = (list, peek) => list.length ? `<div class="krlb">${list.map(([u, sc], i) => `<div class="krlr ${u === S.user.id ? 'me' : ''}"><span>${i + 1}</span><a href="#/osoba/${u}">${avatar(u, 28)}</a><a href="#/osoba/${u}"><b>${esc(pname(u))}</b></a>${peek && canPeek ? `<button type="button" class="krpk" data-krp="${esc(u)}" title="Pokaż odpowiedzi">${sc} ›</button>` : `<i>${sc}</i>`}</div>`).join('')}</div>` : '<p class="muted small">Jeszcze nikt nie grał.</p>';
+  const lb = (list, peek) => list.length ? `<div class="krlb">${list.map(([u, sc, ng], i) => `<div class="krlr ${u === S.user.id ? 'me' : ''}"><span>${i + 1}</span><a href="#/osoba/${u}">${avatar(u, 28)}</a><a href="#/osoba/${u}"><b>${esc(pname(u))}</b></a>${peek && canPeek ? `<button type="button" class="krpk" data-krp="${esc(u)}" title="Pokaż odpowiedzi">${sc} ›</button>` : `${ng != null ? `<small class="krng" title="Rozegrane dni">${ng} ${pl(ng, 'gra', 'gry', 'gier')}</small>` : ''}<i>${sc}</i>`}</div>`).join('')}</div>` : '<p class="muted small">Jeszcze nikt nie grał.</p>';
   // admin układa pytania, więc nie ma go w rankingach
   const inRank = u => !(S.profiles.get(u) || {}).is_admin;
   const todayL = K.plays.filter(x => x.day === today && (x.answers || []).length && inRank(x.user_id)).map(x => [x.user_id, x.score || 0]).sort((a, b) => b[1] - a[1]);
-  const tot = new Map(); for(const x of K.plays) if(inRank(x.user_id)) tot.set(x.user_id, (tot.get(x.user_id) || 0) + (x.score || 0));
-  const totL = [...tot].sort((a, b) => b[1] - a[1]);
+  // ranking ogólny: suma punktów + liczba rozegranych dni (gra z co najmniej jedną odpowiedzią)
+  const tot = new Map(), games = new Map();
+  for(const x of K.plays) if(inRank(x.user_id)){ tot.set(x.user_id, (tot.get(x.user_id) || 0) + (x.score || 0)); if((x.answers || []).length) games.set(x.user_id, (games.get(x.user_id) || 0) + 1); }
+  const totL = [...tot].map(([u, sc]) => [u, sc, games.get(u) || 0]).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
   let main;
   if(!D) main = `<div class="krcard"><b>Na dziś nie ma pytań</b><p>Zajrzyj jutro.</p></div>`;
   else if(!doneMine) main = `<div class="krcard"><b>Dzisiejsze nurkowanie</b><p>${D.questions.length} pytań · ${KR_T} sekund na każde · jedno podejście. Wpisz odpowiedź i wybierz z listy - im mniej osób oceniło album lub utwór, tym więcej punktów (10 / 40 / 70 / 100).</p>
@@ -5986,7 +5989,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v212'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '10.12 · v213'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
