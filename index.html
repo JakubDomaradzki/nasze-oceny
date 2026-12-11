@@ -6012,7 +6012,7 @@ function krPlay(D, mine){
 }
 // lista podpowiedzi: przy utworach - utwory z albumu, przy albumach - wszystkie płyty z roku (żeby nie zdradzać odpowiedzi)
 function krCands(q){
-  if(q.kind === 'track') return q.answers;
+  if(q.kind === 'track') return q.cands || q.answers; // cands: wszystkie piosenki do wyboru (pytanie z wielu albumów)
   const base = krBase(q.p && q.p.year === 'all' ? 'all' : 'Y');
   if(q.kind === 'artist'){ const m = new Map(); for(const a of base){ const k = artKey(a.artist); if(!m.has(k)) m.set(k, {id:'r' + k, label:a.artist}); } return [...m.values()].sort((x, y) => x.label.localeCompare(y.label, 'pl')); }
   if(q.p && q.p.year === 'all') return base.map(a => ({id:'a' + a.id, label:a.artist + ' – ' + a.title})).sort((x, y) => x.label.localeCompare(y.label, 'pl'));
@@ -6024,7 +6024,7 @@ function krAdmin(K){
   const tm = new Date(); tm.setDate(tm.getDate() + 1);
   const td = K.days.get(krDay()), st = S.krEd || (S.krEd = {day:td && td.ready === false ? krDay() : krDay(tm)});
   const hasReady = [...K.days.values()].some(x => 'ready' in x); // kolumna z update24.sql
-  const load = day => { const row = K.days.get(day); st.day = day; st.slots = row ? row.questions.map(q => ({t:q.t, p:{...q.p}, answers:q.answers})) : Array.from({length:5}, (_, k) => ({t:['avgUp', 'track', 'country', 'person', 'ep'][k], p:{}, answers:null})); };
+  const load = day => { const row = K.days.get(day); st.day = day; st.slots = row ? row.questions.map(q => ({t:q.t, p:{...q.p}, answers:q.answers, cands:q.cands})) : Array.from({length:5}, (_, k) => ({t:['avgUp', 'track', 'country', 'person', 'ep'][k], p:{}, answers:null})); };
   if(!st.slots) load(st.day);
   const genres = [...new Set(krAlbums().flatMap(a => genresOf(a)))].sort((a, b) => a.localeCompare(b, 'pl'));
   const ctry = [...new Set(krAlbums().flatMap(a => (countryOf(a.artist) || '').split(',').filter(Boolean)))].sort((a, b) => (COUNTRY_N[a] || a).localeCompare(COUNTRY_N[b] || b, 'pl'));
@@ -6059,7 +6059,7 @@ function krAdmin(K){
       <div class="btns"><button type="button" class="btn-p" id="krSave">${(K.days.get(st.day) || {}).ready === false ? 'Zapisz i udostępnij na ' : 'Zapisz pytania na '}${st.day}</button>${K.days.has(st.day) ? '<button type="button" class="btn-d" id="krDel">Usuń ten dzień</button>' : ''}</div>
       <p class="muted small">Ułożone dni: ${[...K.days.keys()].filter(d => d >= krDay()).join(', ') || 'brak'}</p>`;
     el.querySelector('#krD').onchange = e => { load(e.target.value); draw(); };
-    el.querySelectorAll('[data-t]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.t]; sl.t = x.value; sl.p = {}; sl.answers = null; draw(); });
+    el.querySelectorAll('[data-t]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.t]; sl.t = x.value; sl.p = {}; sl.answers = null; sl.cands = null; draw(); });
     el.querySelectorAll('[data-pk]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.s]; sl.p[x.dataset.pk] = x.value; sl.answers = null; draw(); });
     el.querySelectorAll('[data-gen]').forEach(b => b.onclick = async () => { const sl = st.slots[+b.dataset.gen]; b.disabled = true; sl.answers = await KR_TPL[sl.t].v(krParams(sl)); draw(); });
     el.querySelectorAll('[data-ans]').forEach(x => x.onchange = () => { const a = st.slots[+x.dataset.ans].answers.find(y => y.id === x.dataset.id); if(a) a.pts = Math.max(0, +x.value || 0); });
@@ -6067,7 +6067,7 @@ function krAdmin(K){
       if(st.slots.some(sl => !sl.answers || !sl.answers.length)) return toast('Przy każdym pytaniu kliknij „Pokaż odpowiedzi” (musi być min. 1 poprawna)', true);
       if(st.slots.some(sl => sl.t === 'custom' && !String(sl.p.text || '').trim())) return toast('Wpisz treść własnego pytania', true);
       const questions = st.slots.map(sl => { const p = krParams(sl); return {t:sl.t, p, q:KR_TPL[sl.t].q(p), kind:KR_TPL[sl.t].track ? 'track' : sl.t === 'custom' ? p.kind : 'album',
-        answers:sl.answers.filter(a => a.pts > 0).map(a => ({id:a.id, label:a.label, pts:a.pts, n:a.n}))}; });
+        answers:sl.answers.filter(a => a.pts > 0).map(a => ({id:a.id, label:a.label, pts:a.pts, n:a.n})), ...(sl.cands ? {cands:sl.cands} : {})}; });
       const row = hasReady ? {day:st.day, questions, ready:true} : {day:st.day, questions};
       const { error } = await sb.from('krill_days').upsert(row, {onConflict:'day'});
       if(error) return toast(errMsg(error), true);
@@ -6129,7 +6129,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '10.12 · v232'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '11.12 · v233'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
