@@ -5928,10 +5928,19 @@ async function viewKrillion(){
   if(!D) main = `<div class="krcard"><b>Na dziś nie ma pytań</b><p>Zajrzyj jutro.</p></div>`;
   else if(!doneMine) main = `<div class="krcard"><b>Dzisiejsze nurkowanie</b><p>${D.questions.length} pytań · ${KR_T} sekund na każde · jedno podejście. Wpisz odpowiedź i wybierz z listy - im mniej osób oceniło album lub utwór, tym więcej punktów (10 / 40 / 70 / 100).</p>
     <button type="button" class="btn-p" id="krGo">${mine && (mine.answers || []).length ? 'Dokończ' : 'Zagraj'}</button></div>`;
-  else main = krResultHtml(D, mine, K.plays.filter(x => x.day === today));
+  else main = krResultHtml(D, mine, K.plays.filter(x => x.day === today))
+    + (me().is_admin ? '<div class="btns" style="margin:-6px 0 14px"><button type="button" class="sm" id="krAgain" title="Kasuje Twoją dzisiejszą grę - tylko admin, do testów">↺ Zagraj jeszcze raz (test)</button></div>' : '');
   app.innerHTML = head + main + `<div class="krcols"><section class="card"><h2>Ranking dnia</h2>${lb(todayL, true)}${D && !canPeek && todayL.length ? '<p class="muted small" style="margin:8px 0 0">Odpowiedzi innych zobaczysz po swojej grze.</p>' : ''}</section><section class="card"><h2>Ranking ogólny</h2>${lb(totL)}</section></div>`
     + (me().is_admin ? `<section class="card kradm" id="krAdm"></section>` : '') + '</div>';
   const g = document.getElementById('krGo'); if(g) g.onclick = () => krPlay(D, mine);
+  // admin (test): wyczyszczenie dzisiejszej gry - admina i tak nie ma w rankingach
+  const ag = document.getElementById('krAgain'); if(ag) ag.onclick = async () => { ag.disabled = true;
+    const row = {day:today, user_id:S.user.id, answers:[], score:0, ...(S.krCur !== false ? {cur_q:null, cur_start:null} : {})};
+    let { error } = await sb.from('krill_plays').upsert(row, {onConflict:'day,user_id'});
+    if(error && /cur_q|cur_start|column/i.test(error.message || '')){ delete row.cur_q; delete row.cur_start; ({ error } = await sb.from('krill_plays').upsert(row, {onConflict:'day,user_id'})); }
+    if(error){ toast(errMsg(error), true); ag.disabled = false; return; }
+    const ex = K.plays.find(x => x.day === today && x.user_id === S.user.id); if(ex) Object.assign(ex, {answers:[], score:0, cur_q:null, cur_start:null});
+    S.krLate = false; render(); };
   app.querySelectorAll('[data-krp]').forEach(b => b.onclick = () => { const pl_ = K.plays.find(x => x.day === today && x.user_id === b.dataset.krp); if(D && pl_) krPeek(D, pl_); });
   const sh = document.getElementById('krSh'); if(sh) sh.onclick = () => openShareImg(() => makeKrImage(D, mine), `Nasz Krillion ${D.day} - ${pname(S.user.id)}`, `Nasz Krillion: ${mine.score || 0} pkt`, 'Udostępnij wynik');
   if(me().is_admin) krAdmin(K);
@@ -6042,7 +6051,7 @@ function krAdmin(K){
     if(type === 'person') return sel([['', '- osoba -'], ...people.map(p => [p.id, pname(p.id)])]);
     if(type === 'month') return sel(MONTHS_FULL.map((m, j) => [j, m]));
     if(type === 'text') return `<input type="text" data-s="${i}" data-pk="${pk}" value="${esc(v)}" placeholder="Treść pytania, np. Wykonawca z Niemiec z min. 1 oceną" style="flex:1 1 100%;width:100%">`;
-    if(type === 'kindsel') return sel([['album', 'odpowiedź: album'], ['artist', 'odpowiedź: wykonawca']]);
+    if(type === 'kindsel') return sel([['album', 'odpowiedź: album'], ['artist', 'odpowiedź: wykonawca'], ...(v === 'track' ? [['track', 'odpowiedź: piosenka (z SQL)']] : [])]);
     if(type === 'yearsel') return sel([['Y', 'płyty z ' + WRAP_YEAR], ['all', 'wszystkie lata']]);
     if(type === 'typesel') return sel([['', 'LP i EP'], ['LP', 'tylko LP'], ['EP', 'tylko EP']]);
     return ''; };
@@ -6060,7 +6069,8 @@ function krAdmin(K){
       <p class="muted small">Ułożone dni: ${[...K.days.keys()].filter(d => d >= krDay()).join(', ') || 'brak'}</p>`;
     el.querySelector('#krD').onchange = e => { load(e.target.value); draw(); };
     el.querySelectorAll('[data-t]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.t]; sl.t = x.value; sl.p = {}; sl.answers = null; sl.cands = null; draw(); });
-    el.querySelectorAll('[data-pk]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.s]; sl.p[x.dataset.pk] = x.value; sl.answers = null; draw(); });
+    // zmiana samej treści pytania nie kasuje odpowiedzi (inne parametry - tak, bo zmieniają, co jest poprawne)
+    el.querySelectorAll('[data-pk]').forEach(x => x.onchange = () => { const sl = st.slots[+x.dataset.s]; sl.p[x.dataset.pk] = x.value; if(x.dataset.pk !== 'text'){ sl.answers = null; sl.cands = null; } draw(); });
     el.querySelectorAll('[data-gen]').forEach(b => b.onclick = async () => { const sl = st.slots[+b.dataset.gen]; b.disabled = true; sl.answers = await KR_TPL[sl.t].v(krParams(sl)); draw(); });
     el.querySelectorAll('[data-ans]').forEach(x => x.onchange = () => { const a = st.slots[+x.dataset.ans].answers.find(y => y.id === x.dataset.id); if(a) a.pts = Math.max(0, +x.value || 0); });
     el.querySelector('#krSave').onclick = async () => {
@@ -6129,7 +6139,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '11.12 · v233'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '11.12 · v235'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
