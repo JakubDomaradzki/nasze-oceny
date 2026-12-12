@@ -1953,7 +1953,10 @@ function weekStart(d = new Date()){
 }
 // w niedzielę (dzień odkrycia) można już wybrać album na następny tydzień - wtedy to on jest „albumem tygodnia”
 const nextWeekStart = () => { const d = new Date(); d.setDate(d.getDate() + 7); return weekStart(d); };
-const aWeek = () => new Date().getDay() === 0 && S.weekly.some(w => w.week_start === nextWeekStart() && S.albums.has(w.album_id)) ? nextWeekStart() : weekStart();
+// album na następny tydzień pokazuje się od razu, jeśli w tym tygodniu ocena jest już odkryta (albo jest niedziela)
+const aWeek = () => { if(!S.weekly.some(w => w.week_start === nextWeekStart() && S.albums.has(w.album_id))) return weekStart();
+  const cur = S.weekly.find(w => w.week_start === weekStart() && S.albums.has(w.album_id));
+  return new Date().getDay() === 0 || !cur || aotwOpen(cur) ? nextWeekStart() : weekStart(); };
 const curWeekly = () => S.weekly.find(w => w.week_start === aWeek() && S.albums.has(w.album_id)) || null;
 // odkrywanie: admin może włączyć wcześniej (reveal_open); w niedzielę albo gdy wszyscy ocenią włącza się samo.
 // Każdy odkrywa sam - przyciskiem „Odkryj ocenę” (animacja) - dopiero wtedy widzi oceny innych.
@@ -6266,7 +6269,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '12.12 · v242'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v243'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
