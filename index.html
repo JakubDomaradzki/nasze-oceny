@@ -1431,6 +1431,18 @@ a.ps-row[href]:hover{background:var(--soft)}
 .nsec{font-size:15px;margin:6px 0 10px}
 .calour{box-shadow:inset 3px 0 0 var(--accent)}
 .calnew{font-weight:800;color:var(--accent)!important}
+.pollcnt{display:flex;flex-wrap:wrap;gap:8px 16px;margin:-4px 0 14px;color:var(--muted);font-size:14px}.pollcnt b{color:var(--text)}
+.pollg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+@media (max-width:860px){.pollg{grid-template-columns:1fr}}
+.pollst{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px}.pollst.ok{color:var(--accent);font-weight:700}
+.polll{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.polll li{display:grid;grid-template-columns:46px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--soft)}
+.polll .meta,.pollr .meta{min-width:0}.polll .meta b,.pollr .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.polll .meta span,.pollr .meta span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pollp{font-weight:800;font-size:17px;text-align:center;line-height:1.1}.pollp small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.pollb{display:flex;gap:4px}.pollb .sm{padding:4px 8px;min-width:30px}
+.pollc{display:grid;gap:4px;margin-top:10px;max-height:560px;overflow:auto}
+.pollr{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 6px;border-radius:10px}.pollr:hover{background:var(--soft)}
+.pollr .sm{min-width:34px;font-weight:800}
 .calfresh{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 .calwk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .calwk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:15px}
@@ -2651,7 +2663,7 @@ function setTheme(t){
 
 /* ---------- layout ---------- */
 const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby'}; // podstrony podświetlają swoją zakładkę
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby', plebiscyt:'rok'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -2728,7 +2740,7 @@ function render(){
   app.classList.toggle('narrow', ['ranking','lata','konto','import','dodaj','aktywnosc','edytuj','porownaj','gra'].includes(page));
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
-  const V = {nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
+  const V = {plebiscyt:viewPoll, nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
              osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, krillion:viewKrillion}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
@@ -5478,11 +5490,78 @@ function viewYear26(){
   const blindOn = false;
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     ${gamesTile}${wrapTeaserHtml(true)}
-    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const play = big === 'games';
-      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? 'role="link" tabindex="0" data-go="#/gry"' : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
+    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️' && me().is_admin, play = big === 'games' || poll; // plebiscyt - na razie admin
+      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
       <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Wejdź (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); location.hash = t.dataset.go; } }; });
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
+}
+/* ---------- Plebiscyt na album roku (update29.sql) - na razie tylko admin ---------- */
+// punkty za miejsca (wzorowane na AOTY, dopasowane do 20 albumów i 10 EP-ek)
+const POLL = {lp:{max:20, pts:[10, 8, 6, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1], name:'Albumy', one:'album'},
+              ep:{max:10, pts:[10, 8, 6, 5, 5, 5, 3, 3, 3, 3], name:'EP-ki', one:'EP'}};
+const pollKindOk = (a, k) => !isSingle(a) && !hiddenAlbum(a.id) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP');
+async function viewPoll(){
+  if(!me().is_admin){ location.hash = '#/rok'; return; }
+  const Y = WRAP_YEAR, P = S.poll || (S.poll = {kind:'lp', q:'', b:null, counts:null});
+  const loadAll = async () => {
+    const [b, c] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('user_id', S.user.id), sb.rpc('poll_counts', {y:Y})]);
+    if(b.error){ P.b = null; P.err = true; return; }
+    P.err = false; P.b = {lp:{picks:[], submitted:false}, ep:{picks:[], submitted:false}};
+    for(const r of b.data) P.b[r.kind] = {picks:(r.picks || []).map(Number).filter(id => S.albums.has(id)), submitted:r.submitted, at:r.submitted_at};
+    P.counts = c.error ? null : Object.fromEntries((c.data || []).map(x => [x.kind, Number(x.n)]));
+  };
+  if(!P.b && !P.err){ app.innerHTML = '<div class="card empty">Wczytuję plebiscyt…</div>'; await loadAll(); if(route().page !== 'plebiscyt') return; }
+  if(P.err){ app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><h1>Plebiscyt na album roku ${Y}</h1><div class="card empty">Plebiscyt wymaga <b>update29.sql</b> w Supabase.</div>`; return; }
+  const K = P.kind, C = POLL[K], B = P.b[K];
+  let saveT = null;
+  const save = (submit) => { clearTimeout(saveT); saveT = setTimeout(async () => {
+      const row = {year:Y, user_id:S.user.id, kind:K, picks:B.picks, submitted:!!B.submitted, updated_at:new Date().toISOString(), ...(submit ? {submitted_at:new Date().toISOString()} : {})};
+      const { error } = await sb.from('poll_ballots').upsert(row, {onConflict:'year,user_id,kind'});
+      if(error) toast(errMsg(error), true);
+      else if(submit){ B.at = row.submitted_at; const c = await sb.rpc('poll_counts', {y:Y}); if(!c.error) P.counts = Object.fromEntries((c.data || []).map(x => [x.kind, Number(x.n)])); draw(); }
+    }, submit ? 0 : 400); };
+  const cand = () => [...S.albums.values()].filter(a => a.year === Y && pollKindOk(a, K))
+    .map(a => ({a, my:myRating(a.id), st:visStats(a.id)})).sort((x, y) => ((y.my || {}).score ?? -1) - ((x.my || {}).score ?? -1) || (y.st.avg || 0) - (x.st.avg || 0));
+  const draw = () => {
+    const picks = B.picks, full = picks.length >= C.max, q = simp(P.q || '');
+    const L = cand().filter(x => !picks.includes(x.a.id) && (!q || simp(x.a.artist + ' ' + x.a.title).includes(q)));
+    const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><h1>Plebiscyt na album roku ${Y}</h1>
+      <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
+      <div class="pollcnt"><span>📨 Głosy wysłane - albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div>
+      ${segHtml('pk', K, [['lp', `Albumy (${P.b.lp.picks.length}/${POLL.lp.max})${P.b.lp.submitted ? ' ✓' : ''}`], ['ep', `EP-ki (${P.b.ep.picks.length}/${POLL.ep.max})${P.b.ep.submitted ? ' ✓' : ''}`]])}
+      <div class="pollg">
+        <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja lista</h2><span class="muted small">${picks.length}/${C.max}</span></div>
+          <div class="pollst ${B.submitted ? 'ok' : ''}">${B.submitted ? `✓ Głos wysłany${B.at ? ' ' + new Date(B.at).toLocaleDateString('pl-PL') : ''} - zmiany zapisują się od razu i liczą się do końca głosowania.` : 'Szkic - zapisuje się sam, ale liczy się dopiero po kliknięciu „Wyślij głos”.'}</div>
+          ${picks.length ? `<ol class="polll">${picks.map((id, i) => { const a = S.albums.get(id), my = myRating(id);
+            return `<li><span class="pollp" title="${C.pts[i]} pkt">${i + 1}.<small>${C.pts[i]} pkt</small></span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${my ? ' · Twoja ocena ' + num(my.score) : ''}</span></div>
+              <span class="pollb"><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < picks.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń">✕</button></span></li>`; }).join('')}</ol>`
+            : `<div class="empty" style="padding:18px 0">Lista jest pusta - dodaj ${C.one === 'EP' ? 'EP-ki' : 'albumy'} z listy obok albo kliknij „Wypełnij z moich ocen”.</div>`}
+          <div class="btns" style="margin-top:12px">${B.submitted ? '' : `<button type="button" class="btn-p" id="pSend" ${picks.length ? '' : 'disabled'}>📨 Wyślij głos</button>`}
+            <button type="button" id="pFill">✨ Wypełnij z moich ocen</button>${picks.length ? '<button type="button" id="pClr">Wyczyść</button>' : ''}</div>
+          <p class="muted small" style="margin:10px 0 0">Punkty: ${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `${i + 1}${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) : ''}. miejsce - ${p} pkt` : '').filter(Boolean).join(' · ')}.</p></section>
+        <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${C.name} z ${Y}</h2></div>
+          <input id="pq" placeholder="Szukaj wykonawcy lub tytułu…" value="${esc(P.q || '')}" autocomplete="off">
+          <div class="pollc">${L.length ? L.map(x => `<div class="pollr">${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.a.title)}</b><span>${esc(x.a.artist)}</span></div>
+            ${x.my ? badge(x.my.score, 'sm') : '<small class="muted">nie oceniłeś</small>'}<button type="button" class="sm" data-add="${x.a.id}" ${full ? 'disabled' : ''}>+</button></div>`).join('') : '<div class="empty">Brak płyt.</div>'}</div></section>
+      </div>`;
+    bindSeg('pk', v => { P.kind = v; viewPoll(); });
+    const ch = () => { save(false); draw(); };
+    app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if(B.picks.length < C.max){ B.picks.push(+b.dataset.add); ch(); } });
+    app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { B.picks.splice(+b.dataset.rm, 1); ch(); });
+    app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [B.picks[i - 1], B.picks[i]] = [B.picks[i], B.picks[i - 1]]; ch(); });
+    app.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [B.picks[i + 1], B.picks[i]] = [B.picks[i], B.picks[i + 1]]; ch(); });
+    const fl = document.getElementById('pFill'); if(fl) fl.onclick = () => { const mine = cand().filter(x => x.my).slice(0, C.max).map(x => x.a.id);
+      if(!mine.length) return toast('Nie masz jeszcze ocen w tej kategorii', true);
+      if(B.picks.length && !confirm('Zastąpić obecną listę Twoimi najwyżej ocenionymi?')) return; B.picks = mine; ch(); };
+    const cl = document.getElementById('pClr'); if(cl) cl.onclick = () => { if(confirm('Wyczyścić listę?')){ B.picks = []; ch(); } };
+    const sd = document.getElementById('pSend'); if(sd) sd.onclick = () => {
+      if(B.picks.length < C.max && !confirm(`Masz ${B.picks.length} z ${C.max} miejsc. Wysłać głos mimo to?`)) return;
+      B.submitted = true; save(true); toast('Głos wysłany - dzięki!'); draw(); };
+    const qi = document.getElementById('pq'); qi.oninput = () => { P.q = qi.value; const pos = qi.selectionStart; draw(); const q2 = document.getElementById('pq'); q2.focus(); q2.setSelectionRange(pos, pos); };
+  };
+  draw();
 }
 /* ---------- Gry (w zakładce 2026) ---------- */
 const gamesOn = () => true; // Gry dla wszystkich (pytania w Krillionie układa tylko admin)
@@ -6143,7 +6222,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '12.12 · v236'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v237'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
