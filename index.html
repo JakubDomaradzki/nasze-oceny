@@ -1443,6 +1443,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .pollc{display:grid;gap:4px;margin-top:10px;max-height:560px;overflow:auto}
 .pollr{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 6px;border-radius:10px}.pollr:hover{background:var(--soft)}
 .pollr .sm{min-width:34px;font-weight:800}
+.pollpts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 18px;margin-top:14px;font-size:13px;color:var(--muted)}.pollpts>b{grid-column:1/-1;color:var(--text);margin-bottom:2px}.pollpts>i{font-style:normal;font-weight:700;color:var(--text)}
 .calfresh{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 .calwk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .calwk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:15px}
@@ -5497,9 +5498,9 @@ function viewYear26(){
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
 }
 /* ---------- Plebiscyt na album roku (update29.sql) - na razie tylko admin ---------- */
-// punkty za miejsca (wzorowane na AOTY, dopasowane do 20 albumów i 10 EP-ek)
-const POLL = {lp:{max:20, pts:[10, 8, 6, 5, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1], name:'Albumy', one:'album'},
-              ep:{max:10, pts:[10, 8, 6, 5, 5, 5, 3, 3, 3, 3], name:'EP-ki', one:'EP'}};
+// punkty za miejsca jak na Eurowizji (12, 10, 8-1); albumy 11.-20. po 0,5 pkt
+const POLL = {lp:{max:20, pts:[12, 10, 8, 7, 6, 5, 4, 3, 2, 1, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5], name:'Albumy', one:'album', send:'Wyślij albumy'},
+              ep:{max:10, pts:[12, 10, 8, 7, 6, 5, 4, 3, 2, 1], name:'EP-ki', one:'EP', send:'Wyślij EP'}};
 const pollKindOk = (a, k) => !isSingle(a) && !hiddenAlbum(a.id) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP');
 async function viewPoll(){
   if(!me().is_admin){ location.hash = '#/rok'; return; }
@@ -5529,18 +5530,18 @@ async function viewPoll(){
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
     app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><h1>Plebiscyt na album roku ${Y}</h1>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
-      <div class="pollcnt"><span>📨 Głosy wysłane - albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div>
+      <div class="pollcnt"><span>Głosy wysłane - albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div>
       ${segHtml('pk', K, [['lp', `Albumy (${P.b.lp.picks.length}/${POLL.lp.max})${P.b.lp.submitted ? ' ✓' : ''}`], ['ep', `EP-ki (${P.b.ep.picks.length}/${POLL.ep.max})${P.b.ep.submitted ? ' ✓' : ''}`]])}
       <div class="pollg">
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja lista</h2><span class="muted small">${picks.length}/${C.max}</span></div>
-          <div class="pollst ${B.submitted ? 'ok' : ''}">${B.submitted ? `✓ Głos wysłany${B.at ? ' ' + new Date(B.at).toLocaleDateString('pl-PL') : ''} - zmiany zapisują się od razu i liczą się do końca głosowania.` : 'Szkic - zapisuje się sam, ale liczy się dopiero po kliknięciu „Wyślij głos”.'}</div>
+          <div class="pollst ${B.submitted ? 'ok' : ''}">${B.submitted ? `✓ Głos wysłany${B.at ? ' ' + new Date(B.at).toLocaleDateString('pl-PL') : ''} - zmiany zapisują się od razu i liczą się do końca głosowania.` : `Szkic - zapisuje się sam, ale liczy się dopiero po kliknięciu „${C.send}”.`}</div>
           ${picks.length ? `<ol class="polll">${picks.map((id, i) => { const a = S.albums.get(id), my = myRating(id);
-            return `<li><span class="pollp" title="${C.pts[i]} pkt">${i + 1}.<small>${C.pts[i]} pkt</small></span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${my ? ' · Twoja ocena ' + num(my.score) : ''}</span></div>
+            return `<li><span class="pollp" title="${num(C.pts[i])} pkt">${i + 1}.<small>${num(C.pts[i])} pkt</small></span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${my ? ' · Twoja ocena ' + num(my.score) : ''}</span></div>
               <span class="pollb"><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < picks.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń">✕</button></span></li>`; }).join('')}</ol>`
             : `<div class="empty" style="padding:18px 0">Lista jest pusta - dodaj ${C.one === 'EP' ? 'EP-ki' : 'albumy'} z listy obok albo kliknij „Wypełnij z moich ocen”.</div>`}
-          <div class="btns" style="margin-top:12px">${B.submitted ? '' : `<button type="button" class="btn-p" id="pSend" ${picks.length ? '' : 'disabled'}>📨 Wyślij głos</button>`}
-            <button type="button" id="pFill">✨ Wypełnij z moich ocen</button>${picks.length ? '<button type="button" id="pClr">Wyczyść</button>' : ''}</div>
-          <p class="muted small" style="margin:10px 0 0">Punkty: ${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `${i + 1}${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) : ''}. miejsce - ${p} pkt` : '').filter(Boolean).join(' · ')}.</p></section>
+          <div class="btns" style="margin-top:12px">${B.submitted ? '' : `<button type="button" class="btn-p" id="pSend" ${picks.length ? '' : 'disabled'}>${C.send}</button>`}
+            <button type="button" id="pFill">Wypełnij z moich ocen</button>${picks.length ? '<button type="button" id="pClr">Wyczyść</button>' : ''}</div>
+          <div class="pollpts"><b>Punktacja</b>${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `<span>${i + 1}.${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) + '.' : ''} miejsce${C.pts.lastIndexOf(p) > i ? ' (każde)' : ''}</span><i>${num(p)} pkt</i>` : '').join('')}</div></section>
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${C.name} z ${Y}</h2></div>
           <input id="pq" placeholder="Szukaj wykonawcy lub tytułu…" value="${esc(P.q || '')}" autocomplete="off">
           <div class="pollc">${L.length ? L.map(x => `<div class="pollr">${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.a.title)}</b><span>${esc(x.a.artist)}</span></div>
@@ -5558,7 +5559,7 @@ async function viewPoll(){
     const cl = document.getElementById('pClr'); if(cl) cl.onclick = () => { if(confirm('Wyczyścić listę?')){ B.picks = []; ch(); } };
     const sd = document.getElementById('pSend'); if(sd) sd.onclick = () => {
       if(B.picks.length < C.max && !confirm(`Masz ${B.picks.length} z ${C.max} miejsc. Wysłać głos mimo to?`)) return;
-      B.submitted = true; save(true); toast('Głos wysłany - dzięki!'); draw(); };
+      B.submitted = true; save(true); toast(K === 'ep' ? 'EP-ki wysłane - dzięki!' : 'Albumy wysłane - dzięki!'); draw(); };
     const qi = document.getElementById('pq'); qi.oninput = () => { P.q = qi.value; const pos = qi.selectionStart; draw(); const q2 = document.getElementById('pq'); q2.focus(); q2.setSelectionRange(pos, pos); };
   };
   draw();
@@ -6222,7 +6223,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '12.12 · v237'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v238'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
