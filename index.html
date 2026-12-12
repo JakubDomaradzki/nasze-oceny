@@ -5498,9 +5498,10 @@ function viewYear26(){
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
 }
 /* ---------- Plebiscyt na album roku (update29.sql) - na razie tylko admin ---------- */
-// punkty za miejsca jak na Eurowizji (12, 10, 8-1); albumy 11.-20. po 0,5 pkt
-const POLL = {lp:{max:20, pts:[12, 10, 8, 7, 6, 5, 4, 3, 2, 1, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5], name:'Albumy', one:'album', send:'Wyślij albumy'},
-              ep:{max:10, pts:[12, 10, 8, 7, 6, 5, 4, 3, 2, 1], name:'EP-ki', one:'EP', send:'Wyślij EP'}};
+// punkty za miejsca: top 5 - 12, 10, 8, 7, 6; 6.-10. po 5, 11.-15. po 3, 16.-20. po 1 (EP-ki: pierwsze 10 miejsc tak samo)
+const POLL_PTS = [12, 10, 8, 7, 6, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1];
+const POLL = {lp:{max:20, pts:POLL_PTS, name:'Albumy', one:'album', send:'Wyślij albumy'},
+              ep:{max:10, pts:POLL_PTS.slice(0, 10), name:'EP-ki', one:'EP', send:'Wyślij EP'}};
 const pollKindOk = (a, k) => !isSingle(a) && !hiddenAlbum(a.id) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP');
 async function viewPoll(){
   if(!me().is_admin){ location.hash = '#/rok'; return; }
@@ -6223,7 +6224,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '12.12 · v238'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v240'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
