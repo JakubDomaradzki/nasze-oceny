@@ -1443,6 +1443,15 @@ a.ps-row[href]:hover{background:var(--soft)}
 .pollc{display:grid;gap:4px;margin-top:10px;max-height:560px;overflow:auto}
 .pollr{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 6px;border-radius:10px}.pollr:hover{background:var(--soft)}
 .pollr .sm{min-width:34px;font-weight:800}
+.pclkw{margin:10px 0 14px;text-align:center}.pclkw>small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-bottom:8px}
+.pclock{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pclock span{display:grid;justify-items:center;min-width:64px;padding:8px 10px;border-radius:14px;background:var(--soft)}
+.pclock b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.pclock small{font-size:11px;color:var(--muted);font-weight:700}
+.pclock.big span{min-width:92px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#ffb020 22%,var(--card)),color-mix(in srgb,#ff5c8a 22%,var(--card)))}
+.pclock.big b{font-size:46px;letter-spacing:-.03em}.pclock.big small{font-size:12.5px}
+@media (max-width:560px){.pclock.big span{min-width:70px;padding:10px 8px}.pclock.big b{font-size:32px}}
+.y26clk{margin:10px 0 4px}.y26clk>small{display:block;font-weight:700;font-size:12px;opacity:.85;margin-bottom:6px}.y26clk .pclock{justify-content:flex-start}.y26clk .pclock span{background:color-mix(in srgb,currentColor 9%,transparent);min-width:54px;padding:6px 8px}.y26clk .pclock b{font-size:20px;color:inherit}.y26clk .pclock small{color:inherit;opacity:.75}
+.pollrk{width:26px;text-align:right;font-weight:800;color:var(--muted)}.pollres{text-align:right;margin-left:auto}.pollres b{display:block}.pollres small{font-size:12px;color:var(--muted)}
+.btn-like{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;background:var(--card)}
 .pollpts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 18px;margin-top:14px;font-size:13px;color:var(--muted)}.pollpts>b{grid-column:1/-1;color:var(--text);margin-bottom:2px}.pollpts>i{font-style:normal;font-weight:700;color:var(--text)}
 .calfresh{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 .calwk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
@@ -5493,7 +5502,7 @@ function viewYear26(){
     ${gamesTile}${wrapTeaserHtml(true)}
     <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️' && me().is_admin, play = big === 'games' || poll; // plebiscyt - na razie admin
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p><span class="y26p">${play ? '▶ Wejdź (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
+      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}<span class="y26p">${play ? '▶ Wejdź (test)' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); location.hash = t.dataset.go; } }; });
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
 }
@@ -5502,9 +5511,19 @@ function viewYear26(){
 const POLL_PTS = [12, 10, 8, 7, 6, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1];
 const POLL = {lp:{max:20, pts:POLL_PTS, name:'Albumy', one:'album', send:'Wyślij albumy'},
               ep:{max:10, pts:POLL_PTS.slice(0, 10), name:'EP-ki', one:'EP', send:'Wyślij EP'}};
+const POLL_END = Date.parse('2027-01-01T00:00:00+01:00'); // głosowanie do 31.12.2026 23:59:59 (czas polski)
+const pollOpen = () => Date.now() < POLL_END;
+function pollClock(big){
+  const d = Math.max(0, POLL_END - Date.now()), u = [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60];
+  const L = [['dzień', 'dni', 'dni'], ['godzina', 'godziny', 'godzin'], ['minuta', 'minuty', 'minut'], ['sekunda', 'sekundy', 'sekund']];
+  return `<div class="pclock ${big ? 'big' : ''}" data-pclock="${big ? 1 : 0}">${d ? u.map((v, i) => `<span><b>${String(v).padStart(i ? 2 : 1, '0')}</b><small>${pl(v, ...L[i])}</small></span>`).join('') : '<span><b>Głosowanie zakończone</b></span>'}</div>`;
+}
+// zegary odliczające (kafelek w 2026 i strona plebiscytu) - odświeżane co sekundę, dopóki są na stronie
+setInterval(() => { document.querySelectorAll('[data-pclock]').forEach(el => { const t = document.createElement('div'); t.innerHTML = pollClock(el.dataset.pclock === '1'); el.replaceWith(t.firstElementChild); }); }, 1000);
 const pollKindOk = (a, k) => !isSingle(a) && !hiddenAlbum(a.id) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP');
-async function viewPoll(){
+async function viewPoll(arg){
   if(!me().is_admin){ location.hash = '#/rok'; return; }
+  if(arg === 'wyniki') return viewPollResults();
   const Y = WRAP_YEAR, P = S.poll || (S.poll = {kind:'lp', q:'', b:null, counts:null});
   const loadAll = async () => {
     const [b, c] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('user_id', S.user.id), sb.rpc('poll_counts', {y:Y})]);
@@ -5529,7 +5548,9 @@ async function viewPoll(){
     const picks = B.picks, full = picks.length >= C.max, q = simp(P.q || '');
     const L = cand().filter(x => !picks.includes(x.a.id) && (!q || simp(x.a.artist + ' ' + x.a.title).includes(q)));
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
-    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><h1>Plebiscyt na album roku ${Y}</h1>
+    const open = pollOpen();
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1>${me().is_admin ? '<a class="btn-like" href="#/plebiscyt/wyniki">Wyniki (admin)</a>' : ''}</div>
+      <div class="pclkw"><small>${open ? 'Do końca głosowania (31.12, 23:59:59)' : 'Głosowanie zamknięte'}</small>${pollClock(true)}</div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
       <div class="pollcnt"><span>Głosy wysłane - albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div>
       ${segHtml('pk', K, [['lp', `Albumy (${P.b.lp.picks.length}/${POLL.lp.max})${P.b.lp.submitted ? ' ✓' : ''}`], ['ep', `EP-ki (${P.b.ep.picks.length}/${POLL.ep.max})${P.b.ep.submitted ? ' ✓' : ''}`]])}
@@ -5540,7 +5561,7 @@ async function viewPoll(){
             return `<li><span class="pollp" title="${num(C.pts[i])} pkt">${i + 1}.<small>${num(C.pts[i])} pkt</small></span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${my ? ' · Twoja ocena ' + num(my.score) : ''}</span></div>
               <span class="pollb"><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < picks.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń">✕</button></span></li>`; }).join('')}</ol>`
             : `<div class="empty" style="padding:18px 0">Lista jest pusta - dodaj ${C.one === 'EP' ? 'EP-ki' : 'albumy'} z listy obok albo kliknij „Wypełnij z moich ocen”.</div>`}
-          <div class="btns" style="margin-top:12px">${B.submitted ? '' : `<button type="button" class="btn-p" id="pSend" ${picks.length ? '' : 'disabled'}>${C.send}</button>`}
+          <div class="btns" style="margin-top:12px">${B.submitted || !open ? '' : `<button type="button" class="btn-p" id="pSend" ${picks.length ? '' : 'disabled'}>${C.send}</button>`}
             <button type="button" id="pFill">Wypełnij z moich ocen</button>${picks.length ? '<button type="button" id="pClr">Wyczyść</button>' : ''}</div>
           <div class="pollpts"><b>Punktacja</b>${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `<span>${i + 1}.${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) + '.' : ''} miejsce${C.pts.lastIndexOf(p) > i ? ' (każde)' : ''}</span><i>${num(p)} pkt</i>` : '').join('')}</div></section>
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${C.name} z ${Y}</h2></div>
@@ -5549,7 +5570,8 @@ async function viewPoll(){
             ${x.my ? badge(x.my.score, 'sm') : '<small class="muted">nie oceniłeś</small>'}<button type="button" class="sm" data-add="${x.a.id}" ${full ? 'disabled' : ''}>+</button></div>`).join('') : '<div class="empty">Brak płyt.</div>'}</div></section>
       </div>`;
     bindSeg('pk', v => { P.kind = v; viewPoll(); });
-    const ch = () => { save(false); draw(); };
+    if(!open) app.querySelectorAll('.pollg button').forEach(b => b.disabled = true); // po 31.12 tylko podgląd
+    const ch = () => { if(!pollOpen()) return toast('Głosowanie jest już zamknięte', true); save(false); draw(); };
     app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if(B.picks.length < C.max){ B.picks.push(+b.dataset.add); ch(); } });
     app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { B.picks.splice(+b.dataset.rm, 1); ch(); });
     app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [B.picks[i - 1], B.picks[i]] = [B.picks[i], B.picks[i - 1]]; ch(); });
@@ -5564,6 +5586,26 @@ async function viewPoll(){
     const qi = document.getElementById('pq'); qi.oninput = () => { P.q = qi.value; const pos = qi.selectionStart; draw(); const q2 = document.getElementById('pq'); q2.focus(); q2.setSelectionRange(pos, pos); };
   };
   draw();
+}
+// wyniki plebiscytu (tylko admin - czyta wszystkie wysłane głosy)
+async function viewPollResults(){
+  const Y = WRAP_YEAR;
+  app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
+  const r = await sb.from('poll_ballots').select('*').eq('year', Y).eq('submitted', true);
+  if(route().page !== 'plebiscyt') return;
+  if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
+  const res = k => { const m = new Map(), B = r.data.filter(x => x.kind === k);
+    for(const b of B) (b.picks || []).map(Number).forEach((id, i) => { const o = m.get(id) || {id, pts:0, votes:0, first:0, best:99};
+      o.pts += POLL[k].pts[i] || 0; o.votes++; if(i === 0) o.first++; o.best = Math.min(o.best, i + 1); m.set(id, o); });
+    return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || b.votes - a.votes || b.first - a.first || a.best - b.best)}; };
+  const box = k => { const {n, L} = res(k);
+    return `<section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${POLL[k].name}</h2><span class="muted small">${n} ${pl(n, 'głos', 'głosy', 'głosów')}</span></div>
+      ${L.length ? `<div class="list">${L.map((o, i) => { const a = S.albums.get(o.id);
+        return `<a class="row" href="#/album/${a.id}"><span class="pollrk">${i + 1}</span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
+          <div class="pollres"><b>${num(o.pts)} pkt</b><small>${o.votes} ${pl(o.votes, 'głos', 'głosy', 'głosów')}${o.first ? ` · ${o.first}× 1. miejsce` : ''}</small></div></a>`; }).join('')}</div>` : '<div class="empty">Brak wysłanych głosów.</div>'}</section>`; };
+  app.innerHTML = `<a class="link small" href="#/plebiscyt">← Plebiscyt</a><h1>Wyniki plebiscytu ${Y}</h1>
+    <p class="sub">Widzisz tylko Ty. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą głosów, potem z większą liczbą pierwszych miejsc.</p>
+    <div class="pollg">${box('lp')}${box('ep')}</div>`;
 }
 /* ---------- Gry (w zakładce 2026) ---------- */
 const gamesOn = () => true; // Gry dla wszystkich (pytania w Krillionie układa tylko admin)
@@ -6224,7 +6266,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '12.12 · v240'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v241'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
