@@ -3168,8 +3168,9 @@ function viewAlbum(arg){
   const hid = hiddenAlbum(id), all_ = stats(id), st = visStats(id), mine = myRating(id);
   const rs = [...all_.rs].sort((x, y) => (isHidden(x) - isHidden(y)) || y.score - x.score);
   const kind = isSingle(a) ? 'singles' : 'albums';
-  const all = rankList({min:1, type:'all', kind}), pos = all.findIndex(x => x.a.id === id);
-  const ypos = a.year ? rankList({year:a.year, min:1, type:'all', kind}).findIndex(x => x.a.id === id) : -1;
+  // miejsca: ogólny ranking od 2 ocen; ranking roku - płyty z ${WRAP_YEAR} od 7 ocen, starsze lata od 2 (za mało ocen = bez miejsca)
+  const all = rankList({min:2, type:'all', kind}), pos = all.findIndex(x => x.a.id === id);
+  const ypos = a.year ? rankList({year:a.year, min:a.year === WRAP_YEAR ? 7 : 2, type:'all', kind}).findIndex(x => x.a.id === id) : -1;
   const notRated = [...S.profiles.values()].filter(p => !rs.some(r => r.user_id === p.id)).map(p => p.display_name || p.username);
   const isW = (curWeekly() || {}).album_id === id;
   const scores = st.rs.map(r => r.score);
@@ -3216,7 +3217,7 @@ function viewAlbum(arg){
     <div class="card rate ${mine ? 'rated' : ''}" ${mine ? `style="--mc:${col(Math.round(mine.score))}"` : ''}>${mine ? `<div class="mhead"><div><h2>Twoja ocena</h2><span class="muted small">${fmtDate(mine.updated_at || mine.created_at)}</span></div>${badge(mine.score, 'big')}</div>` : '<h2>Oceń album</h2>'}
       <form class="form" id="rf">
         <label>${mine ? 'Zmień ocenę' : 'Ocena (0-100, zaokrąglana do pełnej liczby)'}<input class="scorein" id="rs" inputmode="decimal" value="${mine ? num(mine.score) : ''}" placeholder="np. 84"></label>
-        <label>Komentarz (opcjonalnie)<textarea id="rc" maxlength="2000" placeholder="Ulubiony utwór, krótka opinia…">${esc(mine ? mine.comment || '' : '')}</textarea></label>
+        <label>Komentarz (opcjonalnie)<textarea id="rc" maxlength="2000" placeholder="Ulubiony utwór, krótka opinia…">${esc((() => { try { const d = localStorage.getItem('oceny_draft_' + S.user.id + '_' + id); if(d != null) return d; } catch(e){} return mine ? mine.comment || '' : ''; })())}</textarea></label>
         <div class="btns"><button class="btn-p" id="rsave">${mine ? 'Zapisz zmiany' : 'Zapisz ocenę'}</button>${mine ? '<button type="button" class="btn-d" id="rdel">Usuń moją ocenę</button>' : ''}</div>
         ${mine ? '<button type="button" id="shareB" style="width:100%;margin-top:4px">📤 Udostępnij grafikę z oceną</button>' : ''}
         <div class="err" id="rerr"></div>
@@ -3239,10 +3240,13 @@ function viewAlbum(arg){
     const { data, error } = await sb.from('ratings').upsert({album_id:id, user_id:S.user.id, score:sc, comment}, {onConflict:'album_id,user_id'}).select().single();
     b.disabled = false;
     if(error){ er.textContent = errMsg(error); return; }
-    upsertLocalRating(data); toast('Zapisano ocenę ' + num(sc));
+    upsertLocalRating(data); toast('Zapisano ocenę ' + num(sc)); try { localStorage.removeItem('oceny_draft_' + S.user.id + '_' + id); } catch(e){}
     if(inListen(id) && await removeListen(id)) toast('Usunięto z listy „do posłuchania”');
     render();
   };
+  // szkic opinii: zapisywany przy pisaniu, żeby odświeżenie strony go nie kasowało (znika po zapisaniu oceny)
+  { const rc = document.getElementById('rc'); if(rc) rc.oninput = () => { try { const k = 'oceny_draft_' + S.user.id + '_' + id, v = rc.value;
+      if(v.trim() && v !== ((myRating(id) || {}).comment || '')) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} }; }
   document.getElementById('favB').onclick = async e => { const b = e.currentTarget, was = isFav(id);
     if(await (was ? removeFav(id) : addFav(id))){ b.classList.toggle('on', !was); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       b.title = was ? 'Dodaj do ulubionych' : 'Usuń z ulubionych'; b.setAttribute('aria-pressed', String(!was)); toast(was ? 'Usunięto z ulubionych' : 'Dodano do ulubionych ♥'); } };
@@ -3611,7 +3615,7 @@ function viewPeople(){
     ${rows.map(r => `<tr class="cl" data-id="${esc(r.p.id)}"><td style="width:48px">${avatar(r.p.id)}</td><td><b>${esc(r.p.display_name || r.p.username)}</b>${r.p.id === S.user.id ? ' <span class="muted small">(Ty)</span>' : ''}</td>
       <td class="n">${r.n}</td><td class="n">${r.avg == null ? '-' : badge(r.avg, 'sm')}</td><td class="n">${r.c ? pctBadge(r.c) : ''}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): czy dajecie podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubicie te same płyty (ta część waży mniej, gdy oceniacie w wąskim zakresie). Przy mniej niż 25 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
+    <p class="note">Zgodność liczona z albumów ocenionych przez obie osoby (min. 3): czy dajemy podobne oceny (z lekkim wyrównaniem stylu oceniania) i czy lubimy te same płyty (ta część waży mniej, gdy oceniamy w wąskim zakresie). Przy mniej niż 25 wspólnych albumach wynik jest bliżej 50%. Pełna tabela: <a class="link" href="#/statystyki/zgodnosc">Statystyki → Zgodność gustu</a>.</p></div>
     <aside class="pside">${peopleSide(rows)}</aside></div>`;
   app.querySelectorAll('tr.cl').forEach(tr => tr.onclick = () => location.hash = '#/osoba/' + tr.dataset.id);
 }
@@ -4670,7 +4674,7 @@ function statsCompat(tabs){
       ${P.map(a => `<tr><th class="rh">${nm(a)}</th>${P.map(b => { if(a.id === b.id) return '<td><div class="self"></div></td>'; const c = compat(a.id, b.id);
         return `<td class="${a.id === S.user.id || b.id === S.user.id ? 'mine' : ''}"><a href="#/porownaj/${a.id}/${b.id}" title="${nm(a)} vs ${nm(b)}: ${c.n} wspólnych" style="background:${pctCol(c.pct)}">${c.pct == null ? '-' : c.pct + '%'}</a></td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div>
-    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Wynik łączy: czy dajecie podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej) i czy te same płyty są u was wyżej, a te same niżej - ta druga część waży od 25% (gdy oceniacie w wąskim zakresie) do 50% (gdy w szerokim). Przy mniej niż 25 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
+    <p class="note">Liczone z albumów ocenionych przez obie osoby (min. 3, w „najbardziej / najmniej zgodnej parze” min. 5). Wynik łączy: czy dajemy podobne oceny (z lekkim wyrównaniem, gdy ktoś ogólnie ocenia wyżej) i czy te same płyty są u nas wyżej, a te same niżej - ta druga część waży od 25% (gdy oceniamy w wąskim zakresie) do 50% (gdy w szerokim). Przy mniej niż 25 wspólnych albumach wynik jest ostrożniejszy - bliżej 50%.</p></section>`;
 }
 function viewCompare(u1, u2){
   const A = S.profiles.get(u1), B = S.profiles.get(u2);
@@ -6139,7 +6143,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '11.12 · v235'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '12.12 · v236'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
