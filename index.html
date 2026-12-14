@@ -463,6 +463,7 @@ tr.cl:hover td{background:var(--soft)}
 .y26t>*{position:relative;z-index:1}
 .y26t.big{grid-column:1/-1;min-height:210px}
 .y26g>.y26t:not(.big):last-child:nth-child(even){grid-column:1/-1} /* nieparzysty ostatni kafelek na całą szerokość */
+.y26g.y26two>.y26t:not(.big):last-child:nth-child(even){grid-column:auto} /* Nagrody i Nasz rok w liczbach obok siebie */
 .y26t b{display:block;font-size:clamp(26px,3.2vw,34px);font-weight:800;line-height:.95;letter-spacing:-.035em;max-width:78%}
 .y26t.big b{font-size:clamp(32px,5vw,52px)}
 .y26t p{margin:0;color:var(--ts);font-size:14px;line-height:1.45;max-width:min(560px,80%)}
@@ -5503,11 +5504,13 @@ function viewYear26(){
   const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
       <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek, ślepy test okładki i inne…</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
-  app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
-    ${gamesTile}${wrapTeaserHtml(true)}
-    <div class="y26g">${T.map(([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️' && me().is_admin, play = big === 'games' || poll; // plebiscyt - na razie admin
+  const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️' && me().is_admin, play = big === 'games' || poll; // plebiscyt - na razie admin
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; }).join('')}</div></div>`;
+      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
+  // plebiscyt nad grami, reszta kafelków pod Wrapped
+  app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
+    <div class="y26g" style="margin-bottom:14px">${tile(T[0])}</div>${gamesTile}${wrapTeaserHtml(true)}
+    <div class="y26g y26two">${T.slice(1).map(tile).join('')}</div></div>`;
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); location.hash = t.dataset.go; } }; });
   const w = document.getElementById('wrapT'); if(w) w.onclick = openWrapTeaser;
 }
@@ -6282,7 +6285,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v252'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v253'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
