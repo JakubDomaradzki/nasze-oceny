@@ -5675,7 +5675,6 @@ async function viewPollResults(){
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
 }
 /* ---------- Nagrody grupy: zgłaszanie propozycji (na razie tylko admin) ---------- */
-const AW_MAX = 3; // propozycji na osobę w kategorii
 const AW_CATS = [
   {k:'song', ic:'🎵', n:'Piosenka roku', kind:'track'},
   {k:'artist_m', ic:'🎤', n:'Artysta roku', kind:'artist'},
@@ -5684,12 +5683,12 @@ const AW_CATS = [
   {k:'debut', ic:'🌱', n:'Debiut roku', kind:'album', d:'Pierwsza płyta wykonawcy'},
   {k:'pl', ic:'🇵🇱', n:'Polski album roku', kind:'album', pl:true},
   {k:'cover', ic:'🖼️', n:'Okładka roku', kind:'album', cover:true},
-  {k:'video', ic:'🎬', n:'Teledysk roku', kind:'track', free:true, d:'Wybierz piosenkę albo wpisz własną'},
+  {k:'video', ic:'🎬', n:'Teledysk roku', kind:'track', d:'Wybierz piosenkę'},
   {k:'worst', ic:'💀', n:'Najgorszy album roku', kind:'album'},
   {k:'disap', ic:'😞', n:'Rozczarowanie roku', kind:'album', d:'Płyta, po której spodziewaliśmy się więcej'},
   {k:'surp', ic:'😲', n:'Zaskoczenie roku', kind:'album', d:'Nic nie oczekiwaliśmy, a siadło'},
   {k:'guilty', ic:'🙈', n:'Guilty pleasure roku', kind:'album', d:'Trochę wstyd, ale słuchamy'},
-  {k:'title', ic:'🔤', n:'Tytuł roku', kind:'album', d:'Najlepsza, najdziwniejsza albo najciekawsza nazwa płyty'},
+  {k:'title', ic:'🔤', n:'Tytuł roku', kind:'album', d:'Najlepsza nazwa płyty'},
   {k:'overrated', ic:'🎈', n:'Najbardziej przereklamowana płyta', kind:'album'},
   {k:'comment', ic:'💬', n:'Komentarz roku', kind:'comment', d:'Najlepsza opinia napisana w aplikacji'},
 ];
@@ -5732,12 +5731,12 @@ async function viewAwards(arg){
   const draw = () => {
     const done = AW_CATS.filter(c => mine.some(x => x.cat === c.k)).length;
     app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Nagrody grupy ${Y}</h1><a class="btn-like" href="#/nagrody/zgloszenia">Zgłoszenia (admin)</a></div>
-      <p class="sub">Zgłoś do ${AW_MAX} propozycji w każdej kategorii albo dołącz do propozycji innych. Z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
+      <p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz, albo dołącz do propozycji innych. Z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>
-      <div class="awg">${AW_CATS.map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = my.length >= AW_MAX;
+      <div class="awg">${AW_CATS.map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = false;
         const oth = [...new Map(others.filter(x => x.cat === c.k && !my.some(y => y.item === x.item)).map(x => [x.item, x])).values()];
         return `<section class="card awc" data-c="${c.k}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
-            <span class="awn ${full ? 'full' : ''}">${my.length}/${AW_MAX}</span></div>
+            <span class="awn ${my.length ? 'full' : ''}" title="Twoje propozycje">${my.length}</span></div>
           ${my.length ? `<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
           ${full ? '' : `<div class="awadd"><input type="search" placeholder="${c.kind === 'artist' ? 'Wpisz wykonawcę…' : c.kind === 'track' ? 'Wpisz tytuł piosenki…' : c.kind === 'comment' ? 'Szukaj w opiniach…' : 'Wpisz płytę…'}" autocomplete="off"><div class="awsug"></div></div>`}
           ${oth.length ? `<div class="awo"><small>Propozycje innych${full ? '' : ' - kliknij, żeby dołączyć'}</small><div class="awl">${oth.map(x => { const it = awItem(c, x.item, x.label, P);
@@ -5746,7 +5745,6 @@ async function viewAwards(arg){
     bind();
   };
   const add = async (c, id, label) => {
-    if(mine.filter(x => x.cat === c.k).length >= AW_MAX) return toast(`Maksymalnie ${AW_MAX} propozycje w kategorii`, true);
     if(mine.some(x => x.cat === c.k && x.item === id)) return;
     const row = {year:Y, user_id:S.user.id, cat:c.k, item:id, label};
     const { error } = await sb.from('award_props').insert(row);
@@ -6463,7 +6461,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v259'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v260'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
