@@ -1432,6 +1432,15 @@ a.ps-row[href]:hover{background:var(--soft)}
 .nsec{font-size:15px;margin:6px 0 10px}
 .calour{box-shadow:inset 3px 0 0 var(--accent)}
 .calnew{font-weight:800;color:var(--accent)!important}
+.hpoll{display:flex;align-items:center;gap:16px;padding:14px 16px 14px 22px;margin:0 0 18px;border-radius:18px;color:var(--text);text-decoration:none;
+  background:radial-gradient(60% 140% at 0% 0%,rgba(255,176,32,.38),transparent 60%),radial-gradient(50% 140% at 55% 100%,rgba(255,92,138,.28),transparent 60%),radial-gradient(45% 140% at 100% 0%,rgba(124,108,255,.28),transparent 60%),var(--card);
+  box-shadow:0 2px 12px rgba(0,0,0,.05);transition:transform .2s}
+.hpoll:hover{text-decoration:none;transform:translateY(-1px)}
+.hpoll .hpt{min-width:0;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.hpoll .hpc{margin-left:auto;display:grid;gap:4px}.hpoll .hpc>small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.hpoll .pclock{gap:6px;flex-wrap:nowrap;justify-content:flex-start}.hpoll .pclock span{min-width:46px;padding:4px 6px;border-radius:10px;background:color-mix(in srgb,var(--card) 70%,transparent)}.hpoll .pclock b{font-size:17px}.hpoll .pclock small{font-size:10px}
+.hpoll .hpgo{flex:none;align-self:center;padding:8px 15px;border-radius:999px;background:var(--text);color:var(--card);font-weight:800;font-size:14px}
+@media (max-width:640px){.hpoll{flex-wrap:wrap;gap:10px 12px;padding:14px 16px}.hpoll .hpt{flex:1 1 100%;font-size:16px}.hpoll .hpc{margin:0;flex:1}.hpoll .hpgo{align-self:end}.hpoll .pclock span{min-width:40px}}
 .pollcnt{margin:18px auto 0}.pollcnt>small{display:block;color:var(--muted);font-weight:800;font-size:15px;margin-bottom:8px}.pollcnt>div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pollcnt span{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--muted)}.pollcnt b{font-size:19px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 @media (max-width:560px){.pollcnt>div{gap:8px}.pollcnt span{padding:5px 12px;font-size:13px}.pollcnt b{font-size:17px}}
 .pollg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
@@ -6289,7 +6298,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v255'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v256'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6695,6 +6704,12 @@ function planTodayHtml(inner){
     ${L.map(p => { const a = S.albums.get(p.album_id), r = myRating(a.id);
       return `<a class="arch" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><span><b>${esc(a.title)}</b></span><span class="muted">${esc(a.artist)}</span></div>${r ? `<span class="psc2" style="background:${col(Math.round(r.score))}">${isHidden(r) ? '🔒' : num(r.score)}</span>` : ''}</a>`; }).join('')}</section>`;
 }
+// pasek na głównej: trwa głosowanie w plebiscycie (do 31.12) z odliczaniem
+function pollBannerHtml(){
+  if(!pollOpen()) return '';
+  return `<a class="hpoll" href="#/plebiscyt"><span class="hpt">Trwa głosowanie na album ${WRAP_YEAR} roku!</span>
+    <span class="hpc"><small>Do końca pozostało</small>${pollClock(false)}</span><span class="hpgo">Zagłosuj</span></a>`;
+}
 function viewHome(){
   const H = S.home, uid = S.user.id;
   const mineR = (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isSingle(a); });
@@ -6714,6 +6729,7 @@ function viewHome(){
   app.innerHTML = `
   <div class="hello">${avatar(uid, 56)}<div class="htx"><h1>${hi}, ${esc(me().display_name)}!</h1>
     <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div></div>
+  ${pollBannerHtml()}
   <div class="home">
     <div class="hmain">
       <section class="card">
