@@ -6153,6 +6153,8 @@ function krPlay(D, mine){
 }
 // lista podpowiedzi: przy utworach - utwory z albumu, przy albumach - wszystkie płyty z roku (żeby nie zdradzać odpowiedzi)
 function krCands(q){
+  // p.only: do wyboru tylko poprawne odpowiedzi (ustawiane z SQL)
+  if(q.p && q.p.only) return (q.answers || []).map(a => ({id:a.id, label:a.label})).sort((x, y) => x.label.localeCompare(y.label, 'pl'));
   if(q.kind === 'track') return q.cands || q.answers; // cands: wszystkie piosenki do wyboru (pytanie z wielu albumów)
   const base = krBase(q.p && q.p.year === 'all' ? 'all' : 'Y');
   // cands przy pytaniu o wykonawcę: dodatkowi wykonawcy spoza bazy (np. lista z SQL), dopisani do tych z płyt
@@ -6225,8 +6227,8 @@ function krAdmin(K){
   draw();
 }
 const KR_LBL = {min:'min. ocen', from:'średnia od', to:'do', x:''};
-// ign (słowa pomijane w podpowiedziach, ustawiane z SQL) zostaje przy zapisie w panelu
-const krParams = sl => { const T = KR_TPL[sl.t], p = {}; for(const [k, , def] of T.ps) p[k] = sl.p[k] ?? def ?? ''; if(sl.p.ign) p.ign = sl.p.ign; return p; };
+// ign (słowa pomijane w podpowiedziach) i only (tylko poprawne do wyboru) - ustawiane z SQL, zostają przy zapisie w panelu
+const krParams = sl => { const T = KR_TPL[sl.t], p = {}; for(const [k, , def] of T.ps) p[k] = sl.p[k] ?? def ?? ''; if(sl.p.ign) p.ign = sl.p.ign; if(sl.p.only) p.only = sl.p.only; return p; };
 /* ---------- Ślepy test okładki: rozmyta okładka płyty z roku, 4 odpowiedzi, odsłanianie kosztuje punkty ---------- */
 function blindGame(){
   const Y = WRAP_YEAR, R = 10, BL = [38, 22, 12, 5], PTS = [4, 3, 2, 1];
@@ -6275,7 +6277,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v245'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v246'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
