@@ -1443,6 +1443,14 @@ a.ps-row[href]:hover{background:var(--soft)}
 .hpoll .pclock{gap:6px;flex-wrap:nowrap;justify-content:flex-start}.hpoll .pclock span{min-width:46px;padding:4px 6px;border-radius:10px;background:color-mix(in srgb,var(--card) 70%,transparent)}.hpoll .pclock b{font-size:17px}.hpoll .pclock small{font-size:10px}
 .hpoll .hpgo{flex:none;align-self:center;padding:8px 15px;border-radius:999px;background:var(--text);color:var(--card);font-weight:800;font-size:14px}
 @media (max-width:640px){.hpoll{flex-wrap:wrap;gap:10px 12px;padding:14px 16px}.hpoll .hpt{flex:1 1 100%;font-size:16px}.hpoll .hpc{margin:0;flex:1}.hpoll .hpgo{align-self:end}.hpoll .pclock span{min-width:40px}}
+.spoil{position:relative;margin-top:6px}.spblur{filter:blur(7px);opacity:.6;user-select:none;pointer-events:none}
+.spr{display:flex;align-items:center;gap:12px;padding:8px 0}.spr i{font-style:normal;width:22px;text-align:right;font-weight:800;color:var(--muted)}
+.spr .spc{width:44px;height:44px;border-radius:9px;background:linear-gradient(135deg,#ffb020,#ff5c8a 60%,#7c6cff);opacity:.55}.spr .spl{display:grid;gap:7px;flex:1}
+.spr .spl s{display:block;height:11px;border-radius:6px;background:var(--muted);opacity:.35;text-decoration:none}.spr .spq{width:40px;height:26px;border-radius:8px;background:#3fa34d;opacity:.6}
+.sph{display:flex;align-items:center;gap:24px}.sph .spc{width:200px;height:200px;border-radius:14px;background:linear-gradient(135deg,#ffb020,#ff5c8a 60%,#7c6cff);opacity:.55}.sph .spl{display:grid;gap:14px;flex:1}.sph .spl s{display:block;height:16px;border-radius:8px;background:var(--muted);opacity:.35}
+@media (max-width:560px){.sph .spc{width:110px;height:110px}}
+.spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
+.spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
 .pollcnt{margin:18px auto 0}.pollcnt>small{display:block;color:var(--muted);font-weight:800;font-size:15px;margin-bottom:8px}.pollcnt>div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pollcnt span{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--muted)}.pollcnt b{font-size:19px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 @media (max-width:560px){.pollcnt>div{gap:8px}.pollcnt span{padding:5px 12px;font-size:13px}.pollcnt b{font-size:17px}}
 .pollg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
@@ -2959,11 +2967,19 @@ function blindNote(){
   const n = [...S.albums.values()].filter(a => blindHidden(a.id) && stats(a.id).n).length;
   return n ? `<p class="note" style="margin:-6px 0 14px">🔒 Ukrywanie ocen: ${n} ${pl(n,'album nieoceniony przez Ciebie jest ukryty','albumy nieocenione przez Ciebie są ukryte','albumów nieocenionych przez Ciebie jest ukrytych')}. <a class="link" href="#/konto">Zmień w ustawieniach</a></p>` : '';
 }
+// rankingi 2026 ukryte do końca plebiscytu - zamiast danych rozmyte puste wiersze (prawdziwe dane nie trafiają na stronę)
+const spoilOn = y => +y === WRAP_YEAR && pollOpen();
+function spoilBox(title, n = 6){
+  const rows = Array.from({length:n}, (_, i) => `<div class="spr"><i>${i + 1}</i><span class="spc"></span><span class="spl"><s style="width:${72 - i * 5}%"></s><s style="width:${46 - i * 3}%"></s></span><span class="spq"></span></div>`).join('');
+  return `${title ? `<h2>${title}</h2>` : ''}<div class="spoil"><div class="spblur" aria-hidden="true">${rows}</div><div class="spov"><span class="splk">🔒</span><b>Ukryte do końca plebiscytu</b></div></div>`;
+}
 function viewRanking(){
-  const list = rankList(rf());
+  // do końca plebiscytu bez płyt z 2026 (miejsca liczone bez nich)
+  const hid = pollOpen(), fl = L => hid ? L.filter(x => x.a.year !== WRAP_YEAR) : L;
+  const list = fl(rankList(rf()));
   app.innerHTML = `<h1>${S.f.kind === 'singles' ? 'Ranking singli' : 'Ranking wszech czasów'}</h1>
     <p class="sub">${(() => { const n = [...S.albums.values()].filter(a => kindOk(a, S.f.kind)).length; return S.f.kind === 'singles' ? `${n} ${pl(n,'singiel','single','singli')}` : `${n} ${pl(n,'album','albumy','albumów')}`; })()} w bazie · kolejność według średniej grupy</p>
-    ${rankTabs('ranking')}${filtersHtml()}${blindNote()}${listHtml(list, rankMoves(list, t => rankList({...rf(), at:t})))}
+    ${rankTabs('ranking')}${filtersHtml()}${blindNote()}${hid ? `<p class="note" style="margin:0 0 10px">🔒 Płyty z ${WRAP_YEAR} są ukryte do końca plebiscytu.</p>` : ''}${listHtml(list, rankMoves(list, t => fl(rankList({...rf(), at:t}))))}
     ${list.length ? `<p class="note">${moveNote()} Najedź na strzałkę, żeby zobaczyć szczegóły.</p>` : ''}`;
   bindFilters();
 }
@@ -2975,10 +2991,10 @@ function viewYears(arg){
   const y = arg ? parseInt(arg) : null;
   if(!y){
     const cards = ys.map(yr => {
-      const l = rankList({...rf(), year:yr}); const t = l[0];
+      const l = rankList({...rf(), year:yr}), hid = spoilOn(yr), t = hid ? null : l[0];
       return `<a class="ycard" href="#/lata/${yr}">${t ? coverHtml(t.a) : '<span class="cover c64 noimg"><i>?</i></span>'}
         <div class="yt"><div class="yy">${yr}</div>
-        ${t ? `<div><b>${esc(t.a.title)}</b></div><div class="muted">${esc(t.a.artist)}</div>` : '<div class="muted">brak ocen</div>'}
+        ${t ? `<div><b>${esc(t.a.title)}</b></div><div class="muted">${esc(t.a.artist)}</div>` : `<div class="muted">${hid ? '🔒 Ukryte' : 'brak ocen'}</div>`}
         <div class="muted small">${l.length} ${pl(l.length,'oceniony','ocenione','ocenionych')} / ${years.get(yr)}</div></div>
         ${t ? badge(t.st.avg, 'sm') : ''}</a>`;
     }).join('');
@@ -2994,8 +3010,8 @@ function viewYears(arg){
         <label class="ysel"><select id="ysel" aria-label="Wybierz rok">${all.map(yr => `<option value="${yr}" ${yr === y ? 'selected' : ''}>${yr} · ${years.get(yr) || 0} ${pl(years.get(yr) || 0, 'album', 'albumy', 'albumów')}</option>`).join('')}</select><b>${y}</b><i>▾</i></label>
         <a class="yarr ${newer ? '' : 'off'}" ${newer ? `href="#/lata/${newer}"` : 'aria-disabled="true"'} aria-label="Następny rok${newer ? ': ' + newer : ''}"><span>${newer || ''}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a>
         <a class="yall" href="#/lata">Wszystkie lata</a></div>`; })()}
-    ${filtersHtml()}${listHtml(list, mvs)}
-    ${list.length ? `<p class="note">${moveNote()} Najedź na strzałkę, żeby zobaczyć szczegóły.</p>` : ''}`;
+    ${filtersHtml()}${spoilOn(y) ? `<section class="card">${spoilBox('', 10)}</section>` : `${listHtml(list, mvs)}
+    ${list.length ? `<p class="note">${moveNote()} Najedź na strzałkę, żeby zobaczyć szczegóły.</p>` : ''}`}`;
   bindFilters();
   const ysel = document.getElementById('ysel'); if(ysel) ysel.onchange = () => { location.hash = '#/lata/' + ysel.value; };
 }
@@ -3234,7 +3250,7 @@ function viewAlbum(arg){
           ${hid && aotwHidden(id) && aotwOpen(curWeekly()) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">Odkryj ocenę</button>` : ''}
           ${isW && me().is_admin && S.hasRevOpen && !aotwOpen({...curWeekly(), reveal_open:false}) ? `<button type="button" class="rvl-adm ${curWeekly().reveal_open ? 'on' : ''}" data-revopen>${curWeekly().reveal_open ? '🔓 Odkrywanie włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć'}</button>` : ''}
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
-          <div class="ranks">${pos >= 0 ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
+          <div class="ranks">${pos >= 0 && !spoilOn(a.year) ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 && !spoilOn(a.year) ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
         </div>
       </div>
       ${chanceHtml(a)}
@@ -4757,6 +4773,7 @@ function statsControversial(tabs){
 // Podsumowanie roku: top 10 piosenek z wydawnictw z danego roku (min. 3 oceny, jak przy albumach)
 async function fillYearSongs(y, trim){
   const box = () => document.getElementById('ySongs');
+  if(spoilOn(y)){ const b = box(); if(b) b.innerHTML = spoilBox(`Top 10 piosenek ${y}`); return; } // do końca plebiscytu
   { try { await allTrLoad(); }
     catch(e){ const b = box(); if(b) b.remove(); return; } }
   const b = box(); if(!b || S.st.year !== y) return;
@@ -4805,7 +4822,9 @@ function statsYear(tabs){
   const nm = p => esc(p.display_name || p.username);
   app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i nasza aktywność w tym roku.</p>${tabs}
     <div class="filters"><label>Rok<select id="sy">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-    ${hero ? `<section class="card" style="margin-bottom:18px"><div class="hero"><a href="#/album/${hero.a.id}">${coverHtml(hero.a, 'cfull')}</a><div>
+    ${hero && spoilOn(y) ? `<section class="card" style="margin-bottom:18px"><div class="spoil"><div class="spblur sph" aria-hidden="true"><span class="spc"></span><span class="spl"><s style="width:30%"></s><s style="width:55%"></s><s style="width:35%"></s></span></div>
+        <div class="spov"><span class="splk">🔒</span><b>Album roku ${y}</b><span class="muted">Ukryte do końca plebiscytu</span></div></div></section>`
+    : hero ? `<section class="card" style="margin-bottom:18px"><div class="hero"><a href="#/album/${hero.a.id}">${coverHtml(hero.a, 'cfull')}</a><div>
       <div class="k">🏆 Album roku ${y}</div><h2>${esc(hero.a.title)}</h2><div class="artist" style="font-size:17px">${artistLinks(hero.a.artist)}</div>
       <div class="btns" style="margin-top:12px">${badge(hero.st.avg, 'big')}<span class="muted">średnia grupy · ${ocen(hero.st.n)}</span></div></div></div></section>`
       : `<div class="card empty" style="margin-bottom:18px">Brak ocenionych albumów z ${y} roku.</div>`}
@@ -4833,6 +4852,7 @@ ${me().is_admin && per.length ? (() => { const L = per.filter(x => x.n).sort((a,
       <span class="avgb"><i style="width:${mx > mn ? 20 + (x.avg - mn) / (mx - mn) * 80 : 100}%;background:${col(Math.round(x.avg))}"></i></span><span data-exact="${x.avg.toFixed(2).replace('.', ',')}" role="button" tabindex="0" class="score" style="background:${col(Math.round(x.avg))}">${avgN(x.avg)}</span></a>`).join('')}</div>
     <p class="note">Średnia ze wszystkich ocen albumów (LP, EP) wydanych w ${y}. Cała grupa: <b>${num(all)}</b>.</p></section>`; })() : ''}`;
   document.getElementById('sy').onchange = e => { T.year = +e.target.value; render(); };
+  if(spoilOn(y)){ const sec = app.querySelector('.ysg .topsh'); if(sec) sec.closest('section').innerHTML = spoilBox(`Top 10 albumów ${y}`); }
   fillYearSongs(y, trim);
   const trT = document.getElementById('trimT'); if(trT) trT.onchange = () => { const yy = window.scrollY; T.trim = trT.checked; render(); window.scrollTo(0, yy); };
   const gts = document.getElementById('gtopShare'); if(gts) gts.onclick = () => {
@@ -6300,7 +6320,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v257'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v258'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
