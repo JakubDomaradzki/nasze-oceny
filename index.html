@@ -1445,7 +1445,9 @@ a.ps-row[href]:hover{background:var(--soft)}
 .pollc{display:grid;gap:4px;margin-top:10px;max-height:560px;overflow:auto}
 .pollr{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 6px;border-radius:10px}.pollr:hover{background:var(--soft)}
 .pollr .sm{min-width:34px;font-weight:800}
-.pollwarn{color:#e5484d;font-weight:700;font-size:13.5px;margin:8px 0 0}.pollpts.top{margin:0 0 14px;max-width:420px}
+.pollwarn{color:#e5484d;font-weight:700;font-size:13.5px;margin:8px 0 0}.pollpts.top{margin:4px 0 4px 22px;max-width:420px}
+.pollptsd{margin:0 0 14px}.pollptsd>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:14px;list-style:none;padding:4px 0;user-select:none}.pollptsd>summary::-webkit-details-marker{display:none}
+.pollptsd>summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px}.pollptsd[open]>summary::before{transform:rotate(45deg)}
 .pclkw{margin:10px 0 14px;text-align:center}.pclkw>small{display:block;color:var(--muted);font-weight:800;font-size:22px;margin-bottom:12px}
 .pclock{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pclock span{display:grid;justify-items:center;min-width:64px;padding:8px 10px;border-radius:14px;background:var(--soft)}
 .pclock b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.pclock small{font-size:11px;color:var(--muted);font-weight:700}
@@ -5562,7 +5564,7 @@ async function viewPoll(arg){
       <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}
         <div class="pollcnt"><small>Wysłane głosy</small><div><span>albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div></div></div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
-      <div class="pollpts top"><b>Punktacja - ${C.name.toLowerCase()}</b>${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `<span>${i + 1}.${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) + '.' : ''} miejsce${C.pts.lastIndexOf(p) > i ? ' (każde)' : ''}</span><i>${num(p)} pkt</i>` : '').join('')}</div>
+      <details class="pollptsd" ${P.ptsOpen ? 'open' : ''}><summary>Punktacja - ${C.name.toLowerCase()}</summary><div class="pollpts top">${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `<span>${i + 1}.${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) + '.' : ''} miejsce${C.pts.lastIndexOf(p) > i ? ' (każde)' : ''}</span><i>${num(p)} pkt</i>` : '').join('')}</div></details>
       ${segHtml('pk', K, [['lp', `Albumy (${P.b.lp.picks.length}/${POLL.lp.max})${P.b.lp.submitted ? ' ✓' : ''}`], ['ep', `EP-ki (${P.b.ep.picks.length}/${POLL.ep.max})${P.b.ep.submitted ? ' ✓' : ''}`]])}
       <div class="pollg">
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja lista</h2><span class="muted small">${picks.length}/${C.max}</span></div>
@@ -5581,6 +5583,7 @@ async function viewPoll(arg){
             ${x.my ? badge(x.my.score, 'sm') : '<small class="muted">nie oceniłeś</small>'}<button type="button" class="sm" data-add="${x.a.id}" ${full ? 'disabled' : ''}>+</button></div>`).join('') : '<div class="empty">Brak płyt.</div>'}</div></section>
       </div>`;
     bindSeg('pk', v => { P.kind = v; viewPoll(); });
+    const pd = app.querySelector('.pollptsd'); if(pd) pd.ontoggle = () => { P.ptsOpen = pd.open; }; // pamiętaj rozwinięcie przy przerysowaniu
     // po 31.12 albo po wysłaniu tylko podgląd
     if(!open || B.submitted) app.querySelectorAll('.pollg button').forEach(b => b.disabled = true);
     const ch = () => { if(!pollOpen()) return toast('Głosowanie jest już zamknięte', true); if(B.submitted) return toast('Wysłanych głosów nie można zmieniać', true); save(false); draw(); };
@@ -6286,7 +6289,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v254'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v255'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
