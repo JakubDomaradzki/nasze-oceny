@@ -1431,7 +1431,8 @@ a.ps-row[href]:hover{background:var(--soft)}
 .nsec{font-size:15px;margin:6px 0 10px}
 .calour{box-shadow:inset 3px 0 0 var(--accent)}
 .calnew{font-weight:800;color:var(--accent)!important}
-.pollcnt{display:flex;flex-wrap:wrap;gap:8px 16px;margin:-4px 0 14px;color:var(--muted);font-size:14px}.pollcnt b{color:var(--text)}
+.pollcnt{margin:18px auto 0}.pollcnt>small{display:block;color:var(--muted);font-weight:800;font-size:15px;margin-bottom:8px}.pollcnt>div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pollcnt span{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--muted)}.pollcnt b{font-size:19px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.pollcnt>div{gap:8px}.pollcnt span{padding:5px 12px;font-size:13px}.pollcnt b{font-size:17px}}
 .pollg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
 @media (max-width:860px){.pollg{grid-template-columns:1fr}}
 .pollst{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:10px}.pollst.ok{color:var(--accent);font-weight:700}
@@ -5554,10 +5555,10 @@ async function viewPoll(arg){
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
     const open = pollOpen();
     app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1>${me().is_admin ? '<a class="btn-like" href="#/plebiscyt/wyniki">Wyniki (admin)</a>' : ''}</div>
-      <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}</div>
+      <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}
+        <div class="pollcnt"><small>Wysłane głosy</small><div><span>albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div></div></div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
       <div class="pollpts top"><b>Punktacja - ${C.name.toLowerCase()}</b>${C.pts.map((p, i) => i === 0 || p !== C.pts[i - 1] ? `<span>${i + 1}.${C.pts.lastIndexOf(p) > i ? '–' + (C.pts.lastIndexOf(p) + 1) + '.' : ''} miejsce${C.pts.lastIndexOf(p) > i ? ' (każde)' : ''}</span><i>${num(p)} pkt</i>` : '').join('')}</div>
-      <div class="pollcnt"><span>Głosy wysłane - albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div>
       ${segHtml('pk', K, [['lp', `Albumy (${P.b.lp.picks.length}/${POLL.lp.max})${P.b.lp.submitted ? ' ✓' : ''}`], ['ep', `EP-ki (${P.b.ep.picks.length}/${POLL.ep.max})${P.b.ep.submitted ? ' ✓' : ''}`]])}
       <div class="pollg">
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja lista</h2><span class="muted small">${picks.length}/${C.max}</span></div>
@@ -6281,7 +6282,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v250'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v252'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
