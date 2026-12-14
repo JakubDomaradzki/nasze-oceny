@@ -1436,6 +1436,8 @@ a.ps-row[href]:hover{background:var(--soft)}
   background:radial-gradient(60% 140% at 0% 0%,rgba(255,176,32,.38),transparent 60%),radial-gradient(50% 140% at 55% 100%,rgba(255,92,138,.28),transparent 60%),radial-gradient(45% 140% at 100% 0%,rgba(124,108,255,.28),transparent 60%),var(--card);
   box-shadow:0 2px 12px rgba(0,0,0,.05);transition:transform .2s}
 .hpoll:hover{text-decoration:none;transform:translateY(-1px)}
+.hello .hpoll{margin:0 0 0 auto;flex:none;max-width:100%} /* na komputerze w linii z „Cześć…”, wyrównany do prawej */
+@media (max-width:1120px){.hello .hpoll{flex:1 1 100%;margin:4px 0 0}}
 .hpoll .hpt{min-width:0;font-weight:800;font-size:19px;letter-spacing:-.01em}
 .hpoll .hpc{margin-left:auto;display:grid;gap:4px}.hpoll .hpc>small{font-size:11.5px;font-weight:700;color:var(--muted)}
 .hpoll .pclock{gap:6px;flex-wrap:nowrap;justify-content:flex-start}.hpoll .pclock span{min-width:46px;padding:4px 6px;border-radius:10px;background:color-mix(in srgb,var(--card) 70%,transparent)}.hpoll .pclock b{font-size:17px}.hpoll .pclock small{font-size:10px}
@@ -6298,7 +6300,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v256'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v257'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -6728,8 +6730,7 @@ function viewHome(){
     ${feed.length ? `<div class="feedh">${feed.slice(0, n).map(feedItem).join('')}</div>` : '<div class="empty">Znajomi jeszcze nic nie ocenili.</div>'}</section>`;
   app.innerHTML = `
   <div class="hello">${avatar(uid, 56)}<div class="htx"><h1>${hi}, ${esc(me().display_name)}!</h1>
-    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div></div>
-  ${pollBannerHtml()}
+    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div>${pollBannerHtml()}</div>
   <div class="home">
     <div class="hmain">
       <section class="card">
