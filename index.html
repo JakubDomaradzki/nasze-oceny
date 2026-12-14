@@ -6139,7 +6139,7 @@ function krPlay(D, mine){
     // p.ign: słowa pomijane w podpowiedziach (np. imię „Kasia” - wtedy podpowiada się dopiero od nazwiska / pseudonimu)
     const ign = new Set(((q.p && q.p.ign) || []).map(kn));
     C.forEach(x => { x._k = ign.size ? kn(x.label.split(/\s+/).filter(w => !ign.has(kn(w))).join(' ')) : kn(x.label); });
-    const fill = () => { const t = kn(I.value); cur = t.length >= 3 ? C.filter(x => x._k && x._k.includes(t)).slice(0, 6) : [];
+    const fill = () => { const t = ign.size ? kn(I.value.split(/\s+/).filter(w => !ign.has(kn(w))).join(' ')) : kn(I.value); cur = t.length >= 3 ? C.filter(x => x._k && x._k.includes(t)).slice(0, 6) : [];
       SG.innerHTML = cur.map((x, k) => `<button type="button" data-k="${k}">${esc(x.label)}</button>`).join('');
       SG.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(cur[+b.dataset.k].id)); };
     I.oninput = fill; I.onkeydown = e => { if(e.key === 'Enter' && cur[0]){ e.preventDefault(); answer(cur[0].id); } };
@@ -6277,7 +6277,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v246'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v247'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
