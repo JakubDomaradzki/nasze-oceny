@@ -4823,7 +4823,7 @@ function statsYear(tabs){
   app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i nasza aktywność w tym roku.</p>${tabs}
     <div class="filters"><label>Rok<select id="sy">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
     ${hero && spoilOn(y) ? `<section class="card" style="margin-bottom:18px"><div class="spoil"><div class="spblur sph" aria-hidden="true"><span class="spc"></span><span class="spl"><s style="width:30%"></s><s style="width:55%"></s><s style="width:35%"></s></span></div>
-        <div class="spov"><span class="splk">🔒</span><b>Album roku ${y}</b><span class="muted">Ukryte do końca plebiscytu</span></div></div></section>`
+        <div class="spov"><span class="splk">🔒</span><b>Album roku ${y}</b><span class="muted"></span></div></div></section>`
     : hero ? `<section class="card" style="margin-bottom:18px"><div class="hero"><a href="#/album/${hero.a.id}">${coverHtml(hero.a, 'cfull')}</a><div>
       <div class="k">🏆 Album roku ${y}</div><h2>${esc(hero.a.title)}</h2><div class="artist" style="font-size:17px">${artistLinks(hero.a.artist)}</div>
       <div class="btns" style="margin-top:12px">${badge(hero.st.avg, 'big')}<span class="muted">średnia grupy · ${ocen(hero.st.n)}</span></div></div></div></section>`
