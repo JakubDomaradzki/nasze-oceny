@@ -1451,6 +1451,27 @@ a.ps-row[href]:hover{background:var(--soft)}
 @media (max-width:560px){.sph .spc{width:110px;height:110px}}
 .spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 .spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
+.awprog{display:grid;gap:6px;margin:0 0 16px;max-width:460px}.awprog span{font-size:13.5px;color:var(--muted);font-weight:600}.awprog b{color:var(--text)}
+.awprog i{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;position:relative}.awprog i::after{content:'';position:absolute;inset:0;width:var(--p);border-radius:99px;background:linear-gradient(90deg,#f5c400,#8b5cf6)}
+.awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+.awc{display:grid;gap:12px;padding:16px 18px}.awh{display:flex;align-items:center;gap:12px}.awh h2{margin:0;font-size:17px}.awh small{color:var(--muted);font-size:12.5px}
+.awi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:linear-gradient(135deg,color-mix(in srgb,#f5c400 24%,var(--card)),color-mix(in srgb,#8b5cf6 22%,var(--card)))}
+.awn{margin-left:auto;font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}.awn.full{background:color-mix(in srgb,#3fa34d 18%,var(--card));color:#2f8f3e}
+.awl{display:flex;flex-wrap:wrap;gap:8px}
+.awch{display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:5px 8px 5px 5px;border-radius:12px;background:var(--soft);text-align:left;min-width:0}
+.awch .cover{flex:none}.awch:not(:has(.cover)){padding-left:12px}.awt{display:grid;min-width:0}.awt b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awt small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.awch.cm .awt b{white-space:normal;font-style:italic;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.awch.cv{flex-direction:column;align-items:flex-start;width:120px;padding:6px}.awch.cv .cover{width:108px;height:108px}
+.awx{flex:none;border:0;background:none;color:var(--muted);font-size:13px;padding:4px 4px 4px 2px;cursor:pointer}
+.awj{border:0;background:none;padding:0;cursor:pointer;max-width:100%;text-align:left;font:inherit;color:inherit}.awj .awch{background:none;border:1px dashed var(--line)}.awj:hover .awch{border-color:#8b5cf6;background:color-mix(in srgb,#8b5cf6 8%,var(--card))}
+.awplus{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#8b5cf6;color:#fff;font-weight:800;font-size:14px}
+.awo{display:grid;gap:7px}.awo>small{color:var(--muted);font-weight:700;font-size:12px}
+.awadd{position:relative}.awadd input{width:100%}.awsug{display:grid;gap:4px;margin-top:6px}.awsug:empty{display:none}
+.awsi{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.awsi .awch{width:100%}.awsi:hover .awch,.awsi:focus .awch{background:color-mix(in srgb,#8b5cf6 14%,var(--card))}
+.awsi.own{padding:9px 12px;border-radius:12px;background:var(--soft);font-weight:700}.awnone{font-size:13px;color:var(--muted);padding:4px 2px}
+.awrk{display:grid;gap:6px}.awrk>div{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:12px}.awrk>div.top{background:color-mix(in srgb,#f5c400 12%,var(--card))}
+.awrk .rk{width:20px;text-align:right;font-weight:800;color:var(--muted)}.awrk .awch{flex:1;background:none}.awrk .cnt{font-size:16px}
+@media (max-width:560px){.awg{grid-template-columns:1fr}.awc{padding:14px}}
 .pollcnt{margin:18px auto 0}.pollcnt>small{display:block;color:var(--muted);font-weight:800;font-size:15px;margin-bottom:8px}.pollcnt>div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.pollcnt span{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--muted)}.pollcnt b{font-size:19px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 @media (max-width:560px){.pollcnt>div{gap:8px}.pollcnt span{padding:5px 12px;font-size:13px}.pollcnt b{font-size:17px}}
 .pollg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
@@ -2702,7 +2723,7 @@ function setTheme(t){
 
 /* ---------- layout ---------- */
 const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby', plebiscyt:'rok'}; // podstrony podświetlają swoją zakładkę
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby', plebiscyt:'rok', nagrody:'rok'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -2779,7 +2800,7 @@ function render(){
   app.classList.toggle('narrow', ['ranking','lata','konto','import','dodaj','aktywnosc','edytuj','porownaj','gra'].includes(page));
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
-  const V = {plebiscyt:viewPoll, nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
+  const V = {nagrody:viewAwards, plebiscyt:viewPoll, nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
              osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, krillion:viewKrillion}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
@@ -4823,7 +4844,7 @@ function statsYear(tabs){
   app.innerHTML = `<h1>Podsumowanie roku ${y}</h1><p class="sub">Najlepsze płyty wydane w ${y} według grupy i nasza aktywność w tym roku.</p>${tabs}
     <div class="filters"><label>Rok<select id="sy">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
     ${hero && spoilOn(y) ? `<section class="card" style="margin-bottom:18px"><div class="spoil"><div class="spblur sph" aria-hidden="true"><span class="spc"></span><span class="spl"><s style="width:30%"></s><s style="width:55%"></s><s style="width:35%"></s></span></div>
-        <div class="spov"><span class="splk">🔒</span><b>Album roku ${y}</b><span class="muted"></span></div></div></section>`
+        <div class="spov"><span class="splk">🔒</span><b>Album roku ${y}</b><span class="muted">Ukryte do końca plebiscytu</span></div></div></section>`
     : hero ? `<section class="card" style="margin-bottom:18px"><div class="hero"><a href="#/album/${hero.a.id}">${coverHtml(hero.a, 'cfull')}</a><div>
       <div class="k">🏆 Album roku ${y}</div><h2>${esc(hero.a.title)}</h2><div class="artist" style="font-size:17px">${artistLinks(hero.a.artist)}</div>
       <div class="btns" style="margin-top:12px">${badge(hero.st.avg, 'big')}<span class="muted">średnia grupy · ${ocen(hero.st.n)}</span></div></div></div></section>`
@@ -5532,16 +5553,16 @@ function viewYear26(){
   // [ikona, tytuł, opis, duży, kolor1, kolor2, kolor3]
   const T = [
     ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
-    ['🏆', 'Nagrody grupy', 'Rozczarowanie roku, najbardziej kontrowersyjna płyta, odkrycie roku i inne.', '', '#f5c400', '#8b5cf6'],
+    ['🏆', 'Nagrody grupy', 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Zgłaszaj propozycje!', '', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
   const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
       <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek, ślepy test okładki i inne…</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
-  const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', play = big === 'games' || poll;
-      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
+  const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆' && me().is_admin, play = big === 'games' || poll || aw; // nagrody - na razie admin
+      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
+      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}<span class="y26p">${play ? (aw ? 'Wejdź (test)' : 'Wejdź') : '🔒 Wkrótce'}</span></div>`; };
   // plebiscyt nad grami, reszta kafelków pod Wrapped
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     <div class="y26g" style="margin-bottom:14px">${tile(T[0])}</div>${gamesTile}${wrapTeaserHtml(true)}
@@ -5653,6 +5674,128 @@ async function viewPollResults(){
     <p class="sub">Widzisz tylko Ty. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą głosów, potem z większą liczbą pierwszych miejsc.</p>
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
 }
+/* ---------- Nagrody grupy: zgłaszanie propozycji (na razie tylko admin) ---------- */
+const AW_MAX = 3; // propozycji na osobę w kategorii
+const AW_CATS = [
+  {k:'song', ic:'🎵', n:'Piosenka roku', kind:'track'},
+  {k:'artist_m', ic:'🎤', n:'Artysta roku', kind:'artist'},
+  {k:'artist_f', ic:'🎙️', n:'Artystka roku', kind:'artist'},
+  {k:'band', ic:'🎸', n:'Zespół roku', kind:'artist'},
+  {k:'debut', ic:'🌱', n:'Debiut roku', kind:'album', d:'Pierwsza płyta wykonawcy'},
+  {k:'pl', ic:'🇵🇱', n:'Polski album roku', kind:'album', pl:true},
+  {k:'cover', ic:'🖼️', n:'Okładka roku', kind:'album', cover:true},
+  {k:'video', ic:'🎬', n:'Teledysk roku', kind:'track', free:true, d:'Wybierz piosenkę albo wpisz własną'},
+  {k:'worst', ic:'💀', n:'Najgorszy album roku', kind:'album'},
+  {k:'disap', ic:'😞', n:'Rozczarowanie roku', kind:'album', d:'Płyta, po której spodziewaliśmy się więcej'},
+  {k:'surp', ic:'😲', n:'Zaskoczenie roku', kind:'album', d:'Nic nie oczekiwaliśmy, a siadło'},
+  {k:'guilty', ic:'🙈', n:'Guilty pleasure roku', kind:'album', d:'Trochę wstyd, ale słuchamy'},
+  {k:'title', ic:'🔤', n:'Tytuł roku', kind:'album', d:'Najlepsza, najdziwniejsza albo najciekawsza nazwa płyty'},
+  {k:'overrated', ic:'🎈', n:'Najbardziej przereklamowana płyta', kind:'album'},
+  {k:'comment', ic:'💬', n:'Komentarz roku', kind:'comment', d:'Najlepsza opinia napisana w aplikacji'},
+];
+const awN = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^\p{L}\p{N}]+/gu, '');
+// kandydaci dla kategorii: {id, label, sub, a (album do okładki), q (tekst do szukania)}
+function awPool(c){
+  const Y = WRAP_YEAR, alb = [...S.albums.values()].filter(a => a.year === Y && !isSingle(a));
+  if(c.kind === 'album'){
+    let L = alb; if(c.pl){ const P = L.filter(a => artistParts(a.artist).some(p => countryOf(p) === 'PL')); if(P.length) L = P; }
+    return L.map(a => ({id:'a' + a.id, label:a.title, sub:a.artist, a, q:a.title + ' ' + a.artist}));
+  }
+  if(c.kind === 'artist'){ const m = new Map();
+    for(const a of [...S.albums.values()].filter(a => a.year === Y)) for(const p of artistParts(a.artist)){ const k = simp(p); if(k && !m.has(k)) m.set(k, {id:'r' + k, label:p, a, q:p}); }
+    return [...m.values()]; }
+  if(c.kind === 'track'){ const ids = new Set(alb.map(a => a.id));
+    return ((S.allTr && S.allTr.tracks) || []).filter(t => ids.has(Number(t.album_id))).map(t => { const a = S.albums.get(Number(t.album_id));
+      return {id:'t' + t.album_id + '_' + t.position, label:t.title, sub:a.artist, a, q:t.title + ' ' + a.artist}; }); }
+  if(c.kind === 'comment') return S.ratings.filter(r => (r.comment || '').trim().length >= 3 && !isHidden(r) && S.albums.has(r.album_id)
+      && (S.albums.get(r.album_id).year === Y || String(r.updated_at || r.created_at || '').startsWith(String(Y))))
+    .map(r => { const a = S.albums.get(r.album_id); return {id:'c' + r.album_id + '_' + r.user_id, label:'„' + r.comment.trim() + '”', sub:pname(r.user_id) + ' o „' + a.title + '”', a, q:r.comment + ' ' + pname(r.user_id) + ' ' + a.title}; });
+  return [];
+}
+// etykieta pozycji: z bazy danych aplikacji, a jak nie ma (np. własny teledysk) - z zapisanej etykiety
+const awItem = (c, id, label, pool) => (pool || awPool(c)).find(x => x.id === id) || {id, label:label || id, sub:''};
+function awChip(c, x, act){
+  const img = x.a && c.kind !== 'artist' && c.kind !== 'comment' ? coverHtml(x.a, c.cover ? 'c64' : 'c40') : '';
+  return `<span class="awch ${c.cover ? 'cv' : ''} ${c.kind === 'comment' ? 'cm' : ''}">${img}<span class="awt"><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${act || ''}</span>`;
+}
+
+async function viewAwards(arg){
+  if(!me().is_admin){ location.hash = '#/rok'; return; } // na razie tylko admin
+  if(arg === 'zgloszenia') return viewAwardsAdmin();
+  const Y = WRAP_YEAR, W = S.aw || (S.aw = {open:null});
+  app.innerHTML = '<div class="card empty">Wczytuję…</div>';
+  try { await allTrLoad(); } catch(e){}
+  const [m, pool] = await Promise.all([sb.from('award_props').select('cat,item,label').eq('year', Y).eq('user_id', S.user.id), sb.rpc('award_pool', {y:Y})]);
+  if(route().page !== 'nagrody') return;
+  if(m.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(m.error))}<br><small class="muted">Uruchom update32.sql w Supabase.</small></div>`; return; }
+  const mine = m.data || [], others = (pool.data || []);
+  const draw = () => {
+    const done = AW_CATS.filter(c => mine.some(x => x.cat === c.k)).length;
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Nagrody grupy ${Y}</h1><a class="btn-like" href="#/nagrody/zgloszenia">Zgłoszenia (admin)</a></div>
+      <p class="sub">Zgłoś do ${AW_MAX} propozycji w każdej kategorii albo dołącz do propozycji innych. Z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
+      <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>
+      <div class="awg">${AW_CATS.map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = my.length >= AW_MAX;
+        const oth = [...new Map(others.filter(x => x.cat === c.k && !my.some(y => y.item === x.item)).map(x => [x.item, x])).values()];
+        return `<section class="card awc" data-c="${c.k}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
+            <span class="awn ${full ? 'full' : ''}">${my.length}/${AW_MAX}</span></div>
+          ${my.length ? `<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
+          ${full ? '' : `<div class="awadd"><input type="search" placeholder="${c.kind === 'artist' ? 'Wpisz wykonawcę…' : c.kind === 'track' ? 'Wpisz tytuł piosenki…' : c.kind === 'comment' ? 'Szukaj w opiniach…' : 'Wpisz płytę…'}" autocomplete="off"><div class="awsug"></div></div>`}
+          ${oth.length ? `<div class="awo"><small>Propozycje innych${full ? '' : ' - kliknij, żeby dołączyć'}</small><div class="awl">${oth.map(x => { const it = awItem(c, x.item, x.label, P);
+              return full ? awChip(c, it) : `<button type="button" class="awj" data-add="${esc(x.item)}" data-label="${esc(x.label || '')}">${awChip(c, it, '<span class="awplus">+</span>')}</button>`; }).join('')}</div></div>` : ''}
+        </section>`; }).join('')}</div>`;
+    bind();
+  };
+  const add = async (c, id, label) => {
+    if(mine.filter(x => x.cat === c.k).length >= AW_MAX) return toast(`Maksymalnie ${AW_MAX} propozycje w kategorii`, true);
+    if(mine.some(x => x.cat === c.k && x.item === id)) return;
+    const row = {year:Y, user_id:S.user.id, cat:c.k, item:id, label};
+    const { error } = await sb.from('award_props').insert(row);
+    if(error) return toast(errMsg(error), true);
+    mine.push(row); if(!others.some(x => x.cat === c.k && x.item === id)) others.push({cat:c.k, item:id, label}); W.open = c.k; draw();
+  };
+  const del = async (c, id) => {
+    const { error } = await sb.from('award_props').delete().eq('year', Y).eq('user_id', S.user.id).eq('cat', c.k).eq('item', id);
+    if(error) return toast(errMsg(error), true);
+    mine.splice(mine.findIndex(x => x.cat === c.k && x.item === id), 1); W.open = c.k; draw();
+  };
+  const bind = () => app.querySelectorAll('.awc').forEach(card => {
+    const c = AW_CATS.find(x => x.k === card.dataset.c), P = awPool(c);
+    card.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(c, b.dataset.del));
+    card.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(c, b.dataset.add, b.dataset.label));
+    const I = card.querySelector('input'), G = card.querySelector('.awsug'); if(!I) return;
+    I.oninput = () => { const t = awN(I.value), taken = new Set(mine.filter(x => x.cat === c.k).map(x => x.item));
+      const L = t.length >= 2 ? P.filter(x => !taken.has(x.id) && awN(x.q).includes(t)).slice(0, 6) : [];
+      const own = c.free && I.value.trim().length >= 3 ? `<button type="button" class="awsi own" data-own="1">＋ Dodaj „${esc(I.value.trim())}”</button>` : '';
+      G.innerHTML = L.map(x => `<button type="button" class="awsi" data-id="${esc(x.id)}">${awChip(c, x)}</button>`).join('') + own
+        + (t.length >= 2 && !L.length && !own ? '<div class="awnone">Nic nie znaleziono w płytach z ' + Y + '.</div>' : '');
+      G.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { const x = P.find(y => y.id === b.dataset.id); add(c, x.id, x.sub ? x.label + ' – ' + x.sub : x.label); });
+      const o = G.querySelector('[data-own]'); if(o) o.onclick = () => { const v = I.value.trim(); add(c, 'x' + awN(v).slice(0, 80), v); };
+    };
+    I.onkeydown = e => { if(e.key === 'Enter'){ const f = G.querySelector('button'); if(f){ e.preventDefault(); f.click(); } } };
+    if(W.open === c.k){ W.open = null; I.focus({preventScroll:true}); }
+  });
+  draw();
+}
+
+// zgłoszenia - podliczenie (tylko admin; widać liczby, bez nicków)
+async function viewAwardsAdmin(){
+  const Y = WRAP_YEAR;
+  app.innerHTML = '<div class="card empty">Liczę zgłoszenia…</div>';
+  try { await allTrLoad(); } catch(e){}
+  const r = await sb.from('award_props').select('cat,item,label,user_id').eq('year', Y);
+  if(route().page !== 'nagrody') return;
+  if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
+  const people = new Set(r.data.map(x => x.user_id)).size;
+  app.innerHTML = `<a class="link small" href="#/nagrody">← Nagrody grupy</a><h1>Zgłoszenia ${Y}</h1>
+    <p class="sub">${people} ${pl(people, 'osoba zgłosiła', 'osoby zgłosiły', 'osób zgłosiło')} propozycje. Widzisz tylko Ty. Pierwsza szóstka w każdej kategorii jest wyróżniona - to kandydaci do nominacji.</p>
+    <div class="awg">${AW_CATS.map(c => { const P = awPool(c), m = new Map();
+      for(const x of r.data.filter(x => x.cat === c.k)){ const o = m.get(x.item) || {item:x.item, label:x.label, n:0}; o.n++; m.set(x.item, o); }
+      const L = [...m.values()].sort((a, b) => b.n - a.n || String(a.label).localeCompare(String(b.label), 'pl'));
+      return `<section class="card awc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2></div><span class="awn">${L.length}</span></div>
+        ${L.length ? `<div class="awrk">${L.map((o, i) => `<div class="${i < 6 ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}<b class="cnt">${o.n}</b></div>`).join('')}</div>` : '<div class="empty">Brak zgłoszeń.</div>'}
+      </section>`; }).join('')}</div>`;
+}
+
 /* ---------- Gry (w zakładce 2026) ---------- */
 const gamesOn = () => true; // Gry dla wszystkich (pytania w Krillionie układa tylko admin)
 function viewGames(){
@@ -6320,7 +6463,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v258'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '14.12 · v259'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
