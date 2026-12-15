@@ -3983,6 +3983,7 @@ function viewPerson(id){
   const years = [...ys].sort((a, b) => b - a);
   const tOk = r => S.f.kind === 'singles' || V.type === 'all' || typeGroup(S.albums.get(r.album_id).type) === V.type;
   const inSel = r => (V.year === 'all' || S.albums.get(r.album_id).year === V.year) && tOk(r);
+  const pSpoil = id !== S.user.id && spoilOn(V.year); // cudzy ranking 2026 ukryty do końca plebiscytu (swój widać)
   const list = kindR.filter(inSel).sort(tieCmp);
   const hidList = hidR.filter(inSel).sort((a, b) => S.albums.get(a.album_id).title.localeCompare(S.albums.get(b.album_id).title, 'pl'));
   const full = [...list, ...hidList], shown = V.all ? full : full.slice(0, 15);
@@ -4008,8 +4009,8 @@ function viewPerson(id){
   <div class="prow">
     <section class="card">
       <div class="shead"><h2>Ranking ${V.year === 'all' ? 'wszech czasów' : V.year}</h2>
-        <div class="btns">${isMe ? tieBtn(list) : ''}${list.length ? `<button type="button" class="ico-b" id="pShare" title="Udostępnij top ${Math.min(10, list.length)} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}${segHtml('pkind', S.f.kind)}${S.f.kind === 'singles' ? '' : `<select id="ptype" style="width:auto" aria-label="Typ wydania">${[['all','Wszystkie'],['LP','LP'],['EP','EP'],['Inne','Inne']].map(([v, l]) => `<option value="${v}" ${V.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}<select id="py" style="width:auto"><option value="all" ${V.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option ${y === V.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
-      ${full.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id), hd = i >= list.length;
+        <div class="btns">${isMe ? tieBtn(list) : ''}${list.length && !pSpoil ? `<button type="button" class="ico-b" id="pShare" title="Udostępnij top ${Math.min(10, list.length)} jako grafikę" aria-label="Udostępnij top 10 jako grafikę"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}${segHtml('pkind', S.f.kind)}${S.f.kind === 'singles' ? '' : `<select id="ptype" style="width:auto" aria-label="Typ wydania">${[['all','Wszystkie'],['LP','LP'],['EP','EP'],['Inne','Inne']].map(([v, l]) => `<option value="${v}" ${V.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}<select id="py" style="width:auto"><option value="all" ${V.year === 'all' ? 'selected' : ''}>Wszystkie lata</option>${years.map(y => `<option ${y === V.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
+      ${pSpoil ? spoilBox('', 10) : full.length ? shown.map((r, i) => { const a = S.albums.get(r.album_id), st = stats(a.id), hd = i >= list.length;
         if(hd) return `<a class="mrow" href="#/album/${a.id}"><span class="rk">🔒</span>${coverHtml(a, 'c48')}
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '-'} · ${esc(a.type || '')}</small></span>
           <span class="r2"><span class="grp">oceń, żeby<br>zobaczyć</span>${lockBadge('big', a.id)}</span></a>`;
@@ -4017,7 +4018,7 @@ function viewPerson(id){
           <span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span><small>${a.year ?? '—'} · ${esc(a.type || '')}</small></span>
           <span class="r2">${isMe ? tieCtl(list, i) : ''}<span class="grp" ${hiddenAlbum(a.id) ? `title="Ukryte${hideWhy(a.id)}"` : ''}>${grpTxt(a.id)}</span>${isMe ? badge(r.score, 'big') : scMine(badge(r.score, 'big'), a.id)}</span></a>`; }).join('')
         : `<div class="empty">${esc(name)} nie ma jeszcze ocenionych ${S.f.kind !== 'singles' && V.type !== 'all' ? (V.type === 'Inne' ? 'innych wydań' : V.type) : what}${V.year === 'all' ? '' : ' z ' + V.year + ' roku'}.</div>`}
-      ${full.length > 15 ? `<div style="text-align:center;margin-top:10px"><button id="pall">${V.all ? 'Pokaż mniej' : `Pokaż wszystkie (${full.length})`}</button></div>` : ''}
+      ${full.length > 15 && !pSpoil ? `<div style="text-align:center;margin-top:10px"><button id="pall">${V.all ? 'Pokaż mniej' : `Pokaż wszystkie (${full.length})`}</button></div>` : ''}
     </section>
     <section class="card" id="phist"><h2>Rozkład ocen</h2>${histHtml(kindR, V.bucket, id, hidR)}</section>
   </div>
@@ -6461,7 +6462,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '14.12 · v260'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '15.12 · v261'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
