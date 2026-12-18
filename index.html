@@ -1220,8 +1220,15 @@ main.feedw{max-width:780px}
 .lsnalb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 10px;padding:8px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;color:var(--gt)}
 .lsnhome h2{display:flex;align-items:center;gap:8px}
 .lsnhome .eq{height:14px}
-.lsnrow{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;color:inherit;border-bottom:1px solid var(--line)}
-.lsnrow:last-child{border-bottom:none;padding-bottom:0}
+.lsnrow{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;color:inherit;flex:1;min-width:0}
+.lsnwrap{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.lsnwrap:last-child{border-bottom:none}.lsnwrap:last-child .lsnrow{padding-bottom:0}
+.score.lsnq,.score.lsnqp{background:var(--soft);color:var(--muted)}.lsnq{flex:none;border:0;cursor:pointer;font:inherit;font-weight:800}.lsnq:hover{color:var(--text)}
+.lsnm{width:min(560px,100%)}.lsnmh{display:flex;align-items:center;gap:12px}.lsnmh>div{display:grid;min-width:0;flex:1}.lsnmh b{font-size:17px}.lsnmh span{color:var(--muted);font-size:13.5px}
+.lsnmx{border:0;background:var(--soft);border-radius:10px;width:34px;height:34px;cursor:pointer;color:var(--text)}
+.lsnmb{overflow:auto;min-height:0}.lsntb{display:grid;gap:2px}
+.lsntr{display:grid;grid-template-columns:24px minmax(0,1fr) repeat(var(--n),56px);align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.lsntr:last-child{border-bottom:none}
+.lsntr i{font-style:normal;color:var(--muted);text-align:right;font-size:13px}.lsntr b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lsntr>span{display:grid;justify-items:center}
+.lsnth{position:sticky;top:0;background:var(--card);z-index:1}.lsnth>span{gap:2px}.lsnth small{font-size:11px;color:var(--muted);font-weight:700}
 .lsnrow:hover .lsnt>b{text-decoration:underline}
 .lsnt{min-width:0;display:flex;flex-direction:column;gap:1px}
 .lsnt>b,.lsnt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1451,6 +1458,24 @@ a.ps-row[href]:hover{background:var(--soft)}
 @media (max-width:560px){.sph .spc{width:110px;height:110px}}
 .spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 .spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
+.awh[data-br]{cursor:pointer;border-radius:12px;margin:-4px;padding:4px}.awh[data-br]:hover h2{text-decoration:underline}
+.awbr{justify-self:start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--text)}.awbr:hover{border-color:#8b5cf6}
+.awbm{width:min(980px,100%);height:min(860px,calc(100dvh - 32px))}.awbh{display:flex;align-items:center;gap:12px}.awbh>div{display:grid;flex:1;min-width:0}.awbh b{font-size:18px}.awbh small{color:var(--muted);font-size:13px}
+.awbs{width:100%}.awbl{overflow:auto;min-height:0;flex:1;margin:0 -4px;padding:0 4px}
+.awbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.awbi,.awbt,.awba,.awbc{position:relative;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.awbi{display:grid;gap:4px;padding:6px;border-radius:14px}.awbi b{font-size:14px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.awbi small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.awbi:hover{background:var(--soft)}.awbi.on{background:color-mix(in srgb,#8b5cf6 16%,var(--card));box-shadow:inset 0 0 0 2px #8b5cf6}
+.awok{display:none;position:absolute;width:26px;height:26px;border-radius:50%;background:#8b5cf6;color:#fff;font-weight:800;font-size:14px;place-items:center}.on>.awok{display:grid}
+.awbi .awok{top:12px;right:12px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.awbi .cover{width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.awblist{display:grid;gap:6px}.awba,.awbc,.awbt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.awba b,.awbt b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awba .awok,.awbc .awok,.awbt .awok{position:static;flex:none}
+.awba.on,.awbc.on,.awbt.on{background:color-mix(in srgb,#8b5cf6 18%,var(--card));box-shadow:inset 0 0 0 2px #8b5cf6}.awba:hover,.awbc:hover,.awbt:hover{filter:brightness(.97)}
+.awbc{flex-wrap:wrap}.awbc b{flex:1 1 calc(100% - 40px);font-style:italic;font-weight:600}.awbc small{flex:1 1 100%;color:var(--muted);font-size:12.5px;order:3}
+.awbg{display:grid;gap:4px;margin-bottom:14px}.awbgh{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--card);padding:4px 0;z-index:1}.awbgh>div{display:grid}.awbgh small{color:var(--muted);font-size:12.5px}
+.awbt i{font-style:normal;width:20px;text-align:right;color:var(--muted);font-size:13px}
+@media (max-width:560px){.awbgrid{grid-template-columns:repeat(2,1fr);gap:8px}.awbm{padding:14px}}
 .awprog{display:grid;gap:6px;margin:0 0 16px;max-width:460px}.awprog span{font-size:13.5px;color:var(--muted);font-weight:600}.awprog b{color:var(--text)}
 .awprog i{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;position:relative}.awprog i::after{content:'';position:absolute;inset:0;width:var(--p);border-radius:99px;background:linear-gradient(90deg,#f5c400,#8b5cf6)}
 .awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
@@ -1696,6 +1721,27 @@ function avatar(id, size = 36){
 }
 // co 2 minuty dociągnij, kto jest online, i popraw kropki na ekranie (bez przerysowywania strony)
 /* ---------- „teraz słucha” = ktoś właśnie ocenia piosenki z albumu ---------- */
+// okienko: lista piosenek albumu i oceny tych, którzy go teraz słuchają (nieocenione = szara pastylka „?”)
+async function openListenTracks(aid, users){
+  const a = S.albums.get(aid); if(!a) return;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal lsnm" role="dialog" aria-modal="true" aria-label="Oceny piosenek"><div class="lsnmh">${coverHtml(a, 'c48')}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
+    <button type="button" class="lsnmx" aria-label="Zamknij">✕</button></div><div class="lsnmb"><div class="empty">Wczytuję piosenki…</div></div></div>`;
+  document.body.appendChild(bg);
+  const k = e => { if(e.key === 'Escape') close(); };
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
+  document.addEventListener('keydown', k); bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('.lsnmx').onclick = close;
+  const T = await loadTracks(aid, true), B = bg.querySelector('.lsnmb');
+  if(T.state !== 'ok'){ B.innerHTML = '<div class="empty">Nie udało się wczytać piosenek.</div>'; return; }
+  if(!T.tracks.length){ B.innerHTML = '<div class="empty">Ten album nie ma jeszcze listy piosenek.</div>'; return; }
+  const hid = aotwHidden(aid), q = '<span class="score lsnqp">?</span>';
+  const cell = (u, t) => { if(hid && u !== S.user.id) return q; const r = T.ratings.find(x => x.user_id === u && x.position === t.position && x.score != null); return r ? badge(r.score) : q; };
+  const done = u => T.ratings.filter(x => x.user_id === u && x.score != null).length;
+  B.innerHTML = `${hid ? '<p class="small muted" style="margin:0 0 8px">Album tygodnia - oceny innych są ukryte do odkrycia.</p>' : ''}
+    <div class="lsntb" style="--n:${users.length}"><div class="lsntr lsnth"><span></span><span></span>${users.map(u => `<span title="${esc(pname(u))}">${avatar(u, 26)}<small>${hid && u !== S.user.id ? '?' : done(u)}/${T.tracks.length}</small></span>`).join('')}</div>
+    ${T.tracks.map(t => `<div class="lsntr"><i>${t.position}</i><b>${esc(t.title || '')}</b>${users.map(u => `<span>${cell(u, t)}</span>`).join('')}</div>`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lsnq]'); if(b){ e.preventDefault(); openListenTracks(+b.dataset.lsnq, b.dataset.u.split(',').filter(Boolean)); } });
 const LISTEN_MS = 20 * 60 * 1000; // ostatnia oceniona piosenka max 20 min temu
 S.listening = new Map();
 async function refreshListening(){
@@ -1730,8 +1776,9 @@ function fillListening(again){
   document.querySelectorAll('[data-listen-home]').forEach(el => {
     el.innerHTML = now.length ? `<section class="card lsnhome"><div class="shead"><h2><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Teraz słuchają</h2></div>
       ${[...now.reduce((m, x) => { const g = m.get(x.o.album_id) || []; g.push(x); return m.set(x.o.album_id, g); }, new Map()).values()].map(g => { const a = S.albums.get(g[0].o.album_id), at = g[0].o.at;
-        return `<a class="lsnrow" href="#/album/${a.id}">${coverHtml(a, 'c48')}<span class="lsnt"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span>
-          <small>${g.map(({u}) => `${avatar(u, 20)}<b>${u === S.user.id ? 'Ty' : esc(pname(u))}</b>`).join('')}</small></span></a>`; }).join('')}</section>` : ''; });
+        return `<div class="lsnwrap"><a class="lsnrow" href="#/album/${a.id}">${coverHtml(a, 'c48')}<span class="lsnt"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span>
+          <small>${g.map(({u}) => `${avatar(u, 20)}<b>${u === S.user.id ? 'Ty' : esc(pname(u))}</b>`).join('')}</small></span></a>
+          <button type="button" class="score lsnq" data-lsnq="${a.id}" data-u="${g.map(x => x.u).join(',')}" title="Oceny piosenek" aria-label="Oceny piosenek">?</button></div>`; }).join('')}</section>` : ''; });
   document.querySelectorAll('[data-listen-album]').forEach(el => { const id = +el.dataset.listenAlbum;
     const who = [...S.listening.keys()].filter(u => { const o = listenOf(u); return o && o.album_id === id; });
     el.innerHTML = who.length ? `<div class="lsnalb"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>${who.map(u => `<a href="#/osoba/${u}">${avatar(u, 22)}<b>${u === S.user.id ? 'Ty' : esc(pname(u))}</b></a>`).join('')}<span>${who.includes(S.user.id) ? (who.length > 1 ? 'słuchacie' : 'słuchasz') : who.length > 1 ? 'słuchają' : 'słucha'} teraz tego albumu</span></div>` : ''; });
@@ -4584,6 +4631,8 @@ function countryAgg(R){
     for(const c of cs){ const x = m.get(c) || {cc:c, albums:0, sum:0, n:0}; x.albums++; x.sum += o.sum; x.n += o.n; m.set(c, x); } }
   return {list:[...m.values()].map(x => ({...x, avg:x.sum / x.n})).sort((a, b) => b.albums - a.albums || b.avg - a.avg), noC};
 }
+// ciemny motyw: więcej = jaśniej, jasny motyw: więcej = ciemniej (kolor akcentu na tle)
+const isDarkTheme = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
 const mapFill = t => `color-mix(in srgb, var(--accent) ${Math.round(18 + 82 * t)}%, var(--soft))`;
 async function drawWorldMap(box, agg, kindAlbums){
   let W; try { W = await loadWorld(); } catch(e){ if(box.isConnected) box.innerHTML = '<div class="muted small">Nie udało się wczytać mapy - sprawdź internet i odśwież. Lista krajów jest niżej.</div>'; return; }
@@ -4655,7 +4704,7 @@ function statsOverview(tabs){
             return `<a class="hitem" href="#/album/${a.id}">${coverHtml(a, 'c40')}<span class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year ? ' · ' + a.year : ''}</span></span>
               <span class="r2">${who === 'all' ? `<span title="${esc(pname(r.user_id))}">${avatar(r.user_id, 24)}</span>` : ''}${selB.lock ? lockBadge('sm', a.id) : badge(r.score, 'sm')}</span></a>`; }).join('')}</div></div>`
         : (R.length ? '<p class="note">Kliknij pasek, żeby zobaczyć albumy z danego przedziału.</p>' : '')}</section>
-      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliśmy' : 'które ocenił ' + esc(pname(who))}. Im ciemniej, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
+      ${CA ? `<section class="card wcard"><h2>Mapa wykonawców</h2><p class="small muted" style="margin:-4px 0 10px">Skąd pochodzą wykonawcy ${T.kind === 'singles' ? 'singli' : 'albumów'}, ${who === 'all' ? 'które oceniliśmy' : 'które ocenił ' + esc(pname(who))}. ${isDarkTheme() ? 'Im jaśniej' : 'Im ciemniej'}, tym więcej ${T.kind === 'singles' ? 'singli' : 'albumów'}.</p>
         <div class="wbody"><div id="wmapBox"><div class="wmap wload"></div></div>
         <div class="wside">${CA.list.length ? `<div class="wlist">${CA.list.slice(0, S.st.mapAll ? 99 : 8).map((x, i) => `<a class="mcrow" href="#/ranking" data-mgo="${x.cc}"><span class="n">${i + 1}</span><span class="mcn">${flagHtml(x.cc)}<b>${esc(ccName(x.cc))}</b></span><small>${x.albums} ${pl(x.albums, 'album', 'albumy', 'albumów')}</small>${badge(x.avg, 'sm')}</a>`).join('')}</div>
           ${CA.list.length > 8 ? `<button type="button" class="linkbtn" id="wmore">${S.st.mapAll ? 'Mniej ▴' : `Wszystkie kraje (${CA.list.length}) ▾`}</button>` : ''}` : '<div class="empty">Brak albumów z uzupełnionym krajem.</div>'}</div></div>
@@ -5736,29 +5785,61 @@ async function viewAwards(arg){
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>
       <div class="awg">${AW_CATS.map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = false;
         const oth = [...new Map(others.filter(x => x.cat === c.k && !my.some(y => y.item === x.item)).map(x => [x.item, x])).values()];
-        return `<section class="card awc" data-c="${c.k}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
+        return `<section class="card awc" data-c="${c.k}"><div class="awh" data-br="${c.k}" role="button" tabindex="0" title="Pokaż wszystkie"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
             <span class="awn ${my.length ? 'full' : ''}" title="Twoje propozycje">${my.length}</span></div>
           ${my.length ? `<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
-          ${full ? '' : `<div class="awadd"><input type="search" placeholder="${c.kind === 'artist' ? 'Wpisz wykonawcę…' : c.kind === 'track' ? 'Wpisz tytuł piosenki…' : c.kind === 'comment' ? 'Szukaj w opiniach…' : 'Wpisz płytę…'}" autocomplete="off"><div class="awsug"></div></div>`}
+          ${full ? '' : `<div class="awadd"><input type="search" placeholder="${c.kind === 'artist' ? 'Wpisz wykonawcę…' : c.kind === 'track' ? 'Wpisz tytuł piosenki…' : c.kind === 'comment' ? 'Szukaj w opiniach…' : 'Wpisz płytę…'}" autocomplete="off"><div class="awsug"></div></div>
+          <button type="button" class="awbr" data-br="${c.k}">${c.cover || c.kind === 'album' ? 'Przeglądaj wszystkie płyty' : c.kind === 'track' ? 'Przeglądaj wszystkie piosenki' : c.kind === 'artist' ? 'Przeglądaj wszystkich wykonawców' : 'Przeglądaj wszystkie opinie'} (${P.length})</button>`}
           ${oth.length ? `<div class="awo"><small>Propozycje innych${full ? '' : ' - kliknij, żeby dołączyć'}</small><div class="awl">${oth.map(x => { const it = awItem(c, x.item, x.label, P);
               return full ? awChip(c, it) : `<button type="button" class="awj" data-add="${esc(x.item)}" data-label="${esc(x.label || '')}">${awChip(c, it, '<span class="awplus">+</span>')}</button>`; }).join('')}</div></div>` : ''}
         </section>`; }).join('')}</div>`;
     bind();
   };
-  const add = async (c, id, label) => {
+  const add = async (c, id, label, quiet) => {
     if(mine.some(x => x.cat === c.k && x.item === id)) return;
     const row = {year:Y, user_id:S.user.id, cat:c.k, item:id, label};
     const { error } = await sb.from('award_props').insert(row);
     if(error) return toast(errMsg(error), true);
-    mine.push(row); if(!others.some(x => x.cat === c.k && x.item === id)) others.push({cat:c.k, item:id, label}); W.open = c.k; draw();
+    mine.push(row); if(!others.some(x => x.cat === c.k && x.item === id)) others.push({cat:c.k, item:id, label}); if(!quiet) W.open = c.k; draw(); return true;
   };
-  const del = async (c, id) => {
+  const del = async (c, id, quiet) => {
     const { error } = await sb.from('award_props').delete().eq('year', Y).eq('user_id', S.user.id).eq('cat', c.k).eq('item', id);
     if(error) return toast(errMsg(error), true);
-    mine.splice(mine.findIndex(x => x.cat === c.k && x.item === id), 1); W.open = c.k; draw();
+    mine.splice(mine.findIndex(x => x.cat === c.k && x.item === id), 1); if(!quiet) W.open = c.k; draw(); return true;
+  };
+  // pełna lista kandydatów kategorii (duże okładki, piosenki pogrupowane po płytach) - klik dodaje albo usuwa propozycję
+  const browse = c => {
+    const P = awPool(c).slice().sort((x, y) => c.kind === 'track' ? (x.a.artist + x.a.title).localeCompare(y.a.artist + y.a.title, 'pl') || x.id.localeCompare(y.id, 'pl', {numeric:true})
+      : c.kind === 'comment' ? 0 : (x.label + (x.sub || '')).localeCompare(y.label + (y.sub || ''), 'pl'));
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal awbm" role="dialog" aria-modal="true" aria-label="${esc(c.n)}"><div class="awbh"><span class="awi" aria-hidden="true">${c.ic}</span><div><b>${c.n}</b><small></small></div>
+      <button type="button" class="lsnmx" aria-label="Zamknij">✕</button></div>
+      <input type="search" class="awbs" placeholder="Filtruj…" autocomplete="off"><div class="awbl"></div></div>`;
+    document.body.appendChild(bg);
+    const k = e => { if(e.key === 'Escape') close(); };
+    const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
+    document.addEventListener('keydown', k); bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('.lsnmx').onclick = close;
+    const L = bg.querySelector('.awbl'), F = bg.querySelector('.awbs'), cnt = bg.querySelector('.awbh small');
+    const on = id => mine.some(x => x.cat === c.k && x.item === id);
+    const it = x => { const sel = on(x.id) ? ' on' : '';
+      if(c.kind === 'album') return `<button type="button" class="awbi${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c260')}<b>${esc(x.label)}</b><small>${esc(x.sub)}</small><span class="awok">✓</span></button>`;
+      if(c.kind === 'track') return `<button type="button" class="awbt${sel}" data-id="${esc(x.id)}"><i>${x.id.split('_').pop()}</i><b>${esc(x.label)}</b><span class="awok">✓</span></button>`;
+      if(c.kind === 'artist') return `<button type="button" class="awba${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c40')}<b>${esc(x.label)}</b><span class="awok">✓</span></button>`;
+      return `<button type="button" class="awbc${sel}" data-id="${esc(x.id)}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small><span class="awok">✓</span></button>`; };
+    const paint = () => { const t = awN(F.value), V = t ? P.filter(x => awN(x.q).includes(t)) : P;
+      cnt.textContent = `Wybrane: ${mine.filter(x => x.cat === c.k).length} · ${V.length} ${pl(V.length, 'pozycja', 'pozycje', 'pozycji')}`;
+      if(!V.length){ L.innerHTML = '<div class="empty">Nic nie znaleziono.</div>'; return; }
+      if(c.kind === 'track'){ const g = new Map(); for(const x of V){ const a = x.a; (g.get(a.id) || g.set(a.id, []).get(a.id)).push(x); }
+        L.innerHTML = [...g.values()].map(G => `<div class="awbg"><div class="awbgh">${coverHtml(G[0].a, 'c48')}<div><b>${esc(G[0].a.title)}</b><small>${esc(G[0].a.artist)}</small></div></div>${G.map(it).join('')}</div>`).join(''); }
+      else L.innerHTML = `<div class="${c.kind === 'album' ? 'awbgrid' : 'awblist'}">${V.map(it).join('')}</div>`;
+      L.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const x = P.find(y => y.id === b.dataset.id); b.disabled = true;
+        const ok = on(x.id) ? await del(c, x.id, true) : await add(c, x.id, x.sub ? x.label + ' – ' + x.sub : x.label, true);
+        b.disabled = false; if(ok){ b.classList.toggle('on', on(x.id)); cnt.textContent = cnt.textContent.replace(/Wybrane: \d+/, 'Wybrane: ' + mine.filter(y => y.cat === c.k).length); } }); };
+    F.oninput = paint; paint(); if(matchMedia('(hover:hover)').matches) F.focus();
   };
   const bind = () => app.querySelectorAll('.awc').forEach(card => {
     const c = AW_CATS.find(x => x.k === card.dataset.c), P = awPool(c);
+    card.querySelectorAll('[data-br]').forEach(b => { b.onclick = () => browse(c); b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); browse(c); } }; });
     card.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(c, b.dataset.del));
     card.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(c, b.dataset.add, b.dataset.label));
     const I = card.querySelector('input'), G = card.querySelector('.awsug'); if(!I) return;
@@ -6462,7 +6543,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '15.12 · v261'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '18.12 · v262'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
