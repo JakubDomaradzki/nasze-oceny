@@ -1459,6 +1459,11 @@ a.ps-row[href]:hover{background:var(--soft)}
 @media (max-width:560px){.sph .spc{width:110px;height:110px}}
 .spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 .spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
+.awmy{flex:none}.awbi .awmy{position:absolute;top:12px;left:12px}.awbi .awmy .score{box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.awbt.fl .cover{flex:none}.awtt{display:grid;flex:1;min-width:0}.awtt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awtt small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.awbsec{font-weight:800;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.awpf{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex:none}.awpf button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--text)}
+.awpf button small{color:var(--muted)}.awpf button.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff}.awpf button.on small{color:rgba(255,255,255,.8)}
 .awh[data-br]{cursor:pointer;border-radius:12px;margin:-4px;padding:4px}.awh[data-br]:hover h2{text-decoration:underline}
 .awbr{justify-self:start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--text)}.awbr:hover{border-color:#8b5cf6}
 .awbm{width:min(980px,100%);height:min(860px,calc(100dvh - 32px))}.awbh{display:flex;align-items:center;gap:12px}.awbh>div{display:grid;flex:1;min-width:0}.awbh b{font-size:18px}.awbh small{color:var(--muted);font-size:13px}
@@ -5734,12 +5739,12 @@ const AW_CATS = [
   {k:'artist_m', ic:'🎤', n:'Artysta roku', kind:'artist'},
   {k:'artist_f', ic:'🎙️', n:'Artystka roku', kind:'artist'},
   {k:'band', ic:'🎸', n:'Zespół roku', kind:'artist'},
-  {k:'debut', ic:'🌱', n:'Debiut roku', kind:'album', d:'Pierwsza płyta wykonawcy'},
+  {k:'debut', ic:'🌱', n:'Debiut roku', kind:'album', debut:true, d:'Pierwsza płyta wykonawcy'},
   {k:'pl', ic:'🇵🇱', n:'Polski album roku', kind:'album', pl:true},
   {k:'cover', ic:'🖼️', n:'Okładka roku', kind:'album', cover:true},
   {k:'video', ic:'🎬', n:'Teledysk roku', kind:'track', d:'Wybierz piosenkę'},
-  {k:'worst', ic:'💀', n:'Najgorszy album roku', kind:'album'},
-  {k:'disap', ic:'😞', n:'Rozczarowanie roku', kind:'album', d:'Płyta, po której spodziewaliśmy się więcej'},
+  {k:'worst', ic:'💀', n:'Najgorszy album roku', kind:'album', asc:true},
+  {k:'disap', ic:'😞', n:'Rozczarowanie roku', kind:'album', asc:true, d:'Płyta, po której spodziewaliśmy się więcej'},
   {k:'surp', ic:'😲', n:'Zaskoczenie roku', kind:'album', d:'Nic nie oczekiwaliśmy, a siadło'},
   {k:'guilty', ic:'🙈', n:'Guilty pleasure roku', kind:'album', d:'Trochę wstyd, ale słuchamy'},
   {k:'title', ic:'🔤', n:'Tytuł roku', kind:'album', d:'Najlepsza nazwa płyty'},
@@ -5748,22 +5753,38 @@ const AW_CATS = [
 ];
 const awN = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^\p{L}\p{N}]+/gu, '');
 // kandydaci dla kategorii: {id, label, sub, a (album do okładki), q (tekst do szukania)}
+// kandydaci dla kategorii: {id, label, sub, a (album do okładki), q (tekst do szukania), my (moja ocena), u (autor opinii)}
+// kolejność: najpierw to, co oceniłem (od najwyższej oceny; najgorszy album i rozczarowanie - od najniższej), potem reszta alfabetycznie
 function awPool(c){
-  const Y = WRAP_YEAR, alb = [...S.albums.values()].filter(a => a.year === Y && !isSingle(a));
+  const Y = WRAP_YEAR, uid = S.user.id, all = [...S.albums.values()], alb = all.filter(a => a.year === Y && !isSingle(a));
+  const myA = new Map((S.byUser.get(uid) || []).filter(r => r.score != null).map(r => [r.album_id, r.score]));
+  let L = [];
   if(c.kind === 'album'){
-    let L = alb; if(c.pl){ const P = L.filter(a => artistParts(a.artist).some(p => countryOf(p) === 'PL')); if(P.length) L = P; }
-    return L.map(a => ({id:'a' + a.id, label:a.title, sub:a.artist, a, q:a.title + ' ' + a.artist}));
+    let A = alb; if(c.pl){ const P = A.filter(a => artistParts(a.artist).some(p => countryOf(p) === 'PL')); if(P.length) A = P; }
+    if(c.debut){ // bez wykonawców, którzy mają w bazie LP z wcześniejszych lat
+      const old = new Set(); for(const a of all) if(a.year && a.year < Y && !isSingle(a) && a.type !== 'EP') for(const p of artistParts(a.artist)) old.add(simp(p));
+      A = A.filter(a => !artistParts(a.artist).some(p => old.has(simp(p)))); }
+    L = A.map(a => ({id:'a' + a.id, label:a.title, sub:a.artist, a, q:a.title + ' ' + a.artist, my:myA.get(a.id)}));
   }
-  if(c.kind === 'artist'){ const m = new Map();
-    for(const a of [...S.albums.values()].filter(a => a.year === Y)) for(const p of artistParts(a.artist)){ const k = simp(p); if(k && !m.has(k)) m.set(k, {id:'r' + k, label:p, a, q:p}); }
-    return [...m.values()]; }
-  if(c.kind === 'track'){ const ids = new Set(alb.map(a => a.id));
-    return ((S.allTr && S.allTr.tracks) || []).filter(t => ids.has(Number(t.album_id))).map(t => { const a = S.albums.get(Number(t.album_id));
-      return {id:'t' + t.album_id + '_' + t.position, label:t.title, sub:a.artist, a, q:t.title + ' ' + a.artist}; }); }
-  if(c.kind === 'comment') return S.ratings.filter(r => (r.comment || '').trim().length >= 3 && !isHidden(r) && S.albums.has(r.album_id)
+  else if(c.kind === 'artist'){ const m = new Map();
+    for(const a of all.filter(a => a.year === Y)) for(const p of artistParts(a.artist)){ const k = simp(p); if(!k) continue;
+      const o = m.get(k) || m.set(k, {id:'r' + k, label:p, a, q:p, s:[]}).get(k); if(myA.has(a.id)) o.s.push(myA.get(a.id)); }
+    L = [...m.values()].map(o => ({...o, my:o.s.length ? Math.round(o.s.reduce((x, y) => x + y, 0) / o.s.length) : undefined})); }
+  else if(c.kind === 'track'){ // piosenki z albumów/EP z 2026 + single z 2026
+    const T = (S.allTr && S.allTr.tracks) || [], R = (S.allTr && S.allTr.ratings) || [];
+    const myT = new Map(R.filter(r => r.user_id === uid && r.score != null).map(r => [Number(r.album_id) + '_' + r.position, r.score]));
+    const ids = new Set(alb.map(a => a.id)), sing = all.filter(a => a.year === Y && isSingle(a)), sid = new Set(sing.map(a => a.id)), withT = new Set();
+    for(const t of T){ const aid = Number(t.album_id); if(!ids.has(aid) && !sid.has(aid)) continue; const a = S.albums.get(aid), k = aid + '_' + t.position; if(sid.has(aid)) withT.add(aid);
+      L.push({id:'t' + k, label:t.title, sub:a.artist, a, q:t.title + ' ' + a.artist, my:myT.has(k) ? myT.get(k) : sid.has(aid) ? myA.get(aid) : undefined}); }
+    for(const a of sing) if(!withT.has(a.id)) L.push({id:'t' + a.id + '_1', label:a.title, sub:a.artist, a, q:a.title + ' ' + a.artist, my:myA.get(a.id)});
+  }
+  else if(c.kind === 'comment') return S.ratings.filter(r => (r.comment || '').trim().length >= 3 && !isHidden(r) && S.albums.has(r.album_id)
       && (S.albums.get(r.album_id).year === Y || String(r.updated_at || r.created_at || '').startsWith(String(Y))))
-    .map(r => { const a = S.albums.get(r.album_id); return {id:'c' + r.album_id + '_' + r.user_id, label:'„' + r.comment.trim() + '”', sub:pname(r.user_id) + ' o „' + a.title + '”', a, q:r.comment + ' ' + pname(r.user_id) + ' ' + a.title}; });
-  return [];
+    .map(r => { const a = S.albums.get(r.album_id); return {id:'c' + r.album_id + '_' + r.user_id, u:r.user_id, label:'„' + r.comment.trim() + '”', sub:pname(r.user_id) + ' o „' + a.title + '”', a, q:r.comment + ' ' + pname(r.user_id) + ' ' + a.title}; })
+    .sort((x, y) => pname(x.u).localeCompare(pname(y.u), 'pl') || x.a.title.localeCompare(y.a.title, 'pl'));
+  const rated = L.filter(x => x.my != null).sort((x, y) => c.asc ? x.my - y.my : y.my - x.my);
+  const rest = L.filter(x => x.my == null).sort((x, y) => (x.label + (x.sub || '')).localeCompare(y.label + (y.sub || ''), 'pl'));
+  return [...rated, ...rest];
 }
 // etykieta pozycji: z bazy danych aplikacji, a jak nie ma (np. własny teledysk) - z zapisanej etykiety
 const awItem = (c, id, label, pool) => (pool || awPool(c)).find(x => x.id === id) || {id, label:label || id, sub:''};
@@ -5814,33 +5835,38 @@ async function viewAwards(arg){
   // pełna lista kandydatów kategorii (duże okładki, piosenki pogrupowane po płytach) - klik dodaje albo usuwa propozycję
   const browse = c => {
     if(!awOpen()) return toast('Zgłaszanie nominacji jest już zamknięte', true);
-    const P = awPool(c).slice().sort((x, y) => c.kind === 'track' ? (x.a.artist + x.a.title).localeCompare(y.a.artist + y.a.title, 'pl') || x.id.localeCompare(y.id, 'pl', {numeric:true})
-      : c.kind === 'comment' ? 0 : (x.label + (x.sub || '')).localeCompare(y.label + (y.sub || ''), 'pl'));
+    const P = awPool(c); let pf = ''; // pf - filtr osoby (opinie)
     const bg = document.createElement('div'); bg.className = 'modal-bg';
     bg.innerHTML = `<div class="modal awbm" role="dialog" aria-modal="true" aria-label="${esc(c.n)}"><div class="awbh"><span class="awi" aria-hidden="true">${c.ic}</span><div><b>${c.n}</b><small></small></div>
       <button type="button" class="lsnmx" aria-label="Zamknij">✕</button></div>
-      <input type="search" class="awbs" placeholder="Filtruj…" autocomplete="off"><div class="awbl"></div></div>`;
+      <input type="search" class="awbs" placeholder="Filtruj…" autocomplete="off">${c.kind === 'comment' ? `<div class="awpf"><button type="button" class="on" data-pf="">Wszyscy</button>${[...new Set(P.map(x => x.u))].sort((x, y) => pname(x).localeCompare(pname(y), 'pl')).map(u => `<button type="button" data-pf="${esc(u)}">${avatar(u, 20)}${esc(pname(u))} <small>${P.filter(x => x.u === u).length}</small></button>`).join('')}</div>` : ''}<div class="awbl"></div></div>`;
     document.body.appendChild(bg);
     const k = e => { if(e.key === 'Escape') close(); };
     const close = () => { bg.remove(); document.removeEventListener('keydown', k); };
     document.addEventListener('keydown', k); bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('.lsnmx').onclick = close;
     const L = bg.querySelector('.awbl'), F = bg.querySelector('.awbs'), cnt = bg.querySelector('.awbh small');
     const on = id => mine.some(x => x.cat === c.k && x.item === id);
-    const it = x => { const sel = on(x.id) ? ' on' : '';
-      if(c.kind === 'album') return `<button type="button" class="awbi${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c260')}<b>${esc(x.label)}</b><small>${esc(x.sub)}</small><span class="awok">✓</span></button>`;
-      if(c.kind === 'track') return `<button type="button" class="awbt${sel}" data-id="${esc(x.id)}"><i>${x.id.split('_').pop()}</i><b>${esc(x.label)}</b><span class="awok">✓</span></button>`;
-      if(c.kind === 'artist') return `<button type="button" class="awba${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c40')}<b>${esc(x.label)}</b><span class="awok">✓</span></button>`;
+    const my = x => x.my != null ? `<span class="awmy" title="Twoja ocena">${badge(x.my)}</span>` : '';
+    const it = (x, flat) => { const sel = on(x.id) ? ' on' : '';
+      if(c.kind === 'album') return `<button type="button" class="awbi${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c260')}${my(x)}<b>${esc(x.label)}</b><small>${esc(x.sub)}</small><span class="awok">✓</span></button>`;
+      if(c.kind === 'track') return flat ? `<button type="button" class="awbt fl${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c40')}<span class="awtt"><b>${esc(x.label)}</b><small>${esc(x.a.artist)} · ${esc(x.a.title)}</small></span>${my(x)}<span class="awok">✓</span></button>`
+        : `<button type="button" class="awbt${sel}" data-id="${esc(x.id)}"><i>${x.id.split('_').pop()}</i><b>${esc(x.label)}</b>${my(x)}<span class="awok">✓</span></button>`;
+      if(c.kind === 'artist') return `<button type="button" class="awba${sel}" data-id="${esc(x.id)}">${coverHtml(x.a, 'c40')}<b>${esc(x.label)}</b>${my(x)}<span class="awok">✓</span></button>`;
       return `<button type="button" class="awbc${sel}" data-id="${esc(x.id)}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small><span class="awok">✓</span></button>`; };
-    const paint = () => { const t = awN(F.value), V = t ? P.filter(x => awN(x.q).includes(t)) : P;
+    const paint = () => { const t = awN(F.value), V = P.filter(x => (!t || awN(x.q).includes(t)) && (!pf || x.u === pf));
       cnt.textContent = `Wybrane: ${mine.filter(x => x.cat === c.k).length} · ${V.length} ${pl(V.length, 'pozycja', 'pozycje', 'pozycji')}`;
       if(!V.length){ L.innerHTML = '<div class="empty">Nic nie znaleziono.</div>'; return; }
-      if(c.kind === 'track'){ const g = new Map(); for(const x of V){ const a = x.a; (g.get(a.id) || g.set(a.id, []).get(a.id)).push(x); }
-        L.innerHTML = [...g.values()].map(G => `<div class="awbg"><div class="awbgh">${coverHtml(G[0].a, 'c48')}<div><b>${esc(G[0].a.title)}</b><small>${esc(G[0].a.artist)}</small></div></div>${G.map(it).join('')}</div>`).join(''); }
-      else L.innerHTML = `<div class="${c.kind === 'album' ? 'awbgrid' : 'awblist'}">${V.map(it).join('')}</div>`;
+      if(c.kind === 'track'){ const Rt = V.filter(x => x.my != null), g = new Map();
+        for(const x of V.filter(x => x.my == null).sort((x, y) => (x.a.artist + x.a.title).localeCompare(y.a.artist + y.a.title, 'pl') || x.id.localeCompare(y.id, 'pl', {numeric:true}))){ const a = x.a; (g.get(a.id) || g.set(a.id, []).get(a.id)).push(x); }
+        L.innerHTML = (Rt.length ? `<div class="awbg"><div class="awbsec">Ocenione przez Ciebie</div>${Rt.map(x => it(x, true)).join('')}</div>${g.size ? '<div class="awbsec">Pozostałe</div>' : ''}` : '')
+          + [...g.values()].map(G => `<div class="awbg"><div class="awbgh">${coverHtml(G[0].a, 'c48')}<div><b>${esc(G[0].a.title)}</b><small>${esc(G[0].a.artist)}</small></div></div>${G.map(x => it(x)).join('')}</div>`).join(''); }
+      else L.innerHTML = `<div class="${c.kind === 'album' ? 'awbgrid' : 'awblist'}">${V.map(x => it(x)).join('')}</div>`;
       L.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const x = P.find(y => y.id === b.dataset.id); b.disabled = true;
         const ok = on(x.id) ? await del(c, x.id, true) : await add(c, x.id, x.sub ? x.label + ' – ' + x.sub : x.label, true);
         b.disabled = false; if(ok){ b.classList.toggle('on', on(x.id)); cnt.textContent = cnt.textContent.replace(/Wybrane: \d+/, 'Wybrane: ' + mine.filter(y => y.cat === c.k).length); } }); };
-    F.oninput = paint; paint(); if(matchMedia('(hover:hover)').matches) F.focus();
+    F.oninput = paint;
+    bg.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { pf = b.dataset.pf; bg.querySelectorAll('[data-pf]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+    paint(); if(matchMedia('(hover:hover)').matches) F.focus();
   };
   const bind = () => app.querySelectorAll('.awc').forEach(card => {
     const c = AW_CATS.find(x => x.k === card.dataset.c), P = awPool(c);
@@ -6547,7 +6573,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '18.12 · v265'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '19.12 · v266'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
