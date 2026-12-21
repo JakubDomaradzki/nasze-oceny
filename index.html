@@ -1459,6 +1459,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 @media (max-width:560px){.sph .spc{width:110px;height:110px}}
 .spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 .spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
+.aotw-bonus{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}.aotw-bh{font-weight:800;font-size:15px;margin-bottom:10px;color:#c0392b}
 .awmy{flex:none}.awbi .awmy{position:absolute;top:12px;left:12px}.awbi .awmy .score{box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .awbt.fl .cover{flex:none}.awtt{display:grid;flex:1;min-width:0}.awtt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awtt small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .awbsec{font-weight:800;font-size:13px;color:var(--muted);margin:6px 0 4px}
@@ -1913,7 +1914,7 @@ async function loadData(light){
     // ocena usunięta i dodana od nowa: baza zapisuje to jako nową ocenę (bez starej), ale historia sprzed usunięcia zostaje -
     // traktujemy to jako zmianę z ostatniej wcześniejszej oceny (działa też dla usunięć sprzed tej wersji)
     for(const H of S.hist.values()) for(let k = 1; k < H.length; k++) if(H[k].old == null){ H[k].old = H[k - 1].score; H[k].re = true; } }
-  S.weekly = w.map(x => ({...x, album_id:Number(x.album_id)}));
+  S.weekly = w.map(x => ({...x, album_id:Number(x.album_id), bonus_album_id:x.bonus_album_id == null ? null : Number(x.bonus_album_id)})); // bonus - drugi album tygodnia (update34)
   if(!inc || S.hasRevOpen === undefined) S.hasRevOpen = S.noWeekly ? false : !(await sb.from('weekly_album').select('reveal_open').limit(1)).error; // update17.sql
   S.favs = f.map(x => ({...x, album_id:Number(x.album_id)}));
   S.listen = l.map(x => ({...x, album_id:Number(x.album_id)}));
@@ -2063,19 +2064,21 @@ const curWeekly = () => S.weekly.find(w => w.week_start === aWeek() && S.albums.
 // REVEAL_TEST = true: odkrywanie z animacją widzi na razie tylko admin, reszta ma po staremu (zmień na false, żeby włączyć dla wszystkich)
 const REVEAL_TEST = false;
 const revealOn = () => !REVEAL_TEST || !!me().is_admin;
-function aotwOpen(w){
+// id - który album tygodnia (główny albo bonusowy); domyślnie główny
+function aotwOpen(w, id){
   if(!w) return true; if((w.reveal_open && revealOn()) || (new Date().getDay() === 0 && w.week_start === weekStart())) return true;
-  const raters = new Set((S.byAlbum.get(w.album_id) || []).map(r => r.user_id));
+  const raters = new Set((S.byAlbum.get(id && id === w.bonus_album_id ? id : w.album_id) || []).map(r => r.user_id));
   return S.profiles.size > 0 && [...S.profiles.keys()].every(id => raters.has(id));
 }
 const aotwSeenKey = () => 'oceny_aotw_seen_' + (S.user ? S.user.id : '');
-function aotwSeen(w){ try { return localStorage.getItem(aotwSeenKey()) === w.week_start; } catch(e){ return !!S.aotwSeenMem; } }
-function aotwRevealed(w){
+const aotwIsBonus = (w, id) => !!w && id != null && id === w.bonus_album_id;
+function aotwSeen(w, id){ const b = aotwIsBonus(w, id); try { return localStorage.getItem(aotwSeenKey() + (b ? '_b' : '')) === w.week_start; } catch(e){ return !!(b ? S.aotwSeenMemB : S.aotwSeenMem); } }
+function aotwRevealed(w, id){
   if(!w || w.week_start < aWeek()) return true;
-  return aotwOpen(w) && (!revealOn() || aotwSeen(w));
+  return aotwOpen(w, id) && (!revealOn() || aotwSeen(w, id));
 }
 // oceny albumu tygodnia są ukryte do niedzieli (albo aż wszyscy ocenią) - poza własną
-function aotwHidden(id){ const w = curWeekly(); return !!w && w.album_id === id && !aotwRevealed(w); }
+function aotwHidden(id){ const w = curWeekly(); return !!w && (w.album_id === id || w.bonus_album_id === id) && !aotwRevealed(w, id); }
 // tryb „bez sugerowania”: oceny innych widać dopiero po wystawieniu własnej
 // tryb: 'off' - nic nie ukrywaj, 'songs' - tylko oceny piosenek, 'all' - oceny albumu i piosenek
 function blindMode(){ if(!S.user) return 'off'; if(S.blind === undefined){ let v = 'off'; try { v = localStorage.getItem('oceny_blind_' + S.user.id) || 'off'; } catch(e){}
@@ -2088,7 +2091,7 @@ function hiddenAlbum(id){ return aotwHidden(id) || blindHidden(id); }
 const tracksHidden = id => hiddenAlbum(id);
 // tryb „Piosenki”: w trackliście nie widać średnich piosenek (ani korony), dopóki nie ocenisz albumu - reszta normalnie
 const trackAvgHidden = id => tracksHidden(id) || (blindMode() === 'songs' && !(S.byAlbum.get(id) || []).some(r => r.user_id === S.user.id));
-const hideWhy = id => id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : revealOn() && aotwOpen(curWeekly()) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
+const hideWhy = id => id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : revealOn() && aotwOpen(curWeekly(), id) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
 const isHidden = r => r.user_id !== S.user.id && hiddenAlbum(r.album_id);
 const visRatings = () => S.ratings.filter(r => S.albums.has(r.album_id) && !isHidden(r));
 function visStats(id){
@@ -2096,7 +2099,7 @@ function visStats(id){
   return rs.length ? {n:rs.length, avg:rs.reduce((s, r) => s + r.score, 0) / rs.length, rs} : {n:0, avg:null, rs};
 }
 // średnia grupy w wierszu rankingu - ukryta, jeśli album jest ukryty (album tygodnia do niedzieli / tryb na ślepo)
-const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly()) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
+const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly(), id) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
 const lockBadge = (cls = 'sm', id) => `<span class="score ${cls} lock" title="Ukryte${hideWhy(id)}">🔒</span>`;
 async function setWeekly(albumId){
   const ws = new Date().getDay() === 0 ? nextWeekStart() : weekStart(), cur = S.weekly.find(w => w.week_start === ws); // w niedzielę - na następny tydzień
@@ -2350,7 +2353,8 @@ document.addEventListener('click', e => { const l = e.target.closest('[data-ylin
   S.f = {...S.f, kind:'albums', type:l.dataset.ytype, min:Math.min(Math.max(1, S.profiles.size), +l.dataset.ymin || 1), genre:'', country:''}; });
 // odkrywanie oceny albumu tygodnia: losowe oceny w kolorach, coraz szybciej, na końcu prawdziwa średnia
 function revealAotw(id){
-  const w = curWeekly(), a = S.albums.get(id); if(!w || !a || w.album_id !== id) return;
+  const w = curWeekly(), a = S.albums.get(id); if(!w || !a || (w.album_id !== id && w.bonus_album_id !== id)) return;
+  const bon = aotwIsBonus(w, id);
   const st = stats(id), fin = st.avg == null ? null : st.avg;
   const bg = document.createElement('div'); bg.className = 'rvl-bg';
   bg.innerHTML = `<div class="rvl-box" role="dialog" aria-modal="true" aria-label="Odkrywanie oceny"><div class="rvl-cv">${coverHtml(a, 'c64')}</div>
@@ -2359,7 +2363,7 @@ function revealAotw(id){
     <button type="button" class="btn-p">Zobacz oceny</button></div>`;
   document.body.appendChild(bg);
   const box = bg.querySelector('.rvl-box'), el = bg.querySelector('.rvl-num'), sub = bg.querySelector('.rvl-sub');
-  const finish = () => { try { localStorage.setItem(aotwSeenKey(), w.week_start); } catch(e){ S.aotwSeenMem = true; }
+  const finish = () => { try { localStorage.setItem(aotwSeenKey() + (bon ? '_b' : ''), w.week_start); } catch(e){ if(bon) S.aotwSeenMemB = true; else S.aotwSeenMem = true; }
     const c = col(fin == null ? null : Math.round(fin));
     el.textContent = fin == null ? '-' : avgN(fin); el.style.background = c; el.style.setProperty('--rc', c); el.classList.add('done'); box.classList.add('done');
     // wybuch: pierścień + iskry w kolorze oceny
@@ -3321,7 +3325,7 @@ function viewAlbum(arg){
         <div>
           <div class="avglbl">${isW ? '⭐ Album tygodnia · ' : ''}Średnia grupy</div>
           ${hid ? `<div class="avgsub">Oceny ukryte${hideWhy(id)} · oceniło <b>${all_.n}/${S.profiles.size}</b></div>` : ''}
-          ${hid && aotwHidden(id) && aotwOpen(curWeekly()) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">Odkryj ocenę</button>` : ''}
+          ${hid && aotwHidden(id) && aotwOpen(curWeekly(), id) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">Odkryj ocenę</button>` : ''}
           ${isW && me().is_admin && S.hasRevOpen && !aotwOpen({...curWeekly(), reveal_open:false}) ? `<button type="button" class="rvl-adm ${curWeekly().reveal_open ? 'on' : ''}" data-revopen>${curWeekly().reveal_open ? '🔓 Odkrywanie włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć'}</button>` : ''}
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
           <div class="ranks">${pos >= 0 && !spoilOn(a.year) ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 && !spoilOn(a.year) ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
@@ -6282,8 +6286,7 @@ async function krLoad(force){
   return (S.kr = {days:new Map(d.data.map(x => [x.day, x])), plays:p.data, full:Date.now()});
 }
 function krAlbums(){
-  const cw = curWeekly(), hidW = cw && hiddenAlbum(cw.album_id) ? cw.album_id : null;
-  return [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && a.id !== hidW);
+  return [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !aotwHidden(a.id));
 }
 const krA = a => ({id:'a' + a.id, label:a.artist + ' – ' + a.title, pts:krPts((S.byAlbum.get(a.id) || []).length), n:(S.byAlbum.get(a.id) || []).length});
 // szablony pytań: tekst, parametry i lista poprawnych odpowiedzi z podpowiedzianymi punktami
@@ -6309,8 +6312,7 @@ const KR_TPL = {
 // albumy do własnych pytań: z roku albo ze wszystkich lat (bez singli i ukrytego albumu tygodnia)
 function krBase(year){
   if(year !== 'all') return krAlbums();
-  const cw = curWeekly(), hidW = cw && hiddenAlbum(cw.album_id) ? cw.album_id : null;
-  return [...S.albums.values()].filter(a => !isSingle(a) && a.id !== hidW);
+  return [...S.albums.values()].filter(a => !isSingle(a) && !aotwHidden(a.id));
 }
 function krCustom(p){
   const L = krBase(p.year).filter(a => {
@@ -6573,7 +6575,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '19.12 · v266'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '21.12 · v267'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7086,23 +7088,29 @@ function aotwHtml(){
     return `<a class="arch" href="#/album/${a.id}">${coverHtml(a, 'c40')}<div><span><b>${esc(a.title)}</b></span><span class="muted">${esc(a.artist)} · ${fd(new Date(x.week_start + 'T00:00:00'))}</span></div>${st.n ? badge(st.avg, 'sm') : '<span class="muted">-</span>'}</a>`; }).join('')}</details>` : '';
   const picker = `${pickerHtml('wpick', 'Wybierz album z bazy…')}<div class="btns"><button id="wrand">🎲 Wylosuj album</button>${edit && w ? '<button id="wcancel">Anuluj</button>' : ''}</div>`;
   if(!w || edit) return `<section class="card aotw">${head}${!w ? '<p class="muted small" style="margin-top:0">W tym tygodniu nikt jeszcze nie wybrał albumu. Wybierz coś, czego wszyscy posłuchacie i ocenicie - oceny odsłonią się w niedzielę.</p>' : ''}${picker}${archive}</section>`;
-  const a = S.albums.get(w.album_id), st = visStats(a.id), all = stats(a.id), mine = myRating(a.id);
-  const raters = new Set(all.rs.map(r => r.user_id)), rev = aotwRevealed(w);
   const canEdit = w.picked_by === S.user.id || me().is_admin;
-  const people = [...S.profiles.values()];
+  const b = w.bonus_album_id && S.albums.has(w.bonus_album_id) ? S.albums.get(w.bonus_album_id) : null;
   return `<section class="card aotw">${head}
-    <a href="#/album/${a.id}">${coverHtml(a, 'cfull')}</a>
+    ${aotwBody(w, S.albums.get(w.album_id), canEdit)}
+    ${b ? `<div class="aotw-bonus"><div class="aotw-bh">🎄 Bonus świąteczny</div>${aotwBody(w, b, false)}</div>` : ''}
+    ${archive}</section>`;
+}
+// środek karty albumu tygodnia (główny i bonusowy)
+function aotwBody(w, a, canEdit){
+  const st = visStats(a.id), all = stats(a.id), mine = myRating(a.id);
+  const raters = new Set(all.rs.map(r => r.user_id)), rev = aotwRevealed(w, a.id);
+  const people = [...S.profiles.values()];
+  return `    <a href="#/album/${a.id}">${coverHtml(a, 'cfull')}</a>
     <div class="aotw-t"><a href="#/album/${a.id}"><b>${esc(a.title)}</b></a><span>${artistLinks(a.artist)}</span>
       <small>${a.year || ''}${a.year ? ' · ' : ''}${esc(a.type || '')}</small></div>
     ${rev ? `<div class="btns">${st.n ? badge(st.avg, 'big') + `<span class="muted small">średnia grupy · ${ocen(st.n)}</span>` : '<span class="muted small">Nikt nie ocenił.</span>'}</div>
       <div class="rv">${[...st.rs].sort((x, y) => y.score - x.score).map(r => `<div>${avatar(r.user_id, 24)}${esc(pname(r.user_id))}<b>${badge(r.score, 'sm')}</b></div>`).join('')}</div>`
-    : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${revealOn() && aotwOpen(w) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
-      ${revealOn() && aotwOpen(w) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">Odkryj ocenę</button>` : ''}
+    : `<div class="muted small">Oceniło <b>${raters.size}/${people.length}</b> · ${revealOn() && aotwOpen(w, a.id) ? 'oceny można już odkryć' : 'oceny odsłonią się w niedzielę albo gdy wszyscy ocenią'}</div>
+      ${revealOn() && aotwOpen(w, a.id) ? `<button type="button" class="btn-p rvl-go" data-reveal="${a.id}">Odkryj ocenę</button>` : ''}
       <div class="avs">${people.map(p => `<span class="av ${raters.has(p.id) ? '' : 'off'}" title="${esc(p.display_name || p.username)}${raters.has(p.id) ? ' ✓' : ''}" style="width:30px;height:30px;padding:0;background:none">${avatar(p.id, 30)}</span>`).join('')}</div>`}
     <div class="btns" style="margin-top:6px">${mine ? `<span class="small">Twoja ocena: <b>${num(mine.score)}</b></span><a href="#/album/${a.id}"><button>Zmień</button></a>` : `<a href="#/album/${a.id}"><button class="btn-p">Oceń</button></a>`}
       <a class="lk" href="https://open.spotify.com/search/${encodeURIComponent(a.artist + ' ' + a.title)}" target="_blank" rel="noopener"><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1db954"/><path d="M8 6.2v7.6l6-3.8z" fill="#000"/></svg>Spotify</a>
-      ${canEdit ? '<button id="wedit" title="Zmień album tygodnia">✎</button>' : ''}</div>
-    ${archive}</section>`;
+      ${canEdit ? '<button id="wedit" title="Zmień album tygodnia">✎</button>' : ''}</div>`;
 }
 function bindAotw(){
   const H = S.home;
