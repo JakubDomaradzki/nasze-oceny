@@ -1460,6 +1460,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .spov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 .spov .splk{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:22px}.spov b{font-size:18px;font-weight:800}
 .aotw-bonus{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}.aotw-bh{font-weight:800;font-size:15px;margin-bottom:10px;color:#c0392b}
+.krlockc{text-align:center;padding:32px 20px;display:grid;gap:8px;justify-items:center}.krlocki{font-size:44px}.krlockc h2{margin:0;max-width:520px}
 .awmy{flex:none}.awbi .awmy{position:absolute;top:12px;left:12px}.awbi .awmy .score{box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .awbt.fl .cover{flex:none}.awtt{display:grid;flex:1;min-width:0}.awtt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awtt small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .awbsec{font-weight:800;font-size:13px;color:var(--muted);margin:6px 0 4px}
@@ -1730,7 +1731,7 @@ function avatar(id, size = 36){
 /* ---------- „teraz słucha” = ktoś właśnie ocenia piosenki z albumu ---------- */
 // okienko: lista piosenek albumu i oceny tych, którzy go teraz słuchają (nieocenione = szara pastylka „?”)
 async function openListenTracks(aid, users){
-  const a = S.albums.get(aid); if(!a) return;
+  const a = S.albums.get(aid); if(!a) return; if(krAlbumLocked(aid)) return toast('Ten album jest ukryty do czasu, aż zagrasz w dzisiejszego Krilliona', true);
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal lsnm" role="dialog" aria-modal="true" aria-label="Oceny piosenek"><div class="lsnmh">${coverHtml(a, 'c48')}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
     <button type="button" class="lsnmx" aria-label="Zamknij">✕</button></div><div class="lsnmb"><div class="empty">Wczytuję piosenki…</div></div></div>`;
@@ -1922,6 +1923,7 @@ async function loadData(light){
   S.missing = missing;
   S.profiles = new Map(p.map(x => [x.id, x]));
   S.albums = new Map(a.map(x => [Number(x.id), {...x, id:Number(x.id)}]));
+  try { await krLockLoad(); } catch(e){ S.krLock = null; } // blokada podglądu odpowiedzi z dzisiejszego Krilliona (update35)
   S.hasRel = a.length > 0 && 'release_date' in a[0]; // update9.sql uruchomiony
   S.hasGenre = a.length > 0 && 'genre' in a[0]; // update11.sql uruchomiony
   S.ratings = r.map(x => ({...x, album_id:Number(x.album_id), score:Number(x.score)}));
@@ -2086,12 +2088,27 @@ function blindMode(){ if(!S.user) return 'off'; if(S.blind === undefined){ let v
 const blindOn = () => blindMode() === 'all';
 function setBlind(v){ S.blind = v; try { localStorage.setItem('oceny_blind_' + S.user.id, v); } catch(e){} }
 const blindHidden = id => blindOn() && !(S.byAlbum.get(id) || []).some(r => r.user_id === S.user.id);
-function hiddenAlbum(id){ return aotwHidden(id) || blindHidden(id); }
+function hiddenAlbum(id){ return aotwHidden(id) || blindHidden(id) || krHidden(id); }
+// ---- Krillion: dopóki nie zagrasz w dzisiejszego, nie da się podejrzeć odpowiedzi (krill_days.lock, update35) ----
+// lock = {albums:[id], countries:['KR'], rank2026:true} - albumy całkiem ukryte, flagi krajów ukryte, średnie płyt z 2026 ukryte
+async function krLockLoad(){
+  S.krLock = null; if(!S.user || (S.profiles.get(S.user.id) || {}).is_admin) return; // admin układa pytania - bez blokady
+  const day = krDay(), [d, pl_] = await Promise.all([sb.from('krill_days').select('lock,ready,questions').eq('day', day).maybeSingle(),
+    sb.from('krill_plays').select('answers').eq('day', day).eq('user_id', S.user.id).maybeSingle()]);
+  if(d.error || !d.data || d.data.ready === false || !d.data.lock) return;
+  if(pl_.data && (pl_.data.answers || []).length >= (d.data.questions || []).length) return;
+  const L = d.data.lock;
+  S.krLock = {day, albums:new Set((L.albums || []).map(Number)), countries:new Set((L.countries || []).map(c => String(c).toUpperCase())), rank2026:!!L.rank2026};
+}
+const krLockOn = () => S.krLock && S.krLock.day === krDay() ? S.krLock : null;
+const krAlbumLocked = id => { const L = krLockOn(); return !!L && L.albums.has(Number(id)); };
+const krHidden = id => { const L = krLockOn(); if(!L) return false; if(L.albums.has(Number(id))) return true;
+  if(L.rank2026){ const a = S.albums.get(Number(id)); return !!a && a.year === WRAP_YEAR; } return false; };
 // oceny piosenek innych osób (ukryte razem z albumem)
 const tracksHidden = id => hiddenAlbum(id);
 // tryb „Piosenki”: w trackliście nie widać średnich piosenek (ani korony), dopóki nie ocenisz albumu - reszta normalnie
 const trackAvgHidden = id => tracksHidden(id) || (blindMode() === 'songs' && !(S.byAlbum.get(id) || []).some(r => r.user_id === S.user.id));
-const hideWhy = id => id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : revealOn() && aotwOpen(curWeekly(), id) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
+const hideWhy = id => id != null && krHidden(id) && !aotwHidden(id) ? ' do czasu, aż zagrasz w dzisiejszego Krilliona' : id != null && !aotwHidden(id) ? ', dopóki sam nie ocenisz' : revealOn() && aotwOpen(curWeekly(), id) ? ' - kliknij „Odkryj ocenę”' : ' do niedzieli';
 const isHidden = r => r.user_id !== S.user.id && hiddenAlbum(r.album_id);
 const visRatings = () => S.ratings.filter(r => S.albums.has(r.album_id) && !isHidden(r));
 function visStats(id){
@@ -2099,7 +2116,7 @@ function visStats(id){
   return rs.length ? {n:rs.length, avg:rs.reduce((s, r) => s + r.score, 0) / rs.length, rs} : {n:0, avg:null, rs};
 }
 // średnia grupy w wierszu rankingu - ukryta, jeśli album jest ukryty (album tygodnia do niedzieli / tryb na ślepo)
-const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly(), id) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
+const grpTxt = id => { if(hiddenAlbum(id)) return `grupa 🔒<br>${krHidden(id) && !aotwHidden(id) ? 'po Krillionie' : aotwHidden(id) ? (revealOn() && aotwOpen(curWeekly(), id) ? 'do odkrycia' : 'do niedzieli') : 'ukryta'}`; const st = stats(id); return `grupa ${avgN(st.avg)}<br>${ocen(st.n)}`; };
 const lockBadge = (cls = 'sm', id) => `<span class="score ${cls} lock" title="Ukryte${hideWhy(id)}">🔒</span>`;
 async function setWeekly(albumId){
   const ws = new Date().getDay() === 0 ? nextWeekStart() : weekStart(), cur = S.weekly.find(w => w.week_start === ws); // w niedzielę - na następny tydzień
@@ -2488,7 +2505,9 @@ const DZ_GENRE = {'Rap/Hip Hop':'Hip-hop','Alternative':'Alternatywa','Electro':
   'Blues':'Blues','Dancehall/Ragga':'Dancehall','Reggaeton':'Reggaeton','Disco':'Disco','Trance':'Elektronika','Chill Out/Trip-Hop/Lounge':'Trip-hop','Dirty South':'Hip-hop',
   'East Coast':'Hip-hop','West Coast':'Hip-hop','Contemporary R&B':'R&B','Hard Rock':'Rock','Kids':'Dla dzieci','Brazilian Music':'Latin','Chanson':'Singer-songwriter','Pop internationale':'Pop'};
 const artKey = n => simp(n) || String(n || "").trim().toLowerCase().slice(0, 200); // nazwa z samych symboli (np. „ⓐ”) - simp() dałby pusty klucz
-const countryOf = n => (S.artMeta && S.artMeta.get(artKey(n))) || null; // np. "PL" albo kilka: "GB,US"
+const countryOf = n => { const v = (S.artMeta && S.artMeta.get(artKey(n))) || null, L = krLockOn(); // np. "PL" albo kilka: "GB,US"
+  if(!v || !L || !L.countries.size) return v; // kraje z dzisiejszego Krilliona ukryte, dopóki nie zagrasz
+  return v.split(',').map(c => c.trim()).filter(c => c && !L.countries.has(c.toUpperCase())).join(',') || null; };
 const ccList = v => String(v || '').split(',').map(x => x.trim()).filter(x => /^[A-Z]{2}$/.test(x));
 const countriesOf = n => ccList(countryOf(n));
 const ccName = c => COUNTRY_N[c] || c;
@@ -2890,7 +2909,7 @@ function searchAll(q){
     for(const p of artistParts(a.artist)){ const k = simp(p); if(!k) continue; const o = arts.get(k) || {name:p, n:0}; o.n++; arts.set(k, o); }
   }
   for(const o of arts.values()){ const sc = searchMatch(q, o.name); if(sc) out.artists.push({...o, sc:sc + Math.min(1, o.n / 10)}); }
-  for(const t of trackIdx || []){ const a = S.albums.get(Number(t.album_id)); if(!a) continue;
+  for(const t of trackIdx || []){ const a = S.albums.get(Number(t.album_id)); if(!a || krAlbumLocked(a.id)) continue;
     const sc = searchMatch(q, t.title); if(sc) out.songs.push({t, a, sc}); }
   for(const p of S.profiles.values()){ const sc = Math.max(searchMatch(q, p.display_name || ''), searchMatch(q, p.username || '')); if(sc) out.people.push({p, sc}); }
   const by = (x, y) => y.sc - x.sc;
@@ -3301,6 +3320,8 @@ function drawGenrePanel(a){
 }
 function viewAlbum(arg){
   const id = Number(arg), a = S.albums.get(id);
+  if(a && krAlbumLocked(id)){ app.innerHTML = `<div class="card krlockc"><div class="krlocki">🔒</div><h2>Ten album jest ukryty do czasu, aż zagrasz w dzisiejszego Krilliona</h2>
+    <p class="muted">Jedno z dzisiejszych pytań dotyczy tej płyty. Po zagraniu wszystko wróci.</p><a class="btn-like" href="#/krillion">Zagraj w Krilliona</a></div>`; return; }
   if(!a){ app.innerHTML = `<div class="card">Nie znaleziono albumu. <a class="link" href="#/albumy">Wróć do albumów</a></div>`; return; }
   const hid = hiddenAlbum(id), all_ = stats(id), st = visStats(id), mine = myRating(id);
   const rs = [...all_.rs].sort((x, y) => (isHidden(x) - isHidden(y)) || y.score - x.score);
@@ -4767,7 +4788,7 @@ async function statsSongs(tabs){
   const agg = new Map(), aggH = new Map();
   for(const r of S.allTr.ratings){
     const aid = Number(r.album_id), k = aid + '|' + r.position, t = titles.get(k);
-    if(!t || !S.albums.has(aid)) continue;
+    if(!t || !S.albums.has(aid) || krAlbumLocked(aid)) continue;
     if(who !== 'all' && r.user_id !== who) continue;
     if(T.songYear && S.albums.get(aid).year !== T.songYear) continue;
     if(r.user_id !== S.user.id && tracksHidden(aid)){ // ocena ukryta - piosenka trafia na listę z kłódką
@@ -4859,7 +4880,7 @@ async function fillYearSongs(y, trim){
     catch(e){ const b = box(); if(b) b.remove(); return; } }
   const b = box(); if(!b || S.st.year !== y) return;
   const titles = new Map(S.allTr.tracks.map(t => [t.album_id + '|' + t.position, t.title])), agg = new Map();
-  for(const r of S.allTr.ratings){ const aid = Number(r.album_id), a = S.albums.get(aid); if(!a || a.year !== y || r.score == null) continue;
+  for(const r of S.allTr.ratings){ const aid = Number(r.album_id), a = S.albums.get(aid); if(!a || a.year !== y || r.score == null || krAlbumLocked(aid)) continue;
     if(r.user_id !== S.user.id && tracksHidden(aid)) continue;
     const k = aid + '|' + r.position, t = titles.get(k); if(!t) continue;
     const o = agg.get(k) || {aid, pos:Number(r.position), title:t, sum:0, n:0, v:[]}; o.sum += Number(r.score); o.n++; o.v.push(Number(r.score)); agg.set(k, o); }
@@ -5778,7 +5799,7 @@ function awPool(c){
     const T = (S.allTr && S.allTr.tracks) || [], R = (S.allTr && S.allTr.ratings) || [];
     const myT = new Map(R.filter(r => r.user_id === uid && r.score != null).map(r => [Number(r.album_id) + '_' + r.position, r.score]));
     const ids = new Set(alb.map(a => a.id)), sing = all.filter(a => a.year === Y && isSingle(a)), sid = new Set(sing.map(a => a.id)), withT = new Set();
-    for(const t of T){ const aid = Number(t.album_id); if(!ids.has(aid) && !sid.has(aid)) continue; const a = S.albums.get(aid), k = aid + '_' + t.position; if(sid.has(aid)) withT.add(aid);
+    for(const t of T){ const aid = Number(t.album_id); if((!ids.has(aid) && !sid.has(aid)) || krAlbumLocked(aid)) continue; const a = S.albums.get(aid), k = aid + '_' + t.position; if(sid.has(aid)) withT.add(aid);
       L.push({id:'t' + k, label:t.title, sub:a.artist, a, q:t.title + ' ' + a.artist, my:myT.has(k) ? myT.get(k) : sid.has(aid) ? myA.get(aid) : undefined}); }
     for(const a of sing) if(!withT.has(a.id)) L.push({id:'t' + a.id + '_1', label:a.title, sub:a.artist, a, q:a.title + ' ' + a.artist, my:myA.get(a.id)});
   }
@@ -6405,6 +6426,7 @@ function krPlay(D, mine){
     let { error } = await sb.from('krill_plays').upsert({...row, ...ext}, {onConflict:'day,user_id'});
     if(error && S.krCur !== false && /cur_q|cur_start|column/i.test(error.message || '')){ S.krCur = false; ({ error } = await sb.from('krill_plays').upsert(row, {onConflict:'day,user_id'})); } // brak update25.sql
     if(error) toast(errMsg(error), true);
+    if(A.length >= Q.length && S.krLock && S.krLock.day === day) S.krLock = null; // zagrane - wszystko wraca
     const K = S.kr; if(K && !K.err){ const ex = K.plays.find(x => x.day === day && x.user_id === S.user.id), v = {answers:A.slice(), score, cur_q:cq, cur_start:cs ? new Date(cs).toISOString() : null};
       if(ex) Object.assign(ex, v); else K.plays.push({day, user_id:S.user.id, ...v}); } };
   const answer = (id, late) => { const q = Q[i], a = q.answers.find(x => x.id === id); S.krLate = !!late;
@@ -6575,7 +6597,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '21.12 · v267'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '25.12 · v268'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
