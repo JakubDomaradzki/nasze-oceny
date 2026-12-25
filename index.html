@@ -2090,7 +2090,7 @@ function setBlind(v){ S.blind = v; try { localStorage.setItem('oceny_blind_' + S
 const blindHidden = id => blindOn() && !(S.byAlbum.get(id) || []).some(r => r.user_id === S.user.id);
 function hiddenAlbum(id){ return aotwHidden(id) || blindHidden(id) || krHidden(id); }
 // ---- Krillion: dopóki nie zagrasz w dzisiejszego, nie da się podejrzeć odpowiedzi (krill_days.lock, update35) ----
-// lock = {albums:[id], countries:['KR'], rank2026:true} - albumy całkiem ukryte, flagi krajów ukryte, średnie płyt z 2026 ukryte
+// lock = {albums:[id], countries:['KR'], rank2026:true} - albumy całkiem ukryte, flagi krajów ukryte, średnie albumów z 2026 z min. 5 ocenami ukryte
 async function krLockLoad(){
   S.krLock = null; if(!S.user || (S.profiles.get(S.user.id) || {}).is_admin) return; // admin układa pytania - bez blokady
   const day = krDay(), [d, pl_] = await Promise.all([sb.from('krill_days').select('lock,ready,questions').eq('day', day).maybeSingle(),
@@ -2103,7 +2103,8 @@ async function krLockLoad(){
 const krLockOn = () => S.krLock && S.krLock.day === krDay() ? S.krLock : null;
 const krAlbumLocked = id => { const L = krLockOn(); return !!L && L.albums.has(Number(id)); };
 const krHidden = id => { const L = krLockOn(); if(!L) return false; if(L.albums.has(Number(id))) return true;
-  if(L.rank2026){ const a = S.albums.get(Number(id)); return !!a && a.year === WRAP_YEAR; } return false; };
+  // rank2026: tylko płyty, które mogą być w top 20 z 2026 (albumy bez EP i singli, min. 5 ocen)
+  if(L.rank2026){ const a = S.albums.get(Number(id)); return !!a && a.year === WRAP_YEAR && !isSingle(a) && a.type !== 'EP' && (S.byAlbum.get(a.id) || []).length >= 5; } return false; };
 // oceny piosenek innych osób (ukryte razem z albumem)
 const tracksHidden = id => hiddenAlbum(id);
 // tryb „Piosenki”: w trackliście nie widać średnich piosenek (ani korony), dopóki nie ocenisz albumu - reszta normalnie
@@ -6597,7 +6598,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '25.12 · v268'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '25.12 · v269'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
