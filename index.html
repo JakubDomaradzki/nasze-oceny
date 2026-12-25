@@ -6603,7 +6603,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '25.12 · v271'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '25.12 · v272'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7541,7 +7541,7 @@ function viewCalendar(tabs, mode = 'cal'){
   app.innerHTML = `<h1>Odkrywaj</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z Nowości.'}</p>${tabs}
     <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
       ${NEWS ? `<label style="flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--text)"><input type="checkbox" id="cmb" ${C.mb ? 'checked' : ''} style="width:auto"> Także z MusicBrainz</label>
-      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" id="cpaste">📋 Wklej premiery</button><button type="button" id="caddall">➕ Dodaj wszystkie do bazy</button>' : ''}</div>
+      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Wklej premiery</button><button type="button" class="sm" id="caddall">Dodaj wszystkie do bazy</button>' : ''}</div>
     <div id="cpp"></div><div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
   const ckey = it => simp(it.artist) + '|' + simp(it.title);
   const draw = () => {
@@ -7587,7 +7587,7 @@ function viewCalendar(tabs, mode = 'cal'){
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
           <div class="btns">${calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
             ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
-              : (isA || it.by === S.user.id) ? `<button type="button" class="sm" data-cd="${it.mid}" title="Usuń z kalendarza">✕</button>` : ''}</div></div>
+              : ''}</div></div>
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
     C.open = C.open || new Set([...G.keys()].slice(0, 2));
