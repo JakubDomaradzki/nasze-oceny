@@ -1793,9 +1793,12 @@ function fillListening(again){
 }
 // co 2 min (i po powrocie do karty) sprawdza, czy admin nie włączył odkrywania albumu tygodnia - bez odświeżania strony
 async function checkRevealOpen(){
-  const w = curWeekly(); if(!S.user || !S.hasRevOpen || !w || w.reveal_open) return;
-  const { data, error } = await sb.from('weekly_album').select('reveal_open').eq('week_start', w.week_start).maybeSingle();
-  if(error || !data || !data.reveal_open) return;
+  const w = curWeekly(); if(!S.user || !S.hasRevOpen || !w || (w.reveal_open && (!w.bonus_album_id || w.bonus_reveal_open))) return;
+  let { data, error } = await sb.from('weekly_album').select('reveal_open,bonus_reveal_open').eq('week_start', w.week_start).maybeSingle();
+  if(error) ({ data, error } = await sb.from('weekly_album').select('reveal_open').eq('week_start', w.week_start).maybeSingle()); // bez update36
+  if(error || !data) return;
+  const nb = !!data.bonus_reveal_open && !w.bonus_reveal_open; if(nb) w.bonus_reveal_open = true;
+  if(!data.reveal_open || w.reveal_open){ if(nb){ render(); toast('Można już odkryć ocenę bonusowego albumu!'); } return; }
   w.reveal_open = true;
   const pg = route().page, ae = document.activeElement;
   if((pg === 'start' || (pg === 'album' && Number(route().arg) === w.album_id)) && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -2068,8 +2071,9 @@ const REVEAL_TEST = false;
 const revealOn = () => !REVEAL_TEST || !!me().is_admin;
 // id - który album tygodnia (główny albo bonusowy); domyślnie główny
 function aotwOpen(w, id){
-  if(!w) return true; if((w.reveal_open && revealOn()) || (new Date().getDay() === 0 && w.week_start === weekStart())) return true;
-  const raters = new Set((S.byAlbum.get(id && id === w.bonus_album_id ? id : w.album_id) || []).map(r => r.user_id));
+  const bon = id != null && id === (w || {}).bonus_album_id; // bonus ma własny przełącznik admina (bonus_reveal_open, update36)
+  if(!w) return true; if(((bon ? w.bonus_reveal_open : w.reveal_open) && revealOn()) || (new Date().getDay() === 0 && w.week_start === weekStart())) return true;
+  const raters = new Set((S.byAlbum.get(bon ? id : w.album_id) || []).map(r => r.user_id));
   return S.profiles.size > 0 && [...S.profiles.keys()].every(id => raters.has(id));
 }
 const aotwSeenKey = () => 'oceny_aotw_seen_' + (S.user ? S.user.id : '');
@@ -2404,16 +2408,16 @@ function revealAotw(id){
   };
   tick();
 }
-async function toggleRevealOpen(){
+async function toggleRevealOpen(bonus){
   const w = curWeekly(); if(!w || !me().is_admin) return;
-  const v = !w.reveal_open;
-  const { error } = await sb.from('weekly_album').update({reveal_open:v}).eq('week_start', w.week_start);
-  if(error) return toast(/reveal_open/.test(error.message || '') ? 'Uruchom update17.sql w Supabase' : errMsg(error), true);
-  w.reveal_open = v; toast(v ? 'Każdy może już odkryć ocenę' : 'Odkrywanie wyłączone'); render();
+  const f = bonus ? 'bonus_reveal_open' : 'reveal_open', v = !w[f];
+  const { error } = await sb.from('weekly_album').update({[f]:v}).eq('week_start', w.week_start);
+  if(error) return toast(/reveal_open/.test(error.message || '') ? (bonus ? 'Uruchom update36.sql w Supabase' : 'Uruchom update17.sql w Supabase') : errMsg(error), true);
+  w[f] = v; toast(v ? 'Każdy może już odkryć ocenę' : 'Odkrywanie wyłączone'); render();
 }
 document.addEventListener('click', e => {
   const r = e.target.closest('[data-reveal]'); if(r){ e.preventDefault(); revealAotw(Number(r.dataset.reveal)); return; }
-  if(e.target.closest('[data-revopen]')){ e.preventDefault(); toggleRevealOpen(); }
+  const ro = e.target.closest('[data-revopen]'); if(ro){ e.preventDefault(); toggleRevealOpen(ro.dataset.revopen === 'b'); }
 });
 // Krillion: wyniki odświeżają się same co minutę i po powrocie do aplikacji (bez przeładowania strony)
 setInterval(() => { if(S.user && !document.hidden && route().page === 'krillion' && !document.querySelector('.blgbg')) viewKrillion(); }, 60000);
@@ -3331,7 +3335,7 @@ function viewAlbum(arg){
   const all = rankList({min:2, type:'all', kind}), pos = all.findIndex(x => x.a.id === id);
   const ypos = a.year ? rankList({year:a.year, min:a.year === WRAP_YEAR ? 7 : 2, type:'all', kind}).findIndex(x => x.a.id === id) : -1;
   const notRated = [...S.profiles.values()].filter(p => !rs.some(r => r.user_id === p.id)).map(p => p.display_name || p.username);
-  const isW = (curWeekly() || {}).album_id === id;
+  const isW = (curWeekly() || {}).album_id === id, isWB = !!curWeekly() && curWeekly().bonus_album_id === id;
   const scores = st.rs.map(r => r.score);
   app.innerHTML = `
   <div class="ahead">
@@ -3348,6 +3352,7 @@ function viewAlbum(arg){
           <div class="avglbl">${isW ? '⭐ Album tygodnia · ' : ''}Średnia grupy</div>
           ${hid ? `<div class="avgsub">Oceny ukryte${hideWhy(id)} · oceniło <b>${all_.n}/${S.profiles.size}</b></div>` : ''}
           ${hid && aotwHidden(id) && aotwOpen(curWeekly(), id) ? `<button type="button" class="btn-p rvl-go" data-reveal="${id}">Odkryj ocenę</button>` : ''}
+          ${isWB && me().is_admin && !aotwOpen({...curWeekly(), bonus_reveal_open:false}, id) ? `<button type="button" class="rvl-adm ${curWeekly().bonus_reveal_open ? 'on' : ''}" data-revopen="b">${curWeekly().bonus_reveal_open ? '🔓 Odkrywanie bonusu włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć bonus'}</button>` : ''}
           ${isW && me().is_admin && S.hasRevOpen && !aotwOpen({...curWeekly(), reveal_open:false}) ? `<button type="button" class="rvl-adm ${curWeekly().reveal_open ? 'on' : ''}" data-revopen>${curWeekly().reveal_open ? '🔓 Odkrywanie włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć'}</button>` : ''}
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
           <div class="ranks">${pos >= 0 && !spoilOn(a.year) ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 && !spoilOn(a.year) ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
@@ -5669,7 +5674,7 @@ function pollClock(big, end = POLL_END, doneTxt = 'Głosowanie zakończone'){
 }
 // zegary odliczające (kafelek w 2026 i strona plebiscytu) - odświeżane co sekundę, dopóki są na stronie
 setInterval(() => { document.querySelectorAll('[data-pclock]').forEach(el => { const t = document.createElement('div'); t.innerHTML = pollClock(el.dataset.pclock === '1', +el.dataset.end || POLL_END, el.dataset.done || undefined); el.replaceWith(t.firstElementChild); }); }, 1000);
-const pollKindOk = (a, k) => !isSingle(a) && !hiddenAlbum(a.id) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP');
+const pollKindOk = (a, k) => !isSingle(a) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP'); // album tygodnia też można wybrać (ukryte są tylko oceny)
 async function viewPoll(arg){
   if(arg === 'wyniki'){ if(!me().is_admin){ location.hash = '#/plebiscyt'; return; } return viewPollResults(); } // wyniki tylko dla admina
   const Y = WRAP_YEAR, P = S.poll || (S.poll = {kind:'lp', q:'', b:null, counts:null});
@@ -6598,7 +6603,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '25.12 · v269'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '25.12 · v270'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7115,7 +7120,8 @@ function aotwHtml(){
   const b = w.bonus_album_id && S.albums.has(w.bonus_album_id) ? S.albums.get(w.bonus_album_id) : null;
   return `<section class="card aotw">${head}
     ${aotwBody(w, S.albums.get(w.album_id), canEdit)}
-    ${b ? `<div class="aotw-bonus"><div class="aotw-bh">🎄 Bonus świąteczny</div>${aotwBody(w, b, false)}</div>` : ''}
+    ${b ? `<div class="aotw-bonus"><div class="aotw-bh">🎄 Bonus świąteczny</div>${aotwBody(w, b, false)}
+      ${me().is_admin && !aotwOpen({...w, bonus_reveal_open:false}, b.id) ? `<button type="button" class="rvl-adm ${w.bonus_reveal_open ? 'on' : ''}" data-revopen="b" style="margin-top:8px">${w.bonus_reveal_open ? '🔓 Odkrywanie bonusu włączone · wyłącz' : '🔒 Pozwól wszystkim odkryć bonus'}</button>` : ''}</div>` : ''}
     ${archive}</section>`;
 }
 // środek karty albumu tygodnia (główny i bonusowy)
