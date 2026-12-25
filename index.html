@@ -1534,6 +1534,15 @@ a.ps-row[href]:hover{background:var(--soft)}
 .btn-like{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;background:var(--card)}
 .pollpts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 18px;margin-top:14px;font-size:13px;color:var(--muted)}.pollpts>b{grid-column:1/-1;color:var(--text);margin-bottom:2px}.pollpts>i{font-style:normal;font-weight:700;color:var(--text)}
 .calfresh{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.calmbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.calmbar button{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:1px;min-width:62px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer;font:inherit;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.calmbar button:hover{border-color:color-mix(in srgb,var(--acc,#3fa34d) 60%,var(--line));transform:translateY(-1px)}
+.calmbar button.on{border-color:#3fa34d;background:color-mix(in srgb,#3fa34d 14%,var(--card))}
+.calmbar b{font-size:14px;font-weight:800;text-transform:capitalize}.calmbar small{font-size:11.5px;color:var(--muted);font-weight:700}
+.calmbar i{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--soft)}.calmbar i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:0 4px 4px 0;background:linear-gradient(90deg,#3fa34d,#ffb020)}
+.calmo{margin:0 0 18px;scroll-margin-top:70px}
+.calmh{position:sticky;top:58px;z-index:2;display:flex;align-items:baseline;gap:10px;padding:10px 4px 8px;margin:0 0 6px;background:linear-gradient(var(--bg) 70%,transparent)}
+.calmh b{font-size:21px;font-weight:800;letter-spacing:-.01em}.calmh span{color:var(--muted);font-size:13px;font-weight:700}
 .calwk{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .calwk>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:15px}
 .calwk>summary::-webkit-details-marker{display:none}.calwk>summary::after{content:'▾';color:var(--muted);transition:transform .15s}.calwk[open]>summary::after{transform:rotate(180deg)}
@@ -6603,7 +6612,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '25.12 · v272'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '25.12 · v273'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7578,7 +7587,7 @@ function viewCalendar(tabs, mode = 'cal'){
     const nd = L.filter(x => !x.ts && !x.month); if(nd.length) G.set('x', nd.sort((a, b) => b.fans.length - a.fans.length));
     const head = k => { if(k === 'x') return 'Bez daty';
       if(k[0] === 'm'){ const [Y, M] = k.slice(1).split('-'); if(!M) return Y + ' - data nieznana'; return new Date(+Y, +M - 1, 1).toLocaleDateString('pl-PL', {month:'long', year:'numeric'}) + ' - dzień nieznany'; }
-      const w = +k.slice(1), e = new Date(w + 6 * 864e5), w0 = Math.max(w, Date.parse(CAL_FROM + 'T00:00:00')), f = d => new Date(d).toLocaleDateString('pl-PL', {day:'numeric', month:'short', ...(new Date(d).getFullYear() !== d0.getFullYear() ? {year:'numeric'} : {})});
+      const w = +k.slice(1), e = new Date(w + 6 * 864e5), w0 = Math.max(w, Date.parse(CAL_FROM + 'T00:00:00')), f = d => new Date(d).toLocaleDateString('pl-PL', {day:'numeric', month:'short', ...(NEWS && new Date(d).getFullYear() !== d0.getFullYear() ? {year:'numeric'} : {})});
       return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w0) + ' – ' + f(e); };
     const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
@@ -7591,10 +7600,29 @@ function viewCalendar(tabs, mode = 'cal'){
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
     C.open = C.open || new Set([...G.keys()].slice(0, 2));
-    box.innerHTML = L.length ? [...G].map(([k, arr]) => NEWS ? `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`
-        : `<details class="calwk" data-wk="${k}" ${C.open.has(k) ? 'open' : ''}><summary><b>${esc(head(k))}</b><span class="muted">${arr.length} ${pl(arr.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${arr.map(row).join('')}</div></details>`).join('')
+    const wkHtml = ([k, arr]) => `<details class="calwk" data-wk="${k}" ${C.open.has(k) ? 'open' : ''}><summary><b>${esc(head(k))}</b><span class="muted">${arr.length} ${pl(arr.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${arr.map(row).join('')}</div></details>`;
+    // Kalendarz: tygodnie pogrupowane w miesiące (tydzień należy do miesiąca swojego pierwszego dnia od 1.01) + pasek miesięcy do szybkiego przewijania
+    let calHtml = '';
+    if(!NEWS && L.length){ const M = new Map();
+      for(const [k, arr] of G){ const mk2 = k === 'x' ? 'x' : k[0] === 'm' ? (k.length === 5 ? 'y' + k.slice(1) : k.slice(1)) : (() => { const d = new Date(Math.max(+k.slice(1), Date.parse(CAL_FROM + 'T00:00:00'))); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
+        (M.get(mk2) || M.set(mk2, []).get(mk2)).push([k, arr]); }
+      const mname = mk2 => mk2 === 'x' ? 'Bez daty' : mk2[0] === 'y' ? mk2.slice(1) + ' - data nieznana' : (s2 => s2[0].toUpperCase() + s2.slice(1))(new Date(+mk2.slice(0, 4), +mk2.slice(5) - 1, 1).toLocaleDateString('pl-PL', {month:'long', year:'numeric'}));
+      const mshort = mk2 => mk2 === 'x' ? 'bez daty' : mk2[0] === 'y' ? mk2.slice(1) : new Date(+mk2.slice(0, 4), +mk2.slice(5) - 1, 1).toLocaleDateString('pl-PL', {month:'short'}) + (mk2.slice(0, 4) !== String(d0.getFullYear() + 1) && mk2.slice(0, 4) !== String(d0.getFullYear()) ? ' ' + mk2.slice(2, 4) : '');
+      const cnt = W => W.reduce((s2, [, a]) => s2 + a.length, 0), mx = Math.max(...[...M.values()].map(cnt));
+      calHtml = `<nav class="calmbar" aria-label="Miesiące">${[...M].map(([mk2, W]) => `<button type="button" data-cm="${mk2}"><b>${esc(mshort(mk2))}</b><small>${cnt(W)}</small><i style="--p:${Math.round(cnt(W) / mx * 100)}%"></i></button>`).join('')}</nav>`
+        + [...M].map(([mk2, W]) => `<section class="calmo" id="calm-${mk2}"><div class="calmh"><b>${esc(mname(mk2))}</b><span>${cnt(W)} ${pl(cnt(W), 'płyta', 'płyty', 'płyt')}</span></div>${W.map(wkHtml).join('')}</section>`).join(''); }
+    box.innerHTML = L.length ? (NEWS ? [...G].map(([k, arr]) => `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`).join('') : calHtml)
       : `<div class="card empty">${NEWS ? (C.only ? 'Brak zapowiedzi Waszych wykonawców.' : 'Brak zapowiedzi.') : 'Kalendarz jest pusty - dodaj płyty przyciskiem „📅 Do kalendarza” w Nowościach.'}</div>`;
     box.querySelectorAll('details.calwk').forEach(d => d.ontoggle = () => { d.open ? C.open.add(d.dataset.wk) : C.open.delete(d.dataset.wk); });
+    box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { const sec = document.getElementById('calm-' + b.dataset.cm); if(!sec) return;
+      const d = sec.querySelector('details.calwk'); if(d && !d.open) d.open = true; // otwórz pierwszy tydzień miesiąca
+      window.scrollTo({top:sec.getBoundingClientRect().top + window.scrollY - 62, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
+    // podświetlenie miesiąca, który jest teraz na ekranie
+    if(C.mobs) C.mobs.disconnect();
+    if(!NEWS && 'IntersectionObserver' in window){ const chips = new Map([...box.querySelectorAll('[data-cm]')].map(b => [b.dataset.cm, b]));
+      C.mobs = new IntersectionObserver(es => { for(const e of es) if(e.isIntersecting){ chips.forEach(b => b.classList.remove('on')); const b = chips.get(e.target.id.slice(5)); if(b){ b.classList.add('on'); b.scrollIntoView({block:'nearest', inline:'nearest'}); } } },
+        {rootMargin:'-80px 0px -70% 0px'});
+      box.querySelectorAll('.calmo').forEach(x => C.mobs.observe(x)); }
     const item = i => { const it = D.items[+i], cv = C.cov[ckey(it)] || {};
       return {artist:it.artist, title:it.title, year:it.year, type:it.type || 'LP', cover:it.cover || cv.c || '', date:it.date || null}; };
     box.querySelectorAll('[data-cc]').forEach(b => b.onclick = async () => { b.disabled = true; const it = D.items[+b.dataset.cc], cv = C.cov[ckey(it)] || {};
