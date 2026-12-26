@@ -3073,7 +3073,7 @@ const secTabs = (cur, items) => `<div class="chips" style="margin-bottom:18px">$
 const rankTabs = cur => secTabs(cur, [['ranking','Wszech czasów','#/ranking'],['lata','Według lat','#/lata']]);
 const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie'],['nowosci','Nowości','#/odkrywaj/nowosci'],
   ...(me() && me().is_admin ? [['kalendarz','Kalendarz','#/odkrywaj/kalendarz']] : [])]); // kalendarz premier - na razie tylko admin
-const addTabs = cur => secTabs(cur, [['jeden','Jeden album','#/dodaj'],['dyskografia','Cała dyskografia','#/dodaj/dyskografia'],['popularne','Popularne teraz','#/dodaj/popularne'],['import','Import ocen','#/import']]);
+const addTabs = cur => secTabs(cur, [['jeden','Jeden album','#/dodaj'],['dyskografia','Cała dyskografia','#/dodaj/dyskografia'],['import','Uzupełnij','#/import']]);
 function blindNote(){
   if(!blindOn()) return '';
   const n = [...S.albums.values()].filter(a => blindHidden(a.id) && stats(a.id).n).length;
@@ -3554,29 +3554,34 @@ function bindAlbumForm(a, isNew){
   $('mbf').onsubmit = async e => {
     e.preventDefault(); const q = $('mbq').value.trim(); if(!q) return;
     $('mbst').textContent = 'Szukam…'; $('mbres').innerHTML = '';
-    try {
-      const [mb, dz, it] = await Promise.all([
-        mbSearch(q).then(r => r.map(x => ({...x, src:'MusicBrainz', cover:null, thumb:mbCover(x.id, 250)}))).catch(() => []),
-        deezerSearch(q).then(l => Promise.all(l.map(deezerYear))).catch(() => []), itunesSearch(q).catch(() => [])]);
-      // przeplataj źródła, żeby na górze były najlepsze wyniki z każdego
-      const res = []; for(let i = 0; i < 12; i++) for(const l of [dz, mb, it]) if(l[i]) res.push(l[i]);
-      $('mbst').textContent = res.length ? 'Kliknij właściwy album:' : 'Nic nie znaleziono - wpisz dane ręcznie.';
+    // wyniki pokazujemy od razu, gdy przyjdą z danego źródła (Deezer jest najszybszy, MusicBrainz bywa bardzo wolny)
+    const tok = ($('mbf').tok = ($('mbf').tok || 0) + 1), L = {dz:[], mb:[], it:[]}, pend = new Set(['dz','mb','it']);
+    let res = [];
+    const draw = () => { if($('mbf').tok !== tok) return;
+      res = []; for(let i = 0; i < 12; i++) for(const l of [L.dz, L.mb, L.it]) if(l[i]) res.push(l[i]);
+      const more = pend.size ? ' <span class="muted">(szukam jeszcze w: ' + [...pend].map(k => ({dz:'Deezer', mb:'MusicBrainz', it:'Apple Music'})[k]).join(', ') + '…)</span>' : '';
+      $('mbst').innerHTML = (res.length ? 'Kliknij właściwy album:' : pend.size ? 'Szukam…' : 'Nic nie znaleziono - wpisz dane ręcznie.') + (res.length ? more : '');
       $('mbres').innerHTML = res.map((r, i) => `<button type="button" class="mbitem" data-i="${i}">
         ${coverHtml({title:r.title, cover_url:r.thumb}, 'c48')}
         <span><b>${esc(r.title)}</b><br><span>${esc(r.artist)}</span><br><small>${r.year ?? ''}${r.year ? ' · ' : ''}${esc(r.type)} · ${esc(r.src)}</small></span></button>`).join('');
-      $('mbres').querySelectorAll('.mbitem').forEach(b => b.onclick = async () => {
-        const r = res[+b.dataset.i];
-        $('fa').value = r.artist; $('ft').value = r.title; if(r.year) $('fy').value = r.year; $('fty').value = r.type;
-        if($('fd') && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) $('fd').value = r.date;
-        if(r.src === 'MusicBrainz') $('fmb').value = r.id;
-        $('fc').value = ''; $('fcp').innerHTML = '<span class="muted small">Szukam okładki…</span>';
-        const u = r.cover || mbCover(r.id);
-        if(await testImage(u)){ $('fc').value = u; } else toast('Brak okładki w tym źródle - wybierz inny wynik, wgraj plik lub wklej link', true);
-        setPreview();
-        const dup = isNew && findAlbum(r.artist, r.title);
-        $('ferr').innerHTML = dup ? `Ten album już jest: <a class="link" href="#/album/${dup.id}">przejdź do niego</a>` : '';
-      });
-    } catch(err){ $('mbst').textContent = err.message; }
+      $('mbres').querySelectorAll('.mbitem').forEach(b => b.onclick = () => pick(res[+b.dataset.i])); };
+    const got = (k, l) => { if(l) L[k] = l; pend.delete(k); draw(); };
+    const pick = async r => {
+      if(r.src === 'Deezer' && !r.year) await deezerYear(r);
+      $('fa').value = r.artist; $('ft').value = r.title; if(r.year) $('fy').value = r.year; $('fty').value = r.type;
+      if($('fd') && r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) $('fd').value = r.date;
+      if(r.src === 'MusicBrainz') $('fmb').value = r.id;
+      $('fc').value = ''; $('fcp').innerHTML = '<span class="muted small">Szukam okładki…</span>';
+      const u = r.cover || mbCover(r.id);
+      // okładki z Deezera i Apple są pewne - nie trzeba ich sprawdzać
+      if(r.cover || await testImage(u, 8000)){ $('fc').value = u; } else toast('Brak okładki w tym źródle - wybierz inny wynik, wgraj plik lub wklej link', true);
+      setPreview();
+      const dup = isNew && findAlbum(r.artist, r.title);
+      $('ferr').innerHTML = dup ? `Ten album już jest: <a class="link" href="#/album/${dup.id}">przejdź do niego</a>` : ''; };
+    // Deezer: najpierw pokaż wyniki, lata dociągaj w tle
+    deezerSearch(q).then(l => { got('dz', l); l.forEach(r => deezerYear(r).then(draw)); }).catch(() => got('dz'));
+    mbSearch(q).then(r => got('mb', r.map(x => ({...x, src:'MusicBrainz', cover:null, thumb:mbCover(x.id, 250)})))).catch(() => got('mb'));
+    itunesSearch(q).then(l => got('it', l)).catch(() => got('it'));
   };
   $('af2').onsubmit = async e => {
     e.preventDefault();
@@ -3609,14 +3614,13 @@ function bindAlbumForm(a, isNew){
   };
 }
 function viewAdd(arg){
-  const mode = ['dyskografia','popularne'].includes(arg) ? arg : 'jeden';
+  const mode = arg === 'dyskografia' ? arg : 'jeden';
   const tabs = addTabs(mode);
   if(mode === 'jeden'){
     app.innerHTML = `<h1>Dodaj album</h1><p class="sub">Wyszukaj album, żeby automatycznie uzupełnić wykonawcę, rok i okładkę, albo wpisz wszystko ręcznie.</p>` + tabs + albumFormHtml({}, true);
     bindAlbumForm({}, true); return;
   }
-  if(mode === 'dyskografia') return viewDisco(tabs);
-  return viewChart(tabs);
+  return viewDisco(tabs);
 }
 
 /* ----- dodawanie hurtowe (Deezer) ----- */
@@ -6613,7 +6617,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '26.12 · v274'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '26.12 · v278'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7589,6 +7593,7 @@ function viewCalendar(tabs, mode = 'cal'){
     const head = k => { if(k === 'x') return 'Bez daty';
       if(k[0] === 'm'){ const [Y, M] = k.slice(1).split('-'); if(!M) return Y + ' - data nieznana'; return new Date(+Y, +M - 1, 1).toLocaleDateString('pl-PL', {month:'long', year:'numeric'}) + ' - dzień nieznany'; }
       const w = +k.slice(1), e = new Date(w + 6 * 864e5), w0 = Math.max(w, Date.parse(CAL_FROM + 'T00:00:00')), f = d => new Date(d).toLocaleDateString('pl-PL', {day:'numeric', month:'short', ...(NEWS && new Date(d).getFullYear() !== d0.getFullYear() ? {year:'numeric'} : {})});
+      if(!NEWS) return f(w0) + ' – ' + f(e); // kalendarz: same daty (miesiąc jest w nagłówku)
       return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w0) + ' – ' + f(e); };
     const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
@@ -7600,7 +7605,7 @@ function viewCalendar(tabs, mode = 'cal'){
               : ''}</div></div>
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
-    C.open = C.open || new Set([...G.keys()].slice(0, 2));
+    C.open = C.open || new Set(); // kalendarz: wszystkie tygodnie zwinięte
     const wkHtml = ([k, arr]) => `<details class="calwk" data-wk="${k}" ${C.open.has(k) ? 'open' : ''}><summary><b>${esc(head(k))}</b><span class="muted">${arr.length} ${pl(arr.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${arr.map(row).join('')}</div></details>`;
     // Kalendarz: tygodnie pogrupowane w miesiące (tydzień należy do miesiąca swojego pierwszego dnia od 1.01) + pasek miesięcy do szybkiego przewijania
     let calHtml = '';
@@ -7616,12 +7621,12 @@ function viewCalendar(tabs, mode = 'cal'){
       : `<div class="card empty">${NEWS ? (C.only ? 'Brak zapowiedzi Waszych wykonawców.' : 'Brak zapowiedzi.') : 'Kalendarz jest pusty - dodaj płyty przyciskiem „📅 Do kalendarza” w Nowościach.'}</div>`;
     box.querySelectorAll('details.calwk').forEach(d => d.ontoggle = () => { d.open ? C.open.add(d.dataset.wk) : C.open.delete(d.dataset.wk); });
     box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { const sec = document.getElementById('calm-' + b.dataset.cm); if(!sec) return;
-      const d = sec.querySelector('details.calwk'); if(d && !d.open) d.open = true; // otwórz pierwszy tydzień miesiąca
       window.scrollTo({top:sec.getBoundingClientRect().top + window.scrollY - 62, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
     // podświetlenie miesiąca, który jest teraz na ekranie
     if(C.mobs) C.mobs.disconnect();
     if(!NEWS && 'IntersectionObserver' in window){ const chips = new Map([...box.querySelectorAll('[data-cm]')].map(b => [b.dataset.cm, b]));
-      C.mobs = new IntersectionObserver(es => { for(const e of es) if(e.isIntersecting){ chips.forEach(b => b.classList.remove('on')); const b = chips.get(e.target.id.slice(5)); if(b){ b.classList.add('on'); b.scrollIntoView({block:'nearest', inline:'nearest'}); } } },
+      C.mobs = new IntersectionObserver(es => { for(const e of es) if(e.isIntersecting){ chips.forEach(b => b.classList.remove('on')); const b = chips.get(e.target.id.slice(5)); if(b){ b.classList.add('on'); const bar = b.parentNode; // przewiń tylko pasek miesięcy w bok, nie całą stronę
+          if(b.offsetLeft < bar.scrollLeft || b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollTo({left:b.offsetLeft - 8, behavior:'smooth'}); } } },
         {rootMargin:'-80px 0px -70% 0px'});
       box.querySelectorAll('.calmo').forEach(x => C.mobs.observe(x)); }
     const item = i => { const it = D.items[+i], cv = C.cov[ckey(it)] || {};
@@ -7792,7 +7797,7 @@ function parseImport(text){
 }
 function viewImport(){
   const noCover = [...S.albums.values()].filter(a => !safeUrl(a.cover_url));
-  app.innerHTML = `<h1>Import ocen</h1>
+  app.innerHTML = `<h1>Uzupełnij</h1>
   <p class="sub">Z AOTY nie da się pobrać ocen automatycznie, ale możesz wkleić listę z arkusza (Excel, Google Sheets) lub z notatek. Każda osoba importuje <b>swoje</b> oceny po zalogowaniu.</p>
   ${addTabs('import')}
   <div class="card">
