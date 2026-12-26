@@ -1543,6 +1543,9 @@ a.ps-row[href]:hover{background:var(--soft)}
 .calmbar button{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:1px;min-width:62px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer;font:inherit;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
 .calmbar button:hover{border-color:color-mix(in srgb,var(--acc,#3fa34d) 60%,var(--line));transform:translateY(-1px)}
 .calmbar button.on{border-color:#3fa34d;background:color-mix(in srgb,#3fa34d 14%,var(--card))}
+.calart .flag{margin-right:5px}
+.calin{margin-top:22px}
+.calg{color:var(--text);font-weight:600}
 .calmbar b{font-size:14px;font-weight:800;text-transform:capitalize}.calmbar small{font-size:11.5px;color:var(--muted);font-weight:700}
 .calmbar i{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--soft)}.calmbar i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:0 4px 4px 0;background:linear-gradient(90deg,#3fa34d,#ffb020)}
 .calmo{margin:0 0 18px;scroll-margin-top:70px}
@@ -2823,7 +2826,7 @@ const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
-  albumy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+  albumy:'<path d="M10 17.5A7.5 7.5 0 1 1 17.5 10"/><circle cx="10" cy="10" r="2"/><rect x="13" y="13" width="9" height="8.5" rx="1.8"/><path d="M13 16h9M15.5 11.5v2.5M19.5 11.5v2.5"/>',
   losuj:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   more:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   lata:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -3076,8 +3079,9 @@ function listHtml(list, mvs){
 /* ---------- views ---------- */
 const secTabs = (cur, items) => `<div class="chips" style="margin-bottom:18px">${items.map(([k, l, h]) => `<a class="chip ${cur === k ? 'on' : ''}" href="${h}">${l}</a>`).join('')}</div>`;
 const rankTabs = cur => secTabs(cur, [['ranking','Wszech czasów','#/ranking'],['lata','Według lat','#/lata']]);
-const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie'],['nowosci','Nowości','#/odkrywaj/nowosci'],
-  ...(me() && me().is_admin ? [['kalendarz','Kalendarz','#/odkrywaj/kalendarz']] : [])]); // kalendarz premier - na razie tylko admin
+const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['nowosci','Nowości','#/odkrywaj/nowosci'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie']]);
+// albumy: wszystkie + kalendarz premier (kalendarz na razie tylko admin)
+const albTabs = cur => me() && me().is_admin ? secTabs(cur, [['kalendarz','Kalendarz premier','#/albumy'],['wszystkie','Wszystkie albumy','#/albumy/wszystkie']]) : '';
 const addTabs = cur => secTabs(cur, [['jeden','Jeden album','#/dodaj'],['dyskografia','Cała dyskografia','#/dodaj/dyskografia'],['import','Uzupełnij','#/import']]);
 function blindNote(){
   if(!blindOn()) return '';
@@ -3484,7 +3488,9 @@ function viewAlbum(arg){
   });
 }
 
-function viewAlbums(){
+function viewAlbums(arg){
+  // admin: Albumy otwierają się na kalendarzu premier, lista jest w #/albumy/wszystkie
+  if(me().is_admin && arg !== 'wszystkie') return viewCalendar(albTabs('kalendarz'), 'cal');
   const f = S.af;
   const cnt = [...S.albums.values()].filter(a => kindOk(a, f.kind)).length;
   app.innerHTML = `<h1>${f.kind === 'singles' ? 'Single' : 'Wszystkie albumy'}</h1><p class="sub">${cnt} ${f.kind === 'singles' ? pl(cnt,'singiel','single','singli') : pl(cnt,'album','albumy','albumów')} w bazie</p>
@@ -3494,6 +3500,7 @@ function viewAlbums(){
       <label>Pokaż<select id="af">${[['all','Wszystkie'],['unrated-me','Nieocenione przeze mnie'],['unrated','Bez żadnej oceny'],['nocover','Bez okładki']].map(([v, l]) => `<option value="${v}" ${f.f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Sortuj<select id="as">${[['added','Ostatnio dodane'],['artist','Wykonawca A-Z'],['year','Rok (najnowsze)'],['avg','Średnia']].map(([v, l]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </div><div id="agrid"></div>`;
+  if(me() && me().is_admin) app.querySelector('p.sub').insertAdjacentHTML('afterend', albTabs('wszystkie'));
   const draw = () => {
     const q = norm(f.q);
     let l = [...S.albums.values()].filter(a => {
@@ -6632,7 +6639,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '26.12 · v279'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '26.12 · v284'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7296,7 +7303,7 @@ function recommend(kind){
   return {myAvg, items:items.sort((x, y) => y.pred - x.pred || y.fans.length - x.fans.length)};
 }
 function viewDiscover(arg){
-  if(arg === 'kalendarz' && me().is_admin) return viewCalendar(discTabs(arg), 'cal');
+  if(arg === 'kalendarz'){ location.replace('#/albumy'); return; } // kalendarz przeniesiony do Albumów
   if(arg === 'nowosci' && me().is_admin) return viewCalendar(discTabs(arg), 'news'); // nowe Nowości (lista z kalendarza) - na razie admin
   if(arg !== 'nowosci' && arg !== 'dla-ciebie') return viewRandom();
   (arg === 'nowosci' ? viewNews : viewRecs)(discTabs(arg));
@@ -7386,6 +7393,10 @@ function newsWhen(ts){
   const d = Math.round((new Date(ts).setHours(0, 0, 0, 0) - d0) / 864e5);
   return d > 1 ? `premiera za ${d} dni` : d === 1 ? 'premiera jutro' : d === 0 ? 'dziś' : d === -1 ? 'wczoraj' : -d < 14 ? `${-d} dni temu` : -d < 60 ? `${Math.round(-d / 7)} tyg. temu` : `${Math.round(-d / 30)} mies. temu`;
 }
+// płyta dodana do kalendarza trafia od razu do bazy (usunięcie z kalendarza jej nie usuwa)
+const calYear = (date, month, year) => year || parseInt(String(date || month || '').match(/\d{4}/)?.[0]) || null;
+async function calToDb(list){ let n = 0; for(const it of list){ if(findAlbum(it.artist, it.title)) continue;
+  if(await addFromDz({artist:it.artist, title:it.title, year:calYear(it.date, it.month, it.year), type:it.type || 'LP', cover:it.cover || '', date:it.date || null})) n++; } return n; }
 async function addFromDz(it){
   const ex = findAlbum(it.artist, it.title); if(ex) return ex;
   const { data, error } = await sb.from('albums').insert({artist:it.artist, title:it.title, year:it.year, type:it.type, cover_url:safeUrl(it.cover) || null, ...(it.date && S.hasRel ? {release_date:it.date} : {})}).select().single();
@@ -7562,15 +7573,15 @@ function calFans(){
 // mode 'cal' (Odkrywaj → Kalendarz): tylko to, co ktoś dodał (z Nowości albo wklejką admina), tygodniami do rozwinięcia
 const CAL_FROM = '2027-01-01';
 function viewCalendar(tabs, mode = 'cal'){
-  const NEWS = mode === 'news', ARG = NEWS ? 'nowosci' : 'kalendarz';
+  const NEWS = mode === 'news', PG = NEWS ? 'odkrywaj' : 'albumy', ARG = NEWS ? 'nowosci' : route().arg, here = () => route().page === PG && route().arg === ARG;
   const C = S.cal || (S.cal = {only:false, mb:true, busy:false, data:null, cov:{}, man:undefined, paste:false});
   // Nowości: stała, wspólna lista z bazy (update28.sql) - uzupełniana tylko przyciskiem „Sprawdź nowości”
   const isA = me().is_admin;
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
-  app.innerHTML = `<h1>Odkrywaj</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z Nowości.'}</p>${tabs}
+  app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z Nowości.'}</p>${tabs}
     <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
       ${NEWS ? `<label style="flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--text)"><input type="checkbox" id="cmb" ${C.mb ? 'checked' : ''} style="width:auto"> Także z MusicBrainz</label>
-      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Wklej premiery</button><button type="button" class="sm" id="caddall">Dodaj wszystkie do bazy</button>' : ''}</div>
+      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Dodaj premiery</button>' : ''}</div>
     <div id="cpp"></div><div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
   const ckey = it => simp(it.artist) + '|' + simp(it.title);
   const draw = () => {
@@ -7612,10 +7623,14 @@ function viewCalendar(tabs, mode = 'cal'){
       return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w0) + ' – ' + f(e); };
     const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
-        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}${it.fresh ? ' <span class="calfresh">nowe</span>' : ''}<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>
-          <small class="why">${[it.ts ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
+        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}${it.fresh ? ' <span class="calfresh">nowe</span>' : ''}${NEWS ? `<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>`
+            : `<span class="calart">${artistParts(it.artist).length > 1 ? artistParts(it.artist).map(p => flagsHtml(countryOf(p)) + esc(p)).join(', ') : flagsHtml(countryOf(it.artist) || countryOf(artistParts(it.artist)[0] || it.artist)) + esc(it.artist)}</span>`}
+          <small class="why">${[
+            // kalendarz: zamiast daty (dni są w kwadracie obok) gatunek; data tylko dla płyt, które już wyszły
+            !NEWS ? ((a && S.hasGenre && a.genre) ? `<span class="calg">${genresOf(a.genre).map(esc).join(' · ')}</span>` : it.genre ? `<span class="calg">${esc(it.genre.toLocaleLowerCase('pl'))}</span>` : '') : '',
+            it.ts && (NEWS || !soon) ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
-          <div class="btns">${calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
+          <div class="btns">${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
             ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
               : ''}</div></div>
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
@@ -7632,7 +7647,12 @@ function viewCalendar(tabs, mode = 'cal'){
       const cnt = W => W.reduce((s2, [, a]) => s2 + a.length, 0), mx = Math.max(...[...M.values()].map(cnt));
       calHtml = `<nav class="calmbar" aria-label="Miesiące">${[...M].map(([mk2, W]) => `<button type="button" data-cm="${mk2}"><b>${esc(mshort(mk2))}</b><small>${cnt(W)}</small><i style="--p:${Math.round(cnt(W) / mx * 100)}%"></i></button>`).join('')}</nav>`
         + [...M].map(([mk2, W]) => `<section class="calmo" id="calm-${mk2}"><div class="calmh"><b>${esc(mname(mk2))}</b><span>${cnt(W)} ${pl(cnt(W), 'płyta', 'płyty', 'płyt')}</span></div>${W.map(wkHtml).join('')}</section>`).join(''); }
-    box.innerHTML = L.length ? (NEWS ? [...G].map(([k, arr]) => `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`).join('') : calHtml)
+    // Nowości: płyty już dodane do kalendarza - osobna, zwinięta sekcja na dole
+    const newsHtml = () => { const done = L.filter(it => inCal.has(ckey(it)));
+      return [...G].map(([k, arr]) => [k, arr.filter(it => !inCal.has(ckey(it)))]).filter(([, arr]) => arr.length)
+        .map(([k, arr]) => `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`).join('')
+        + (done.length ? `<details class="calwk calin" data-wk="incal" ${C.open && C.open.has('incal') ? 'open' : ''}><summary><b>Już w kalendarzu</b><span class="muted">${done.length} ${pl(done.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${done.sort((a, b) => (a.ts || 9e15) - (b.ts || 9e15)).map(row).join('')}</div></details>` : ''); };
+    box.innerHTML = L.length ? (NEWS ? newsHtml() : calHtml)
       : `<div class="card empty">${NEWS ? (C.only ? 'Brak zapowiedzi Waszych wykonawców.' : 'Brak zapowiedzi.') : 'Kalendarz jest pusty - dodaj płyty przyciskiem „📅 Do kalendarza” w Nowościach.'}</div>`;
     box.querySelectorAll('details.calwk').forEach(d => d.ontoggle = () => { d.open ? C.open.add(d.dataset.wk) : C.open.delete(d.dataset.wk); });
     box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { const sec = document.getElementById('calm-' + b.dataset.cm); if(!sec) return;
@@ -7651,18 +7671,12 @@ function viewCalendar(tabs, mode = 'cal'){
       let { data, error } = await sb.from('release_calendar').insert(row).select();
       if(error && /cover|type|column/i.test(error.message || '')){ delete row.cover; delete row.type; ({ data, error } = await sb.from('release_calendar').insert(row).select()); } // bez update27.sql
       if(error){ toast(error.code === '23505' ? 'Ta płyta już jest w kalendarzu' : errMsg(error), true); b.disabled = false; if(error.code === '23505') loadMan(); return; }
-      C.man = (C.man || []).concat(data || []); toast('Dodano do kalendarza'); draw(); });
+      C.man = (C.man || []).concat(data || []);
+      const n = await calToDb([{...item(b.dataset.cc), month:it.month}]); toast(n ? 'Dodano do kalendarza i do bazy' : 'Dodano do kalendarza'); draw(); });
     box.querySelectorAll('[data-cd]').forEach(b => b.onclick = async () => { if(!confirm('Usunąć tę pozycję z kalendarza?')) return; b.disabled = true;
       const { error } = await sb.from('release_calendar').delete().eq('id', +b.dataset.cd); if(error){ toast(errMsg(error), true); b.disabled = false; return; }
       C.man = C.man.filter(x => x.id !== +b.dataset.cd); draw(); });
     box.querySelectorAll('[data-ca]').forEach(b => b.onclick = async () => { b.disabled = true; const a = await addFromDz(item(b.dataset.ca)); if(a){ toast('Dodano „' + a.title + '”'); draw(); } else b.disabled = false; });
-    const ab = document.getElementById('caddall'); if(ab) ab.onclick = async () => { // wszystko z kalendarza, czego jeszcze nie ma w bazie
-      const todo = L.filter(it => !calTba(it) && !findAlbum(it.artist, it.title));
-      if(!todo.length) return toast('Wszystkie płyty z kalendarza są już w bazie');
-      if(!confirm(`Dodać do bazy ${todo.length} ${pl(todo.length, 'płytę', 'płyty', 'płyt')} z kalendarza?`)) return;
-      ab.disabled = true; let n = 0;
-      for(const it of todo){ st.textContent = `Dodaję ${n + 1}/${todo.length}: ${it.artist} - ${it.title}…`; if(await addFromDz(item(it.i))) n++; }
-      ab.disabled = false; toast(`Dodano do bazy: ${n} ${pl(n, 'płytę', 'płyty', 'płyt')}`); draw(); };
     box.querySelectorAll('[data-cl]').forEach(b => b.onclick = async () => { b.disabled = true; const a = await addFromDz(item(b.dataset.cl)); if(!a){ b.disabled = false; return; }
       if(await (inListen(a.id) ? removeListen(a.id) : addListen(a.id))) toast(inListen(a.id) ? 'Dodano do listy do posłuchania' : 'Usunięto z listy do posłuchania'); draw(); });
     covers(L.filter(it => !calTba(it) && !it.thumb && !(C.cov[ckey(it)]) && !findAlbum(it.artist, it.title)).slice(0, 40));
@@ -7672,7 +7686,7 @@ function viewCalendar(tabs, mode = 'cal'){
   const covers = async list => {
     if(cbusy || !list.length) return; cbusy = true; let got = 0;
     for(const it of list){
-      if(route().arg !== ARG) break;
+      if(!here()) break;
       try { const d = await dzGet('https://api.deezer.com/search/album?limit=5&output=jsonp&q=' + encodeURIComponent(`artist:"${it.artist}" album:"${it.title}"`));
         const hit = ((d && d.data) || []).find(x => simp(x.title).includes(simp(cleanT(it.title))) || simp(cleanT(it.title)).includes(simp(x.title)));
         C.cov[ckey(it)] = hit ? {c:hit.cover_xl || hit.cover_big || '', t:hit.cover_medium || hit.cover_xl || ''} : {n:Date.now()};
@@ -7685,7 +7699,7 @@ function viewCalendar(tabs, mode = 'cal'){
   };
   const run = async () => {
     if(C.busy) return; C.busy = true; draw(); const b = document.getElementById('cref'); if(b) b.disabled = true;
-    const prog = t => { const s2 = document.getElementById('cst'); if(s2 && route().arg === ARG) s2.textContent = 'Pobieram: ' + t; };
+    const prog = t => { const s2 = document.getElementById('cst'); if(s2 && here()) s2.textContent = 'Pobieram: ' + t; };
     const res = await fetchCalendar(prog);
     // Deezer: wszyscy wykonawcy, których oceniliście (bez limitu)
     try {
@@ -7712,7 +7726,7 @@ function viewCalendar(tabs, mode = 'cal'){
     C.lastPages = res.pages; C.checkedAt = Date.now(); try { localStorage.setItem('oceny_feedchk', String(C.checkedAt)); } catch(e){}
     await loadFeed(); C.busy = false;
     toast(added ? `Doszło nowych: ${added}` : 'Nic nowego nie doszło');
-    if(route().page === 'odkrywaj' && route().arg === ARG) render();
+    if(here()) render();
   };
   bindSeg('cscope', v => { C.only = v === 'our'; draw(); });
   const loadFeed = async () => { const r = await fetchPaged(() => sb.from('release_feed').select('*').order('id'));
@@ -7720,11 +7734,11 @@ function viewCalendar(tabs, mode = 'cal'){
   if(NEWS){ if(!C.checkedAt){ try { C.checkedAt = +localStorage.getItem('oceny_feedchk') || 0; } catch(e){} }
     document.getElementById('cmb').onchange = e => { C.mb = e.target.checked; draw(); };
     document.getElementById('cref').onclick = () => { if(C.feed === null) return toast('Uruchom update28.sql w Supabase', true); loadMan(); run(); };
-    if(C.feed === undefined || Date.now() - (C.feedAt || 0) > 10 * 60e3) loadFeed().then(() => { C.feedAt = Date.now(); if(route().arg === ARG) draw(); }); }
-  else if(C.feed === undefined) loadFeed().then(() => { C.feedAt = Date.now(); if(route().arg === ARG) draw(); }); // kalendarz: okładki z Nowości
+    if(C.feed === undefined || Date.now() - (C.feedAt || 0) > 10 * 60e3) loadFeed().then(() => { C.feedAt = Date.now(); if(here()) draw(); }); }
+  else if(C.feed === undefined) loadFeed().then(() => { C.feedAt = Date.now(); if(here()) draw(); }); // kalendarz: okładki z Nowości
   // ręcznie wklejone premiery (update23.sql); undefined = jeszcze nie pobrane, null = brak tabeli
   const loadMan = async () => { const r = await fetchPaged(() => sb.from('release_calendar').select('*').order('id'));
-    C.man = r.error ? null : r.data; if(route().arg === ARG){ draw(); paste(); } };
+    C.man = r.error ? null : r.data; if(here()){ draw(); paste(); } };
   const paste = () => { const P = document.getElementById('cpp'); if(!P) return;
     if(!isA || !C.paste){ P.innerHTML = ''; return; }
     if(C.man === null){ P.innerHTML = '<div class="card empty">Żeby wklejać premiery, uruchom najpierw <b>update23.sql</b> w Supabase.</div>'; return; }
@@ -7745,7 +7759,10 @@ function viewCalendar(tabs, mode = 'cal'){
       let { data, error } = await sb.from('release_calendar').insert(ins).select();
       if(error && error.code === '23505'){ data = []; error = null; for(const x of ins){ const r2 = await sb.from('release_calendar').insert(x).select(); if(!r2.error) data.push(...r2.data); } }
       if(error){ toast(errMsg(error), true); B.disabled = false; return; }
-      toast(`Dodano do kalendarza: ${data.length}`); C.man = (C.man || []).concat(data); C.pasteTxt = ''; C.paste = false; paste(); draw(); };
+      C.man = (C.man || []).concat(data); C.pasteTxt = ''; C.paste = false; paste(); draw();
+      const st2 = document.getElementById('cst'); if(st2) st2.textContent = 'Dodaję płyty do bazy…';
+      const n = await calToDb(data.map(x => ({artist:x.artist, title:x.title, date:x.rel_date, month:x.rel_month, type:x.type})));
+      if(st2) st2.textContent = ''; toast(`Dodano do kalendarza: ${data.length} · do bazy: ${n}`); draw(); };
   };
   const pb = document.getElementById('cpaste'); if(pb) pb.onclick = () => { C.paste = !C.paste; paste(); };
   draw(); paste();
