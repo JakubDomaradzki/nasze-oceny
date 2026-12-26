@@ -6639,7 +6639,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '26.12 · v284'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '26.12 · v285'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7630,9 +7630,9 @@ function viewCalendar(tabs, mode = 'cal'){
             !NEWS ? ((a && S.hasGenre && a.genre) ? `<span class="calg">${genresOf(a.genre).map(esc).join(' · ')}</span>` : it.genre ? `<span class="calg">${esc(it.genre.toLocaleLowerCase('pl'))}</span>` : '') : '',
             it.ts && (NEWS || !soon) ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
-          <div class="btns">${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
+          ${(b2 => b2.trim() ? `<div class="btns">${b2}</div>` : '')(`${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
             ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
-              : ''}</div></div>
+              : ''}`)}</div>
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
     C.open = C.open || new Set(); // kalendarz: wszystkie tygodnie zwinięte
