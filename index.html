@@ -375,6 +375,11 @@ img.flag.fedit{cursor:pointer}img.flag.fedit:hover{box-shadow:0 0 0 2px var(--ac
 .afrow select{width:auto;max-width:48%;padding:6px 8px;font-size:13px}.afalb>span:nth-child(2){display:grid;flex:1;min-width:0}.afalb .gchip{margin-left:auto;flex:none}
 .afbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 8px}.afbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}.gsug .chip{font-size:12.5px;padding:4px 10px}
 .avgbox{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--line);margin-bottom:16px}
+.relnum{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#3fa34d,#1f7a3a);color:#fff}
+.relnum small{font-size:14px;font-weight:700;letter-spacing:0;margin-top:4px;opacity:.9}
+.relbox .pclock span:first-child{display:none}
+@media (max-width:640px){.relbox .pclock{flex-wrap:nowrap;gap:4px}.relbox .pclock span{min-width:0;padding:5px 6px}.relbox .pclock b{font-size:15px}.relbox .pclock small{font-size:9px}}
+.relbox .pclock{justify-content:flex-start;gap:6px;margin-top:8px}.relbox .pclock span{min-width:52px;padding:6px 8px;border-radius:10px}.relbox .pclock b{font-size:17px}.relbox .pclock small{font-size:10px}
 .avgnum{flex:none;white-space:nowrap;font-size:60px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff;border-radius:12px;padding:12px 16px;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
 .avglbl{font-size:14px;color:var(--muted);font-weight:600}
 .avgsub{font-size:15px;margin-top:4px}
@@ -3347,6 +3352,10 @@ function viewAlbum(arg){
   const notRated = [...S.profiles.values()].filter(p => !rs.some(r => r.user_id === p.id)).map(p => p.display_name || p.username);
   const isW = (curWeekly() || {}).album_id === id, isWB = !!curWeekly() && curWeekly().bonus_album_id === id;
   const scores = st.rs.map(r => r.score);
+  // płyta przed premierą (i bez ocen) - zamiast średniej odliczanie do premiery
+  const rdt = relDate(a), relTs = rdt && /^\d{4}-\d{2}-\d{2}$/.test(rdt) ? new Date(rdt + 'T00:00:00').getTime() : 0;
+  // pełne doby do północy dnia premiery (zgodnie z zegarem obok)
+  const soonRel = !hid && !st.n && relTs > Date.now() - 864e5 ? Math.max(0, Math.floor((relTs - Date.now()) / 864e5)) : -1;
   app.innerHTML = `
   <div class="ahead">
     <div class="sleeve">${coverHtml(a, 'c260')}<span class="disc" style="--lbl:${hid || st.avg == null ? '#d9dbe0' : col(Math.round(st.avg))}" aria-hidden="true"></span></div>
@@ -3356,7 +3365,13 @@ function viewAlbum(arg){
       <div class="facts"><span id="aDate">${relDateHtml(a)}</span> · ${esc(a.type || '')}<span id="aLen"></span>${S.hasGenre || S.artMeta ? gmetaBtn(a) : ''}</div>
       ${S.gOpen === id ? `<div id="gPanel"></div>` : ''}
       ${recInHtml(a)}
-      <div class="avgbox">
+      ${soonRel >= 0 ? `<div class="avgbox relbox">
+        <div class="avgnum relnum">${relTs > Date.now() ? `${soonRel}<small>${pl(soonRel, 'dzień', 'dni', 'dni')}</small>` : `<small style="margin:0;font-size:22px">dziś</small>`}</div>
+        <div>
+          <div class="avglbl">${relTs > Date.now() ? 'Do premiery' : 'Premiera dziś!'}</div>
+          ${relTs > Date.now() ? pollClock(false, relTs, 'Premiera dziś!') : `<div class="avgsub">Posłuchaj i oceń jako pierwszy.</div>`}
+        </div>
+      </div>` : `<div class="avgbox">
         <div class="avgnum" style="background:${hid ? 'var(--none)' : col(st.avg == null ? null : Math.round(st.avg))}">${hid ? '🔒' : avgN(st.avg)}</div>
         <div>
           <div class="avglbl">${isW ? '⭐ Album tygodnia · ' : ''}Średnia grupy</div>
@@ -3367,7 +3382,7 @@ function viewAlbum(arg){
           <div class="avgsub" ${hid ? 'hidden' : ''}><b>${ocen(st.n)}</b>${st.n > 1 ? ` · od <b>${num(Math.min(...scores))}</b> do <b>${num(Math.max(...scores))}</b>` : ''}</div>
           <div class="ranks">${pos >= 0 && !spoilOn(a.year) ? `<a href="#/ranking" id="rkLink">#${pos + 1} w rankingu ${kind === 'singles' ? 'singli' : 'ogólnym'}</a>` : ''}${ypos >= 0 && !spoilOn(a.year) ? `<a href="#/lata/${a.year}" id="rkYLink">#${ypos + 1} w roku ${a.year}</a>` : ''}</div>
         </div>
-      </div>
+      </div>`}
       ${chanceHtml(a)}
       ${listenLinks(a)}
       <div class="abtns">
@@ -6617,7 +6632,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '26.12 · v278'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '26.12 · v279'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
