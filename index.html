@@ -2111,13 +2111,14 @@ async function krLockLoad(){
   if(d.error || !d.data || d.data.ready === false || !d.data.lock) return;
   if(pl_.data && (pl_.data.answers || []).length >= (d.data.questions || []).length) return;
   const L = d.data.lock;
-  S.krLock = {day, albums:new Set((L.albums || []).map(Number)), countries:new Set((L.countries || []).map(c => String(c).toUpperCase())), rank2026:!!L.rank2026};
+  S.krLock = {day, albums:new Set((L.albums || []).map(Number)), countries:new Set((L.countries || []).map(c => String(c).toUpperCase())), rank2026:!!L.rank2026, all2026:!!L.all2026};
 }
 const krLockOn = () => S.krLock && S.krLock.day === krDay() ? S.krLock : null;
 const krAlbumLocked = id => { const L = krLockOn(); return !!L && L.albums.has(Number(id)); };
 const krHidden = id => { const L = krLockOn(); if(!L) return false; if(L.albums.has(Number(id))) return true;
   // rank2026: tylko płyty, które mogą być w top 20 z 2026 (albumy bez EP i singli, min. 5 ocen)
-  if(L.rank2026){ const a = S.albums.get(Number(id)); return !!a && a.year === WRAP_YEAR && !isSingle(a) && a.type !== 'EP' && (S.byAlbum.get(a.id) || []).length >= 5; } return false; };
+  // all2026: średnie wszystkich albumów z 2026 (bez EP i singli)
+  if(L.rank2026 || L.all2026){ const a = S.albums.get(Number(id)); return !!a && a.year === WRAP_YEAR && !isSingle(a) && a.type !== 'EP' && (L.all2026 || (S.byAlbum.get(a.id) || []).length >= 5); } return false; };
 // oceny piosenek innych osób (ukryte razem z albumem)
 const tracksHidden = id => hiddenAlbum(id);
 // tryb „Piosenki”: w trackliście nie widać średnich piosenek (ani korony), dopóki nie ocenisz albumu - reszta normalnie
@@ -6612,7 +6613,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '25.12 · v273'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '26.12 · v274'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
