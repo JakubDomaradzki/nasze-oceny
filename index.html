@@ -1442,7 +1442,12 @@ a.ps-row[href]:hover{background:var(--soft)}
 .rec .why .fan{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-left:4px}
 .rec .why .soon{color:var(--g);font-weight:700}
 .nsec{font-size:15px;margin:6px 0 10px}
-.calour{box-shadow:inset 3px 0 0 var(--accent)}
+.tilebtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:86px;height:66px;padding:6px 4px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+.tilebtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tilebtn small{font-size:10px;white-space:nowrap;font-weight:700;line-height:1.1;color:var(--muted);text-align:center}
+.tilebtn:hover:not(:disabled){border-color:#3fa34d}
+.tilebtn.on{border-color:#3fa34d;color:#3fa34d;background:color-mix(in srgb,#3fa34d 12%,var(--card))}.tilebtn.on small{color:#3fa34d}
+.tilebtn:disabled{cursor:default}
 .calnew{font-weight:800;color:var(--accent)!important}
 .hpoll{display:grid;gap:12px;padding:14px 16px 14px 22px;margin:0 0 18px;border-radius:18px;color:var(--text);
   background:radial-gradient(60% 140% at 0% 0%,rgba(255,176,32,.38),transparent 60%),radial-gradient(50% 140% at 55% 100%,rgba(255,92,138,.28),transparent 60%),radial-gradient(45% 140% at 100% 0%,rgba(124,108,255,.28),transparent 60%),var(--card);
@@ -6643,7 +6648,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v292'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v293'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7583,8 +7588,7 @@ function viewCalendar(tabs, mode = 'cal'){
   const isA = me().is_admin;
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
   app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
-    <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
-      ${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Dodaj premiery</button>' : ''}</div>
+    <div class="filters">      ${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="tilebtn" id="cpaste" title="Dodaj premiery z listy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>dodaj ręcznie</small></button>' : ''}</div>
     <div id="cpp"></div><div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
   const ckey = it => simp(it.artist) + '|' + simp(it.title);
   const draw = () => {
@@ -7616,7 +7620,6 @@ function viewCalendar(tabs, mode = 'cal'){
     const ym0 = new Date(from).getFullYear() + '-' + String(new Date(from).getMonth() + 1).padStart(2, '0');
     let L = D.items.map((it, i) => ({...it, i, ts:it.date ? Date.parse(it.date + 'T12:00:00') : null, fans:fans(it)}))
       .filter(it => it.ts ? it.ts >= from : it.month ? (it.month.length === 4 ? it.month >= ym0.slice(0, 4) : it.month >= ym0) : true);
-    if(C.only) L = L.filter(it => it.fans.length);
     if(!C.busy) st.textContent = NEWS ? `Na liście: ${L.length} ${pl(L.length, 'płyta', 'płyty', 'płyt')}${D.at ? ' · ostatnio sprawdzane ' + timeAgo(new Date(D.at).toISOString()) : ''}${D.pages.length ? ' · ' + D.pages.map(p => `${p.src}: ${p.err ? 'błąd' + (p.msg ? ' (' + p.msg + ')' : '') : p.n}`).join(', ') : ''}`
       : `W kalendarzu: ${L.length} ${pl(L.length, 'płyta', 'płyty', 'płyt')}`;
     // grupy: tygodnie (od poniedziałku), potem miesiące bez dnia, na końcu bez daty
@@ -7634,9 +7637,9 @@ function viewCalendar(tabs, mode = 'cal'){
     const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       // przyciski: w Nowościach po prawej (w miejscu licznika dni), w kalendarzu pod opisem
       const BT = `${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
-            ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c && c.src === 'db' ? `<button type="button" class="sm btn-on" disabled title="Album jest w bazie z datą premiery - pokazuje się w kalendarzu sam">📅 W kalendarzu</button>` : c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
+            ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c && c.src === 'db' ? `<button type="button" class="tilebtn on" disabled title="Album jest w bazie z datą premiery - pokazuje się w kalendarzu sam"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><small>w kalendarzu</small></button>` : c ? `<button type="button" class="tilebtn on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><small>w kalendarzu</small></button>` : `<button type="button" class="tilebtn" data-cc="${it.i}" title="Dodaj do kalendarza"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><small>do kalendarza</small></button>`; })()
               : ''}`;
-      return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
+      return `<div class="row rec" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
         <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}${it.fresh ? '<em class="calfresh">nowe</em>' : ''}</b></a>` : `<b>${esc(it.title)}${it.fresh ? '<em class="calfresh">nowe</em>' : ''}</b>`}${NEWS ? `<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>`
             : `<span class="calart">${artistParts(it.artist).length > 1 ? artistParts(it.artist).map(p => flagsHtml(countryOf(p)) + esc(p)).join(', ') : flagsHtml(countryOf(it.artist) || countryOf(artistParts(it.artist)[0] || it.artist)) + esc(it.artist)}</span>`}
           <small class="why">${[
@@ -7665,7 +7668,7 @@ function viewCalendar(tabs, mode = 'cal'){
         .map(([k, arr]) => `<h2 class="nsec">${esc(head(k))} <span class="muted">(${arr.length})</span></h2><div class="list news">${arr.map(row).join('')}</div>`).join('')
         + (done.length ? `<details class="calwk calin" data-wk="incal" ${C.open && C.open.has('incal') ? 'open' : ''}><summary><b>Już w kalendarzu</b><span class="muted">${done.length} ${pl(done.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${done.sort((a, b) => (a.ts || 9e15) - (b.ts || 9e15)).map(row).join('')}</div></details>` : ''); };
     box.innerHTML = L.length ? (NEWS ? newsHtml() : calHtml)
-      : `<div class="card empty">${NEWS ? (C.only ? 'Brak zapowiedzi Waszych wykonawców.' : 'Brak zapowiedzi.') : 'Kalendarz jest pusty - dodaj płyty przyciskiem „📅 Do kalendarza” w Nowościach.'}</div>`;
+      : `<div class="card empty">${NEWS ? 'Brak zapowiedzi.' : 'Kalendarz jest pusty - dodaj płyty przyciskiem „📅 Do kalendarza” w Nowościach.'}</div>`;
     box.querySelectorAll('details.calwk').forEach(d => d.ontoggle = () => { d.open ? C.open.add(d.dataset.wk) : C.open.delete(d.dataset.wk); });
     box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { const sec = document.getElementById('calm-' + b.dataset.cm); if(!sec) return;
       window.scrollTo({top:sec.getBoundingClientRect().top + window.scrollY - 62, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
@@ -7740,7 +7743,6 @@ function viewCalendar(tabs, mode = 'cal'){
     toast(added ? `Doszło nowych: ${added}` : 'Nic nowego nie doszło');
     if(here()) render();
   };
-  bindSeg('cscope', v => { C.only = v === 'our'; draw(); });
   const loadFeed = async () => { const r = await fetchPaged(() => sb.from('release_feed').select('*').order('id'));
     C.feed = r.error ? null : r.data; if(C.feed && C.feed.length) C.feedFirst = Math.min(...C.feed.map(x => Date.parse(x.created_at))); };
   if(NEWS){ if(!C.checkedAt){ try { C.checkedAt = +localStorage.getItem('oceny_feedchk') || 0; } catch(e){} }
