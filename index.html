@@ -1448,6 +1448,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tilebtn:hover:not(:disabled){border-color:#3fa34d}
 .tilebtn.on{border-color:#3fa34d;color:#3fa34d;background:color-mix(in srgb,#3fa34d 12%,var(--card))}.tilebtn.on small{color:#3fa34d}
 .tilebtn:disabled{cursor:default}
+.awme{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#2e8b3e;border-radius:999px;padding:2px 7px;margin-left:6px}
 .ccf{position:relative}.ccf select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .ccf .flag{width:26px;height:auto;border-radius:3px}.ccf small{max-width:78px;overflow:hidden;text-overflow:ellipsis}
 .calcnt{font-size:14px;font-weight:700;color:var(--muted);margin:2px 0 10px}
@@ -5976,12 +5977,12 @@ async function viewAwardsAdmin(){
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const people = new Set(r.data.map(x => x.user_id)).size;
   app.innerHTML = `<a class="link small" href="#/nagrody">← Nagrody grupy</a><h1>Zgłoszenia ${Y}</h1>
-    <p class="sub">${people} ${pl(people, 'osoba zgłosiła', 'osoby zgłosiły', 'osób zgłosiło')} propozycje. Widzisz tylko Ty. Pierwsza szóstka w każdej kategorii jest wyróżniona - to kandydaci do nominacji.</p>
+    <p class="sub">${people} ${pl(people, 'osoba zgłosiła', 'osoby zgłosiły', 'osób zgłosiło')} propozycje. Widzisz tylko Ty. Pierwsza szóstka w każdej kategorii jest wyróżniona - to kandydaci do nominacji. Znaczek <span class="awme">Ty</span> - Twoje zgłoszenie.</p>
     <div class="awg">${AW_CATS.map(c => { const P = awPool(c), m = new Map();
-      for(const x of r.data.filter(x => x.cat === c.k)){ const o = m.get(x.item) || {item:x.item, label:x.label, n:0}; o.n++; m.set(x.item, o); }
+      for(const x of r.data.filter(x => x.cat === c.k)){ const o = m.get(x.item) || {item:x.item, label:x.label, n:0, me:false}; o.n++; if(x.user_id === S.user.id) o.me = true; m.set(x.item, o); }
       const L = [...m.values()].sort((a, b) => b.n - a.n || String(a.label).localeCompare(String(b.label), 'pl'));
       return `<section class="card awc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2></div><span class="awn">${L.length}</span></div>
-        ${L.length ? `<div class="awrk">${L.map((o, i) => `<div class="${i < 6 ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}<b class="cnt">${o.n}</b></div>`).join('')}</div>` : '<div class="empty">Brak zgłoszeń.</div>'}
+        ${L.length ? `<div class="awrk">${L.map((o, i) => `<div class="${i < 6 ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}${o.me ? '<span class="awme" title="Twoje zgłoszenie">Ty</span>' : ''}<b class="cnt">${o.n}</b></div>`).join('')}</div>` : '<div class="empty">Brak zgłoszeń.</div>'}
       </section>`; }).join('')}</div>`;
 }
 
@@ -6651,7 +6652,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v302'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v303'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
