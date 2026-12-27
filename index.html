@@ -3089,7 +3089,7 @@ const secTabs = (cur, items) => `<div class="chips" style="margin-bottom:18px">$
 const rankTabs = cur => secTabs(cur, [['ranking','Wszech czasów','#/ranking'],['lata','Według lat','#/lata']]);
 const discTabs = cur => secTabs(cur, [['losuj','Losuj','#/odkrywaj'],['nowosci','Nowości','#/odkrywaj/nowosci'],['dla-ciebie','Co mi się spodoba','#/odkrywaj/dla-ciebie']]);
 // albumy: wszystkie + kalendarz premier (kalendarz na razie tylko admin)
-const albTabs = cur => me() && me().is_admin ? secTabs(cur, [['kalendarz','Kalendarz premier','#/albumy'],['wszystkie','Wszystkie albumy','#/albumy/wszystkie']]) : '';
+const albTabs = cur => me() ? secTabs(cur, [['kalendarz','Kalendarz premier','#/albumy'],['wszystkie','Wszystkie albumy','#/albumy/wszystkie']]) : '';
 const addTabs = cur => secTabs(cur, [['jeden','Jeden album','#/dodaj'],['dyskografia','Cała dyskografia','#/dodaj/dyskografia'],['import','Uzupełnij','#/import']]);
 function blindNote(){
   if(!blindOn()) return '';
@@ -3499,7 +3499,7 @@ function viewAlbum(arg){
 
 function viewAlbums(arg){
   // admin: Albumy otwierają się na kalendarzu premier, lista jest w #/albumy/wszystkie
-  if(me().is_admin && arg !== 'wszystkie') return viewCalendar(albTabs('kalendarz'), 'cal');
+  if(arg !== 'wszystkie') return viewCalendar(albTabs('kalendarz'), 'cal');
   const f = S.af;
   const cnt = [...S.albums.values()].filter(a => kindOk(a, f.kind)).length;
   app.innerHTML = `<h1>${f.kind === 'singles' ? 'Single' : 'Wszystkie albumy'}</h1><p class="sub">${cnt} ${f.kind === 'singles' ? pl(cnt,'singiel','single','singli') : pl(cnt,'album','albumy','albumów')} w bazie</p>
@@ -3509,7 +3509,7 @@ function viewAlbums(arg){
       <label>Pokaż<select id="af">${[['all','Wszystkie'],['unrated-me','Nieocenione przeze mnie'],['unrated','Bez żadnej oceny'],['nocover','Bez okładki']].map(([v, l]) => `<option value="${v}" ${f.f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Sortuj<select id="as">${[['added','Ostatnio dodane'],['artist','Wykonawca A-Z'],['year','Rok (najnowsze)'],['avg','Średnia']].map(([v, l]) => `<option value="${v}" ${f.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </div><div id="agrid"></div>`;
-  if(me() && me().is_admin) app.querySelector('p.sub').insertAdjacentHTML('afterend', albTabs('wszystkie'));
+  if(me()) app.querySelector('p.sub').insertAdjacentHTML('afterend', albTabs('wszystkie'));
   const draw = () => {
     const q = norm(f.q);
     let l = [...S.albums.values()].filter(a => {
@@ -6648,7 +6648,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v297'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v298'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7313,7 +7313,7 @@ function recommend(kind){
 }
 function viewDiscover(arg){
   if(arg === 'kalendarz'){ location.replace('#/albumy'); return; } // kalendarz przeniesiony do Albumów
-  if(arg === 'nowosci' && me().is_admin) return viewCalendar(discTabs(arg), 'news'); // nowe Nowości (lista z kalendarza) - na razie admin
+  if(arg === 'nowosci') return viewCalendar(discTabs(arg), 'news'); // Nowości + kalendarz premier - dla wszystkich
   if(arg !== 'nowosci' && arg !== 'dla-ciebie') return viewRandom();
   (arg === 'nowosci' ? viewNews : viewRecs)(discTabs(arg));
 }
