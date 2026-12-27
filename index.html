@@ -6651,7 +6651,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v299'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v300'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7590,7 +7590,7 @@ function viewCalendar(tabs, mode = 'cal'){
   // Nowości: stała, wspólna lista z bazy (update28.sql) - uzupełniana tylko przyciskiem „Sprawdź nowości”
   const isA = me().is_admin;
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
-  app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
+  app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza oraz do bazy.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
     ${NEWS ? '' : '<div id="cst" class="calcnt"></div>'}
     <div class="filters">${NEWS ? '' : '<label class="tilebtn ccf" id="ccfw" title="Filtruj po kraju"><span id="ccfi"></span><small id="ccfl">kraj</small><select id="ccf" aria-label="Kraj wykonawcy"></select></label>'}${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="tilebtn" id="cpaste" title="Dodaj premiery z listy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>dodaj ręcznie</small></button>' : ''}</div>
     <div id="cpp"></div>${NEWS ? '<div id="cst" class="muted small" style="margin:-4px 0 12px"></div>' : ''}<div id="clist"></div>`;
