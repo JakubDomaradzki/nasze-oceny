@@ -2505,7 +2505,8 @@ const COUNTRIES = [['PL','Polska'],['US','USA'],['GB','Wielka Brytania'],['CA','
   ['LV','Łotwa'],['EE','Estonia'],['BY','Białoruś'],['RU','Rosja'],['HU','Węgry'],['RO','Rumunia'],['BG','Bułgaria'],['HR','Chorwacja'],['RS','Serbia'],
   ['SI','Słowenia'],['GR','Grecja'],['TR','Turcja'],['IL','Izrael'],['JP','Japonia'],['KR','Korea Płd.'],['CN','Chiny'],['TW','Tajwan'],['IN','Indie'],
   ['PH','Filipiny'],['ID','Indonezja'],['TH','Tajlandia'],['BR','Brazylia'],['AR','Argentyna'],['MX','Meksyk'],['CO','Kolumbia'],['CL','Chile'],['PR','Portoryko'],
-  ['JM','Jamajka'],['CU','Kuba'],['NG','Nigeria'],['GH','Ghana'],['ZA','RPA'],['KE','Kenia'],['EG','Egipt'],['MA','Maroko']];
+  ['JM','Jamajka'],['CU','Kuba'],['NG','Nigeria'],['GH','Ghana'],['ZA','RPA'],['KE','Kenia'],['EG','Egipt'],['MA','Maroko'],
+  ['EU','Europa']]; // flaga UE - np. składanki z Eurowizji
 // pozostałe państwa świata (kody ISO), nazwy po polsku z przeglądarki - lista wyżej ma pierwszeństwo (własne nazwy, np. „USA”)
 { const ALL = 'AD AE AF AG AI AL AM AO AQ AS AW AX AZ BA BB BD BF BH BI BJ BL BM BN BO BQ BS BT BW BZ CC CD CF CG CI CK CM CR CV CW CX CY DJ DM DO DZ EC EH ER ET FJ FK FM FO GA GD GE GF GG GI GL GM GN GP GQ GS GT GU GW GY HK HN HT IM IO IQ IR JE JO KG KH KI KM KN KP KW KY KZ LA LB LC LI LK LR LS LU LY MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MY MZ NA NC NE NF NI NP NR NU OM PA PE PF PG PK PM PN PS PW PY QA RE RW SA SB SC SD SG SH SJ SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TJ TK TL TM TN TO TT TV TZ UG UM UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZM ZW'.split(' ');
   let dn = null; try { dn = new Intl.DisplayNames(['pl'], {type:'region'}); } catch(e){}
@@ -6640,7 +6641,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v288'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v289'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
