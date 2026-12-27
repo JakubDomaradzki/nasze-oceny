@@ -6651,7 +6651,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v300'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v301'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7614,9 +7614,12 @@ function viewCalendar(tabs, mode = 'cal'){
       fresh:Date.now() - Date.parse(x.created_at) < 3 * 864e5 && C.feedFirst && Date.parse(x.created_at) - C.feedFirst > 3600e3})) : [];
     // albumy z bazy z datą premiery od dziś - też w kalendarzu (bez dubli z wpisami kalendarza)
     const manK = new Set(man.map(ckey)), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    // też bez dokładnego dnia: sam miesiąc (od bieżącego) albo sam rok, jeśli to przyszły rok
+    const ym = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0');
     const dbIt = [...S.albums.values()].filter(a => !isSingle(a)).map(a => [a, relDate(a)])
-      .filter(([a, d]) => d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d + 'T12:00:00') >= t0.getTime() && !manK.has(ckey(a)))
-      .map(([a, d]) => ({artist:a.artist, title:a.title, date:d, month:d.slice(0, 7), year:a.year || parseInt(d), genre:'', label:'', type:a.type || 'LP',
+      .filter(([a, d]) => !manK.has(ckey(a)) && (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T12:00:00') >= t0.getTime()
+        : d && /^\d{4}-\d{2}$/.test(d) ? d >= ym : (a.year || 0) > t0.getFullYear()))
+      .map(([a, d]) => ({artist:a.artist, title:a.title, date:d && d.length === 10 ? d : null, month:d ? d.slice(0, 7) : String(a.year), year:a.year || parseInt(d), genre:'', label:'', type:a.type || 'LP',
         thumb:a.cover_url || '', cover:a.cover_url || '', src:'db', aid:a.id}));
     const cal = man.concat(dbIt);
     const D = NEWS ? {items:feed, pages:C.lastPages || [], at:C.checkedAt || 0} : {items:cal, pages:[], at:Date.now()};
