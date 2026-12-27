@@ -5972,7 +5972,8 @@ async function viewAwardsAdmin(){
   const Y = WRAP_YEAR;
   app.innerHTML = '<div class="card empty">Liczę zgłoszenia…</div>';
   try { await allTrLoad(); } catch(e){}
-  const r = await sb.from('award_props').select('cat,item,label,user_id').eq('year', Y);
+  // wszystkie wiersze (Supabase oddaje max 1000 naraz)
+  const r = await fetchPaged(() => sb.from('award_props').select('cat,item,label,user_id').eq('year', Y).order('cat').order('item').order('user_id'));
   if(route().page !== 'nagrody') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const people = new Set(r.data.map(x => x.user_id)).size;
@@ -6654,7 +6655,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v304'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v305'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
