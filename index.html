@@ -6648,7 +6648,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v294'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v296'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7634,9 +7634,10 @@ function viewCalendar(tabs, mode = 'cal'){
       const w = +k.slice(1), e = new Date(w + 6 * 864e5), w0 = Math.max(w, Date.parse(CAL_FROM + 'T00:00:00')), f = d => new Date(d).toLocaleDateString('pl-PL', {day:'numeric', month:'short', ...(NEWS && new Date(d).getFullYear() !== d0.getFullYear() ? {year:'numeric'} : {})});
       if(!NEWS) return f(w0) + ' – ' + f(e); // kalendarz: same daty (miesiąc jest w nagłówku)
       return (w === cw ? 'Ten tydzień' : w === cw + 7 * 864e5 ? 'Przyszły tydzień' : w < cw ? 'Ostatnio wyszło' : '') + (w === cw || w === cw + 7 * 864e5 || w < cw ? ' · ' : '') + f(w0) + ' – ' + f(e); };
-    const row = it => { const a = calTba(it) ? null : findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
+    // płyty „TBA” też łączymy z albumem w bazie (ten sam wykonawca i tytuł)
+    const row = it => { const a = (it.aid && S.albums.get(it.aid)) || findAlbum(it.artist, it.title), cv = C.cov[ckey(it)], lis = a && inListen(a.id), vs = a ? visStats(a.id) : null, soon = it.ts && it.ts >= today;
       // przyciski: w Nowościach po prawej (w miejscu licznika dni), w kalendarzu pod opisem
-      const BT = `${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
+      const BT = `${NEWS || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
             ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c && c.src === 'db' ? `<button type="button" class="tilebtn on" disabled title="Album jest w bazie z datą premiery - pokazuje się w kalendarzu sam"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><small>w kalendarzu</small></button>` : c ? `<button type="button" class="tilebtn on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><small>w kalendarzu</small></button>` : `<button type="button" class="tilebtn" data-cc="${it.i}" title="Dodaj do kalendarza"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><small>do kalendarza</small></button>`; })()
               : ''}`;
       return `<div class="row rec" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
@@ -7648,7 +7649,7 @@ function viewCalendar(tabs, mode = 'cal'){
             it.ts && (NEWS || !soon) ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
           ${NEWS ? '' : (b2 => b2.trim() ? `<div class="btns">${b2}</div>` : '')(BT)}</div>
-        ${NEWS ? `<div class="pred calbtn">${BT}</div>` : `<div class="pred">${soon && !NEWS ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : soon ? '' : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div>`}</div>`; };
+        ${NEWS ? `<div class="pred calbtn">${BT}</div>` : `<div class="pred">${soon && !NEWS ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : soon ? '' : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : ''}</div>`}</div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
     C.open = C.open || new Set(); // kalendarz: wszystkie tygodnie zwinięte
     const wkHtml = ([k, arr]) => `<details class="calwk" data-wk="${k}" ${C.open.has(k) ? 'open' : ''}><summary><b>${esc(head(k))}</b><span class="muted">${arr.length} ${pl(arr.length, 'płyta', 'płyty', 'płyt')}</span></summary><div class="list news">${arr.map(row).join('')}</div></details>`;
