@@ -6648,7 +6648,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v296'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v297'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7595,7 +7595,9 @@ function viewCalendar(tabs, mode = 'cal'){
     const box = document.getElementById('clist'), st = document.getElementById('cst'); if(!box) return;
     // okładka z kalendarza, a jak jej nie ma - z tej samej płyty w Nowościach
     const fcov = new Map((C.feed || []).filter(x => x.cover).map(x => [simp(x.artist) + '|' + simp(cleanT(x.title)), x.cover]));
-    const man = (C.man || []).map(x => { const cv = x.cover || fcov.get(simp(x.artist) + '|' + simp(cleanT(x.title))) || '';
+    const man = (C.man || []).map(x0 => { const cv = x0.cover || fcov.get(simp(x0.artist) + '|' + simp(cleanT(x0.title))) || '';
+      // data premiery z albumu w bazie ma pierwszeństwo (np. ktoś uzupełnił dzień na stronie albumu)
+      const al = findAlbum(x0.artist, x0.title), ad = al && relDate(al), x = ad && /^\d{4}-\d{2}-\d{2}$/.test(ad) ? {...x0, rel_date:ad, rel_month:null} : x0;
       return {artist:x.artist, title:x.title, date:x.rel_date || null, month:x.rel_month || (x.rel_date ? x.rel_date.slice(0, 7) : null), year:parseInt(x.rel_date || x.rel_month) || null,
       genre:'', label:'', type:x.type || 'LP', thumb:cv, cover:cv, src:'man', mid:x.id, by:x.created_by}; });
     if(NEWS && C.feed === undefined){ box.innerHTML = '<div class="card empty">Wczytuję nowości…</div>'; return; }
