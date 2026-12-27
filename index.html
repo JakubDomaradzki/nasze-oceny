@@ -6639,7 +6639,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '26.12 · v285'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v286'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7599,8 +7599,15 @@ function viewCalendar(tabs, mode = 'cal'){
     const feed = NEWS ? C.feed.filter(x => C.mb || x.src !== 'mb').map(x => ({artist:x.artist, title:x.title, date:x.rel_date || null, month:x.rel_month || (x.rel_date ? x.rel_date.slice(0, 7) : null),
       year:parseInt(x.rel_date || x.rel_month) || null, type:x.type || 'LP', genre:x.genre || '', label:x.label || '', thumb:x.cover || '', cover:x.cover || '', src:x.src, mb:x.mbid || null,
       fresh:Date.now() - Date.parse(x.created_at) < 3 * 864e5 && C.feedFirst && Date.parse(x.created_at) - C.feedFirst > 3600e3})) : [];
-    const D = NEWS ? {items:feed, pages:C.lastPages || [], at:C.checkedAt || 0} : {items:man, pages:[], at:Date.now()};
-    const inCal = new Map(man.map(x => [ckey(x), x]));
+    // albumy z bazy z datą premiery od dziś - też w kalendarzu (bez dubli z wpisami kalendarza)
+    const manK = new Set(man.map(ckey)), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const dbIt = [...S.albums.values()].filter(a => !isSingle(a)).map(a => [a, relDate(a)])
+      .filter(([a, d]) => d && /^\d{4}-\d{2}-\d{2}$/.test(d) && Date.parse(d + 'T12:00:00') >= t0.getTime() && !manK.has(ckey(a)))
+      .map(([a, d]) => ({artist:a.artist, title:a.title, date:d, month:d.slice(0, 7), year:a.year || parseInt(d), genre:'', label:'', type:a.type || 'LP',
+        thumb:a.cover_url || '', cover:a.cover_url || '', src:'db', aid:a.id}));
+    const cal = man.concat(dbIt);
+    const D = NEWS ? {items:feed, pages:C.lastPages || [], at:C.checkedAt || 0} : {items:cal, pages:[], at:Date.now()};
+    const inCal = new Map(cal.map(x => [ckey(x), x]));
     C.cur = D;
     const fans = calFans(), d0 = new Date(); d0.setHours(0, 0, 0, 0); const today = d0.getTime(), from = Math.max(Date.parse(CAL_FROM + 'T00:00:00'), today - 7 * 864e5);
     const ym0 = new Date(from).getFullYear() + '-' + String(new Date(from).getMonth() + 1).padStart(2, '0');
@@ -7631,7 +7638,7 @@ function viewCalendar(tabs, mode = 'cal'){
             it.ts && (NEWS || !soon) ? `<span class="${soon ? 'soon' : ''}">${fmtDate(it.date)} - ${newsWhen(it.ts)}</span>` : '', it.label ? esc(it.label) : '',
             it.fans.length ? 'słuchają: ' + it.fans.slice(0, 5).map(u => avatar(u, 18)).join('') : ''].filter(Boolean).join(' · ')}</small>
           ${(b2 => b2.trim() ? `<div class="btns">${b2}</div>` : '')(`${NEWS || calTba(it) || a ? '' : `<button type="button" class="sm" data-ca="${it.i}">+ Dodaj do bazy</button>`}
-            ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
+            ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c && c.src === 'db' ? `<button type="button" class="sm btn-on" disabled title="Album jest w bazie z datą premiery - pokazuje się w kalendarzu sam">📅 W kalendarzu</button>` : c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
               : ''}`)}</div>
         <div class="pred">${soon ? `<span class="cdown"><b>${daysTo(it.ts)}</b><small>${pl(daysTo(it.ts),'dzień','dni','dni')}</small></span>` : a && vs.n ? `${badge(vs.avg)}<small>${ocen(vs.n)}</small>` : it.fans.length ? '<small class="calnew">nasz</small>' : ''}</div></div>`; };
     // Kalendarz: tygodnie do rozwijania (otwarte: dwa najbliższe); Nowości: zwykłe nagłówki
