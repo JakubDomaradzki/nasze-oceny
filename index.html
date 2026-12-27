@@ -3248,13 +3248,14 @@ async function autoFillMeta(all){
   Object.assign(AF, {run:true, all, done:0, total:albums.length + arts.length, g:0, c:0}); afDraw();
   let dirty = false, lastR = Date.now();
   const tick = ch => { AF.done++; if(ch) dirty = true; afDraw();
-    if(dirty && Date.now() - lastR > 8000 && !document.querySelector('input:focus,textarea:focus,select:focus')){ lastR = Date.now(); dirty = false; if(!/^#\/(import|plan)/.test(location.hash)) render(); } };
+    if(dirty && Date.now() - lastR > 8000 && !document.querySelector('input:focus,textarea:focus,select:focus')){ lastR = Date.now(); dirty = false; if(!/^#\/(import|plan|dodaj|edytuj|edit)/.test(location.hash)) render(); } };
   const gq = albums.slice();
   const gWorker = async () => { while(gq.length){ const a = gq.shift(); try { tick(await afGenre(a)); } catch(e){ tick(false); } } };
   const cWorker = async () => { for(const p of arts){ try { tick(await afCountry(p)); } catch(e){ tick(false); } } };
   await Promise.all([gWorker(), gWorker(), cWorker()]);
   AF.run = false; afDraw();
-  if(AF.g || AF.c){ if(!/^#\/import/.test(location.hash)) render(); if(all) toast(`Uzupełniono: ${AF.g} gatunków, ${AF.c} krajów`); }
+  // formularzy nie przerysowujemy - kasowałoby to, co ktoś wpisuje
+  if(AF.g || AF.c){ if(!/^#\/(import|plan|dodaj|edytuj|edit)/.test(location.hash)) render(); if(all) toast(`Uzupełniono: ${AF.g} gatunków, ${AF.c} krajów`); }
   if(AF.all && !all){ AF.all = false; autoFillMeta(true); } // ktoś kliknął "wszystko" w trakcie pracy w tle
 }
 function afDraw(){
@@ -6639,7 +6640,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v286'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v288'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7578,7 +7579,7 @@ function viewCalendar(tabs, mode = 'cal'){
   // Nowości: stała, wspólna lista z bazy (update28.sql) - uzupełniana tylko przyciskiem „Sprawdź nowości”
   const isA = me().is_admin;
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
-  app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z Nowości.'}</p>${tabs}
+  app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
     <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
       ${NEWS ? `<label style="flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--text)"><input type="checkbox" id="cmb" ${C.mb ? 'checked' : ''} style="width:auto"> Także z MusicBrainz</label>
       <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Dodaj premiery</button>' : ''}</div>
