@@ -1448,6 +1448,9 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tilebtn:hover:not(:disabled){border-color:#3fa34d}
 .tilebtn.on{border-color:#3fa34d;color:#3fa34d;background:color-mix(in srgb,#3fa34d 12%,var(--card))}.tilebtn.on small{color:#3fa34d}
 .tilebtn:disabled{cursor:default}
+.ccf{position:relative}.ccf select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ccf .flag{width:26px;height:auto;border-radius:3px}.ccf small{max-width:78px;overflow:hidden;text-overflow:ellipsis}
+.calcnt{font-size:14px;font-weight:700;color:var(--muted);margin:2px 0 10px}
 .calnew{font-weight:800;color:var(--accent)!important}
 .hpoll{display:grid;gap:12px;padding:14px 16px 14px 22px;margin:0 0 18px;border-radius:18px;color:var(--text);
   background:radial-gradient(60% 140% at 0% 0%,rgba(255,176,32,.38),transparent 60%),radial-gradient(50% 140% at 55% 100%,rgba(255,92,138,.28),transparent 60%),radial-gradient(45% 140% at 100% 0%,rgba(124,108,255,.28),transparent 60%),var(--card);
@@ -6648,7 +6651,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v298'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v299'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7588,8 +7591,9 @@ function viewCalendar(tabs, mode = 'cal'){
   const isA = me().is_admin;
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
   app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
-    <div class="filters">      ${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="tilebtn" id="cpaste" title="Dodaj premiery z listy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>dodaj ręcznie</small></button>' : ''}</div>
-    <div id="cpp"></div><div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
+    ${NEWS ? '' : '<div id="cst" class="calcnt"></div>'}
+    <div class="filters">${NEWS ? '' : '<label class="tilebtn ccf" id="ccfw" title="Filtruj po kraju"><span id="ccfi"></span><small id="ccfl">kraj</small><select id="ccf" aria-label="Kraj wykonawcy"></select></label>'}${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="tilebtn" id="cpaste" title="Dodaj premiery z listy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>dodaj ręcznie</small></button>' : ''}</div>
+    <div id="cpp"></div>${NEWS ? '<div id="cst" class="muted small" style="margin:-4px 0 12px"></div>' : ''}<div id="clist"></div>`;
   const ckey = it => simp(it.artist) + '|' + simp(it.title);
   const draw = () => {
     const box = document.getElementById('clist'), st = document.getElementById('cst'); if(!box) return;
@@ -7622,8 +7626,20 @@ function viewCalendar(tabs, mode = 'cal'){
     const ym0 = new Date(from).getFullYear() + '-' + String(new Date(from).getMonth() + 1).padStart(2, '0');
     let L = D.items.map((it, i) => ({...it, i, ts:it.date ? Date.parse(it.date + 'T12:00:00') : null, fans:fans(it)}))
       .filter(it => it.ts ? it.ts >= from : it.month ? (it.month.length === 4 ? it.month >= ym0.slice(0, 4) : it.month >= ym0) : true);
+    // kalendarz: filtr po kraju wykonawcy (flaga)
+    if(!NEWS){ const ccOf = it => [...new Set([...countriesOf(it.artist), ...artistParts(it.artist).flatMap(p => countriesOf(p))])];
+      const cnt = new Map(); for(const it of L) for(const c of ccOf(it)) cnt.set(c, (cnt.get(c) || 0) + 1);
+      if(C.cc && !cnt.has(C.cc)) C.cc = '';
+      const sel = document.getElementById('ccf');
+      if(sel){ sel.innerHTML = `<option value="">Wszystkie kraje (${L.length})</option>` + [...cnt].sort((a, b) => b[1] - a[1] || (COUNTRY_N[a[0]] || a[0]).localeCompare(COUNTRY_N[b[0]] || b[0], 'pl'))
+          .map(([c, n]) => `<option value="${c}" ${c === C.cc ? 'selected' : ''}>${flagEmoji(c)} ${esc(COUNTRY_N[c] || c)} (${n})</option>`).join('');
+        document.getElementById('ccfi').innerHTML = C.cc ? flagHtml(C.cc) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+        document.getElementById('ccfl').textContent = C.cc ? (COUNTRY_N[C.cc] || C.cc) : 'kraj';
+        document.getElementById('ccfw').classList.toggle('on', !!C.cc);
+        sel.onchange = () => { C.cc = sel.value; draw(); }; }
+      if(C.cc) L = L.filter(it => ccOf(it).includes(C.cc)); }
     if(!C.busy) st.textContent = NEWS ? `Na liście: ${L.length} ${pl(L.length, 'płyta', 'płyty', 'płyt')}${D.at ? ' · ostatnio sprawdzane ' + timeAgo(new Date(D.at).toISOString()) : ''}${D.pages.length ? ' · ' + D.pages.map(p => `${p.src}: ${p.err ? 'błąd' + (p.msg ? ' (' + p.msg + ')' : '') : p.n}`).join(', ') : ''}`
-      : `W kalendarzu: ${L.length} ${pl(L.length, 'płyta', 'płyty', 'płyt')}`;
+      : `${L.length} ${pl(L.length, 'płyta', 'płyty', 'płyt')} w kalendarzu${C.cc ? ' · ' + (COUNTRY_N[C.cc] || C.cc) : ''}`;
     // grupy: tygodnie (od poniedziałku), potem miesiące bez dnia, na końcu bez daty
     const wk = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
     const cw = wk(today), G = new Map();
