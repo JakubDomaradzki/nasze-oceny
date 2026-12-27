@@ -1538,7 +1538,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .pollrk{width:26px;text-align:right;font-weight:800;color:var(--muted)}.pollres{text-align:right;margin-left:auto}.pollres b{display:block}.pollres small{font-size:12px;color:var(--muted)}
 .btn-like{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;background:var(--card)}
 .pollpts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 18px;margin-top:14px;font-size:13px;color:var(--muted)}.pollpts>b{grid-column:1/-1;color:var(--text);margin-bottom:2px}.pollpts>i{font-style:normal;font-weight:700;color:var(--text)}
-.calfresh{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.calfresh{display:inline-block;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#2e8b3e;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 .calmbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .calmbar button{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:1px;min-width:62px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer;font:inherit;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
 .calmbar button:hover{border-color:color-mix(in srgb,var(--acc,#3fa34d) 60%,var(--line));transform:translateY(-1px)}
@@ -6643,7 +6643,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v291'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '27.12 · v292'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7584,8 +7584,7 @@ function viewCalendar(tabs, mode = 'cal'){
   try { C.cov = JSON.parse(localStorage.getItem('oceny_calcov') || '{}'); } catch(e){ C.cov = {}; }
   app.innerHTML = `<h1>${NEWS ? 'Odkrywaj' : 'Kalendarz premier'}</h1><p class="sub">${NEWS ? 'Nowości i zapowiedzi od stycznia 2027 - także wykonawców, których jeszcze nie słuchacie. Klikając „Do kalendarza”, dodajesz płytę do wspólnego kalendarza.' : 'Wspólny kalendarz premier - płyty, które ktoś dodał z <a class="link" href="#/odkrywaj/nowosci">Nowości</a>.'}</p>${tabs}
     <div class="filters">${segHtml('cscope', C.only ? 'our' : 'all', [['all','Wszystkie'],['our','Tylko nasi wykonawcy']])}
-      ${NEWS ? `<label style="flex-direction:row;align-items:center;gap:6px;font-size:13.5px;color:var(--text)"><input type="checkbox" id="cmb" ${C.mb ? 'checked' : ''} style="width:auto"> Także z MusicBrainz</label>
-      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Dodaj premiery</button>' : ''}</div>
+      ${NEWS ? `      <button type="button" id="cref" ${C.busy ? 'disabled' : ''}>🔎 Sprawdź nowości</button>` : ''}${!NEWS && isA ? '<button type="button" class="sm" id="cpaste">Dodaj premiery</button>' : ''}</div>
     <div id="cpp"></div><div id="cst" class="muted small" style="margin:-4px 0 12px"></div><div id="clist"></div>`;
   const ckey = it => simp(it.artist) + '|' + simp(it.title);
   const draw = () => {
@@ -7600,7 +7599,7 @@ function viewCalendar(tabs, mode = 'cal'){
     if(NEWS && !C.feed.length){ box.innerHTML = C.busy ? '<div class="card empty">Szukam nowości…</div>' : '<div class="card empty">Lista jest pusta - kliknij „🔎 Sprawdź nowości”.</div>'; return; }
     if(!NEWS && C.man === undefined){ box.innerHTML = '<div class="card empty">Wczytuję kalendarz…</div>'; return; }
     if(!NEWS && C.man === null){ box.innerHTML = '<div class="card empty">Kalendarz wymaga <b>update23.sql</b> w Supabase.</div>'; return; }
-    const feed = NEWS ? C.feed.filter(x => C.mb || x.src !== 'mb').map(x => ({artist:x.artist, title:x.title, date:x.rel_date || null, month:x.rel_month || (x.rel_date ? x.rel_date.slice(0, 7) : null),
+    const feed = NEWS ? C.feed.filter(x => true) /* zawsze też MusicBrainz */.map(x => ({artist:x.artist, title:x.title, date:x.rel_date || null, month:x.rel_month || (x.rel_date ? x.rel_date.slice(0, 7) : null),
       year:parseInt(x.rel_date || x.rel_month) || null, type:x.type || 'LP', genre:x.genre || '', label:x.label || '', thumb:x.cover || '', cover:x.cover || '', src:x.src, mb:x.mbid || null,
       fresh:Date.now() - Date.parse(x.created_at) < 3 * 864e5 && C.feedFirst && Date.parse(x.created_at) - C.feedFirst > 3600e3})) : [];
     // albumy z bazy z datą premiery od dziś - też w kalendarzu (bez dubli z wpisami kalendarza)
@@ -7638,7 +7637,7 @@ function viewCalendar(tabs, mode = 'cal'){
             ${NEWS ? (() => { const c = inCal.get(ckey(it)); return c && c.src === 'db' ? `<button type="button" class="sm btn-on" disabled title="Album jest w bazie z datą premiery - pokazuje się w kalendarzu sam">📅 W kalendarzu</button>` : c ? `<button type="button" class="sm btn-on" data-cd="${c.mid}" ${isA || c.by === S.user.id ? '' : 'disabled'} title="${isA || c.by === S.user.id ? 'Usuń z kalendarza' : 'Dodane do kalendarza przez ' + esc(pname(c.by))}">📅 W kalendarzu</button>` : `<button type="button" class="sm" data-cc="${it.i}">📅 Do kalendarza</button>`; })()
               : ''}`;
       return `<div class="row rec${it.fans.length ? ' calour' : ''}" data-ck="${esc(ckey(it))}">${a ? `<a href="#/album/${a.id}">${coverHtml(a, 'c56')}</a>` : coverHtml({title:it.title, cover_url:it.thumb || (cv && cv.t) || (it.mb ? `https://coverartarchive.org/release-group/${it.mb}/front-250` : '')}, 'c56')}
-        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}</b></a>` : `<b>${esc(it.title)}</b>`}${it.fresh ? ' <span class="calfresh">nowe</span>' : ''}${NEWS ? `<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>`
+        <div class="meta">${a ? `<a href="#/album/${a.id}"><b>${esc(it.title)}${it.fresh ? '<em class="calfresh">nowe</em>' : ''}</b></a>` : `<b>${esc(it.title)}${it.fresh ? '<em class="calfresh">nowe</em>' : ''}</b>`}${NEWS ? `<span>${esc(it.artist)}${it.genre ? ' · ' + esc(it.genre.toLocaleLowerCase('pl')) : ''}</span>`
             : `<span class="calart">${artistParts(it.artist).length > 1 ? artistParts(it.artist).map(p => flagsHtml(countryOf(p)) + esc(p)).join(', ') : flagsHtml(countryOf(it.artist) || countryOf(artistParts(it.artist)[0] || it.artist)) + esc(it.artist)}</span>`}
           <small class="why">${[
             // kalendarz: zamiast daty (dni są w kwadracie obok) gatunek; data tylko dla płyt, które już wyszły
@@ -7745,7 +7744,6 @@ function viewCalendar(tabs, mode = 'cal'){
   const loadFeed = async () => { const r = await fetchPaged(() => sb.from('release_feed').select('*').order('id'));
     C.feed = r.error ? null : r.data; if(C.feed && C.feed.length) C.feedFirst = Math.min(...C.feed.map(x => Date.parse(x.created_at))); };
   if(NEWS){ if(!C.checkedAt){ try { C.checkedAt = +localStorage.getItem('oceny_feedchk') || 0; } catch(e){} }
-    document.getElementById('cmb').onchange = e => { C.mb = e.target.checked; draw(); };
     document.getElementById('cref').onclick = () => { if(C.feed === null) return toast('Uruchom update28.sql w Supabase', true); loadMan(); run(); };
     if(C.feed === undefined || Date.now() - (C.feedAt || 0) > 10 * 60e3) loadFeed().then(() => { C.feedAt = Date.now(); if(here()) draw(); }); }
   else if(C.feed === undefined) loadFeed().then(() => { C.feedAt = Date.now(); if(here()) draw(); }); // kalendarz: okładki z Nowości
