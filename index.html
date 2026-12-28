@@ -5704,7 +5704,7 @@ function viewYear26(){
   // [ikona, tytuł, opis, duży, kolor1, kolor2, kolor3]
   const T = [
     ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
-    ['🏆', 'Nagrody grupy', awOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Zgłaszaj nominacje!' : 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Poznaj nominowanych!', 'big', '#f5c400', '#8b5cf6'],
+    ['🏆', 'Nagrody grupy', awOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Zgłaszaj nominacje!' : pollOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Głosuj w każdej kategorii!' : 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne.', 'big', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
@@ -5713,7 +5713,7 @@ function viewYear26(){
   const blindOn = false;
   const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆', play = big === 'games' || poll || aw;
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}${aw && awOpen() ? `<div class="y26clk"><small>Zgłaszanie nominacji kończy się za</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
+      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}${aw && awOpen() ? `<div class="y26clk"><small>Zgłaszanie nominacji kończy się za</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</div>` : aw ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false, POLL_END, 'Głosowanie zakończone')}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
   // plebiscyt i nagrody nad grami, reszta kafelków pod Wrapped
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     <div class="y26g" style="margin-bottom:14px">${tile(T[0])}</div><div class="y26g" style="margin-bottom:14px">${tile(T[1])}</div>${gamesTile}${wrapTeaserHtml(true)}
@@ -5913,7 +5913,7 @@ async function viewAwards(arg){
       ${awOpen() ? `<p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>`
       : `<div class="pclkw"><small>${pollOpen() ? 'Do końca głosowania' : 'Głosowanie zakończone'}</small>${pollClock(true, POLL_END, 'Głosowanie zakończone')}</div>
-      <p class="sub">Głosujemy! W każdej kategorii wybierz 1., 2. i 3. miejsce (3, 2 i 1 pkt) i wyślij głos. Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
+      <p class="sub">Głosujemy! W każdej kategorii wybierz 1., 2. i 3. miejsce (3, 2 i 1 pkt) i wyślij głos.${NOMS.size < AW_CATS.length ? ` Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
       ${NOMS.size ? '' : '<div class="card empty">Pierwsze nominacje już wkrótce.</div>'}`}
       <div class="awg">${[...AW_CATS].filter(c => awOpen() || NOMS.has(c.k)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
         if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P, {vote:VOTES.get(c.k), sel:SEL[c.k] || [], n:VC.get(c.k) || 0});
@@ -6068,7 +6068,7 @@ function awNomCard(c, items, P, V = {}){
     : !pollOpen() ? '<div class="awvok muted">Głosowanie zakończone</div>'
     : `<div class="awpb"><button type="button" class="sm ${picks.length === need ? 'primary' : ''}" data-vsend="${c.k}" ${picks.length === need ? '' : 'disabled'}>Wyślij głos${picks.length < need ? ` (${picks.length}/${need})` : ''}</button>${picks.length ? `<button type="button" class="sm" data-vclr="${c.k}">Wyczyść</button>` : ''}</div>
        <small class="awvwarn">Wysłanego głosu nie można zmienić.</small>`;
-  return `<section class="card awc awnc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Nominowani · zagłosowało: ${V.n || 0} ${pl(V.n || 0, 'osoba', 'osoby', 'osób')}</small></div>${me().is_admin ? `<button type="button" class="sm" data-awg="${c.k}">Grafika</button>` : ''}</div>
+  return `<section class="card awc awnc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Nominowani · zagłosowało: ${V.n || 0} ${pl(V.n || 0, 'osoba', 'osoby', 'osób')}</small></div></div>
     ${open ? `<small class="awvhint">Kliknij po kolei 1., 2. i 3. miejsce</small>` : ''}
     <div class="${big ? 'awng' : 'awvl'}">${L.map(one).join('')}</div>${foot}</section>`;
 }
@@ -6825,7 +6825,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.12 · v309'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '28.12 · v311'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7238,7 +7238,8 @@ function pollBannerHtml(){
     <span class="hpc"><small>Do końca pozostało</small>${pollClock(false)}</span><span class="hpgo">Zagłosuj</span></a>`);
   if(awOpen()) R.push(`<a class="hprow" href="#/nagrody"><span class="hpt">Trwa zgłaszanie nominacji do nagród grupy!</span>
     <span class="hpc"><small>Do końca pozostało</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</span><span class="hpgo">Zgłoś</span></a>`);
-  else R.push(`<a class="hprow" href="#/nagrody"><span class="hpt">Nagrody grupy ${WRAP_YEAR} - ogłaszamy nominacje!</span><span class="hpgo" style="margin-left:auto">Poznaj nominowanych</span></a>`);
+  else if(pollOpen()) R.push(`<a class="hprow" href="#/nagrody"><span class="hpt">Trwa głosowanie w nagrodach grupy!</span>
+    <span class="hpc"><small>Do końca pozostało</small>${pollClock(false, POLL_END, 'Głosowanie zakończone')}</span><span class="hpgo">Zagłosuj</span></a>`);
   return R.length ? `<div class="hpoll">${R.join('')}</div>` : '';
 }
 function viewHome(){
