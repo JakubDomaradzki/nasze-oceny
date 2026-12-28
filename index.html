@@ -5913,7 +5913,7 @@ async function viewAwards(arg){
       ${awOpen() ? `<p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>`
       : `<div class="pclkw"><small>${pollOpen() ? 'Do końca głosowania' : 'Głosowanie zakończone'}</small>${pollClock(true, POLL_END, 'Głosowanie zakończone')}</div>
-      <p class="sub">Głosujemy! W każdej kategorii wybierz 1., 2. i 3. miejsce (3, 2 i 1 pkt) i wyślij głos.${NOMS.size < AW_CATS.length ? ` Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
+      <p class="sub"><b>Głosujemy!</b><br>W każdej kategorii wybierz 1., 2. i 3. miejsce i wyślij głos.${NOMS.size < AW_CATS.length ? ` Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
       ${NOMS.size ? '' : '<div class="card empty">Pierwsze nominacje już wkrótce.</div>'}`}
       <div class="awg">${[...AW_CATS].filter(c => awOpen() || NOMS.has(c.k)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
         if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P, {vote:VOTES.get(c.k), sel:SEL[c.k] || [], n:VC.get(c.k) || 0});
@@ -6825,7 +6825,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.12 · v311'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '28.12 · v312'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
