@@ -1454,6 +1454,15 @@ a.ps-row[href]:hover{background:var(--soft)}
 .awnc{border:1px solid color-mix(in srgb,#3fa34d 45%,var(--line))}.awnc .awh .sm{margin-left:auto}
 .awng{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}.awni{min-width:0;text-align:center}.awni .cover,.awni .noimg{width:100%;aspect-ratio:1;height:auto;border-radius:12px;display:block}.awni b{display:block;font-size:13px;margin-top:6px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awni small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .awgm{max-width:420px;padding:14px}.awgm img{width:100%;border-radius:12px;display:block}
+.awvi{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.awvi:disabled,.awvc:disabled{cursor:default;opacity:1}
+.awcv{position:relative;display:block;border-radius:12px;outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s}
+.awvi.on .awcv,.awvc.on{outline-color:#3fa34d}.awvi:not(:disabled):hover .awcv{outline-color:color-mix(in srgb,#3fa34d 45%,transparent)}
+.awpl{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.awpl.awq1{background:#f5c400}.awpl.awq2{background:#cfd6de}.awpl.awq3{background:#d0894a}
+.awvl{display:grid;gap:8px}.awvc{appearance:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:12px;padding:4px;font:inherit;color:inherit;cursor:pointer;text-align:left;outline:2px solid transparent}.awvc .awpl{position:static;flex:none}.awvc:disabled{cursor:default}
+.awvhint{display:block;color:var(--muted);font-weight:600;margin:-2px 0 10px}.awvwarn{display:block;color:#e5484d;font-weight:600;margin-top:6px}
+.awpb .primary{background:#3fa34d;color:#fff;border-color:#3fa34d}
+.awvok{margin-top:12px;font-weight:800;color:#3fa34d}.awf{flex:none;font-variant-numeric:tabular-nums}
 .awme{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#2e8b3e;border-radius:999px;padding:2px 7px;margin-left:6px}
 .ccf{position:relative}.ccf select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .ccf .flag{width:26px;height:auto;border-radius:3px}.ccf small{max-width:78px;overflow:hidden;text-overflow:ellipsis}
@@ -5881,6 +5890,7 @@ function awChip(c, x, act){
 
 async function viewAwards(arg){
   if(arg === 'zgloszenia'){ if(!me().is_admin){ location.hash = '#/nagrody'; return; } return viewAwardsAdmin(); } // podliczenie tylko dla admina
+  if(arg === 'wyniki'){ if(!me().is_admin){ location.hash = '#/nagrody'; return; } return viewAwardsResults(); }
   const Y = WRAP_YEAR, W = S.aw || (S.aw = {open:null});
   app.innerHTML = '<div class="card empty">Wczytuję…</div>';
   try { await allTrLoad(); } catch(e){}
@@ -5891,17 +5901,22 @@ async function viewAwards(arg){
   // ogłoszone nominacje (update37.sql) - widzą wszyscy
   const nq = await sb.from('award_noms').select('cat,items').eq('year', Y);
   const NOMS = new Map((nq.data || []).map(x => [x.cat, x.items || []]));
+  // głosowanie (update38.sql): moje głosy + ile osób zagłosowało
+  const [vq, cq] = await Promise.all([sb.from('award_votes').select('cat,p1,p2,p3').eq('year', Y).eq('user_id', S.user.id), sb.rpc('award_vote_counts', {y:Y})]);
+  const VOTES = new Map((vq.data || []).map(v => [v.cat, v])), VC = new Map((cq.data || []).map(x => [x.cat, Number(x.n)]));
+  const SEL = W.sel || (W.sel = {});
   if(route().page !== 'nagrody') return;
   const draw = () => {
     const done = AW_CATS.filter(c => mine.some(x => x.cat === c.k)).length;
-    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Nagrody grupy ${Y}</h1>${me().is_admin ? '<a class="btn-like" href="#/nagrody/zgloszenia">Zgłoszenia (admin)</a>' : ''}</div>
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Nagrody grupy ${Y}</h1>${me().is_admin && awOpen() ? '<a class="btn-like" href="#/nagrody/zgloszenia">Zgłoszenia (admin)</a>' : ''}${me().is_admin && !awOpen() ? '<a class="btn-like" href="#/nagrody/wyniki">Wyniki (admin)</a>' : ''}</div>
       ${awOpen() ? `<div class="pclkw"><small>Do końca zgłaszania nominacji</small>${pollClock(true, AW_END, 'Zgłaszanie zakończone')}</div>` : ''}
       ${awOpen() ? `<p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>`
-      : `<p class="sub">Nominacje odsłaniamy stopniowo - kategoria po kategorii, co jakiś czas. Zaglądaj tu, żeby poznać kolejnych nominowanych!${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}</p>
+      : `<div class="pclkw"><small>${pollOpen() ? 'Do końca głosowania' : 'Głosowanie zakończone'}</small>${pollClock(true, POLL_END, 'Głosowanie zakończone')}</div>
+      <p class="sub">Głosujemy! W każdej kategorii wybierz 1., 2. i 3. miejsce (3, 2 i 1 pkt) i wyślij głos. Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
       ${NOMS.size ? '' : '<div class="card empty">Pierwsze nominacje już wkrótce.</div>'}`}
       <div class="awg">${[...AW_CATS].filter(c => awOpen() || NOMS.has(c.k)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
-        if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P);
+        if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P, {vote:VOTES.get(c.k), sel:SEL[c.k] || [], n:VC.get(c.k) || 0});
         return `<section class="card awc" data-c="${c.k}"><div class="awh" data-br="${c.k}" role="button" tabindex="0" title="Pokaż wszystkie"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
             <span class="awn ${my.length ? 'full' : ''}" title="Twoje propozycje">${my.length}</span></div>
           ${full ? '<div class="awsoon">Nominacje wkrótce</div>' : ''}${my.length ? `${full ? '<small class="muted awmyh">Twoje zgłoszenia</small>' : ''}<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), full ? '' : `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
@@ -5910,6 +5925,21 @@ async function viewAwards(arg){
 
         </section>`; }).join('')}</div>`;
     app.querySelectorAll('[data-awg]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.awg); awGraphic(c, NOMS.get(c.k) || []); });
+    // głosowanie: klik = kolejne wolne miejsce (1, 2, 3), ponowny klik zdejmuje
+    app.querySelectorAll('[data-vk]').forEach(b => b.onclick = () => { const k = b.dataset.vc, it = b.dataset.vk;
+      if(!pollOpen() || VOTES.has(k)) return; const L = SEL[k] || (SEL[k] = []), need = Math.min(3, (NOMS.get(k) || []).length), i = L.indexOf(it);
+      if(i >= 0) L.splice(i, 1); else if(L.length < need) L.push(it); else return toast('Masz już 3 miejsca - kliknij wybraną pozycję, żeby ją zdjąć');
+      draw(); });
+    app.querySelectorAll('[data-vclr]').forEach(b => b.onclick = () => { SEL[b.dataset.vclr] = []; draw(); });
+    app.querySelectorAll('[data-vsend]').forEach(b => b.onclick = async () => { const k = b.dataset.vsend, L = SEL[k] || [], c = AW_CATS.find(x => x.k === k);
+      if(!pollOpen()) return toast('Głosowanie jest już zamknięte', true);
+      if(!confirm(`Wysłać głos w kategorii „${c.n}”? Wysłanego głosu nie można zmienić.`)) return;
+      b.disabled = true;
+      const row = {year:Y, cat:k, p1:L[0], p2:L[1] || null, p3:L[2] || null};
+      const { error } = await sb.from('award_votes').insert(row);
+      if(error){ b.disabled = false; return toast(errMsg(error), true); }
+      VOTES.set(k, row); VC.set(k, (VC.get(k) || 0) + 1); if(![...VOTES.keys()].some(x => x !== k)) VC.set('*', (VC.get('*') || 0) + 1);
+      delete SEL[k]; toast('Głos wysłany: ' + c.n); draw(); });
     bind();
   };
   const add = async (c, id, label, quiet) => {
@@ -6025,12 +6055,42 @@ async function viewAwardsAdmin(){
 }
 
 // karta ogłoszonej kategorii - nominowani bez liczby głosów
-function awNomCard(c, items, P){
+function awNomCard(c, items, P, V = {}){
   P = P || awPool(c);
-  const L = items.map(x => { const it = awItem(c, x.item, x.label, P); return {...it, label:it.label || x.label, sub:it.sub || x.sub || ''}; }).sort((a, b) => a.label.localeCompare(b.label, 'pl'));
-  const big = c.kind !== 'comment';
-  return `<section class="card awc awnc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Nominowani</small></div>${me().is_admin ? `<button type="button" class="sm" data-awg="${c.k}">Grafika</button>` : ''}</div>
-    <div class="${big ? 'awng' : 'awl'}">${L.map(x => big ? `<div class="awni">${x.a ? coverHtml(x.a, 'c260') : '<span class="noimg"></span>'}<b>${esc(x.label)}</b><small>${esc(c.kind === 'track' && x.a ? x.a.artist : x.sub || '')}</small></div>` : awChip(c, x)).join('')}</div></section>`;
+  const L = items.map(x => { const it = awItem(c, x.item, x.label, P); return {...it, key:x.item, label:it.label || x.label, sub:it.sub || x.sub || ''}; }).sort((a, b) => a.label.localeCompare(b.label, 'pl'));
+  const big = c.kind !== 'comment', voted = V.vote, open = pollOpen() && !voted, need = Math.min(3, L.length);
+  const picks = voted ? [voted.p1, voted.p2, voted.p3] : (V.sel || []);
+  const place = k => { const i = picks.indexOf(k); return i >= 0 ? `<span class="awpl awq${i + 1}">${i + 1}</span>` : ''; };
+  const one = x => { const pl1 = place(x.key), on = pl1 ? ' on' : '';
+    return big ? `<button type="button" class="awni awvi${on}" ${open ? `data-vk="${esc(x.key)}" data-vc="${c.k}"` : 'disabled'}><span class="awcv">${x.a ? coverHtml(x.a, 'c260') : '<span class="noimg"></span>'}${pl1}</span><b>${esc(x.label)}</b><small>${esc(c.kind === 'track' && x.a ? x.a.artist : x.sub || '')}</small></button>`
+      : `<button type="button" class="awvc${on}" ${open ? `data-vk="${esc(x.key)}" data-vc="${c.k}"` : 'disabled'}>${pl1}${awChip(c, x)}</button>`; };
+  const foot = voted ? '<div class="awvok">✓ Głos wysłany</div>'
+    : !pollOpen() ? '<div class="awvok muted">Głosowanie zakończone</div>'
+    : `<div class="awpb"><button type="button" class="sm ${picks.length === need ? 'primary' : ''}" data-vsend="${c.k}" ${picks.length === need ? '' : 'disabled'}>Wyślij głos${picks.length < need ? ` (${picks.length}/${need})` : ''}</button>${picks.length ? `<button type="button" class="sm" data-vclr="${c.k}">Wyczyść</button>` : ''}</div>
+       <small class="awvwarn">Wysłanego głosu nie można zmienić.</small>`;
+  return `<section class="card awc awnc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Nominowani · zagłosowało: ${V.n || 0} ${pl(V.n || 0, 'osoba', 'osoby', 'osób')}</small></div>${me().is_admin ? `<button type="button" class="sm" data-awg="${c.k}">Grafika</button>` : ''}</div>
+    ${open ? `<small class="awvhint">Kliknij po kolei 1., 2. i 3. miejsce</small>` : ''}
+    <div class="${big ? 'awng' : 'awvl'}">${L.map(one).join('')}</div>${foot}</section>`;
+}
+
+// wyniki głosowania w nagrodach (tylko admin): 3-2-1 pkt, remis - więcej 1. miejsc, potem 2.
+async function viewAwardsResults(){
+  const Y = WRAP_YEAR;
+  app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
+  try { await allTrLoad(); } catch(e){}
+  const [r, nq] = await Promise.all([fetchPaged(() => sb.from('award_votes').select('cat,p1,p2,p3,user_id').eq('year', Y).order('cat').order('user_id')), sb.from('award_noms').select('cat,items').eq('year', Y)]);
+  if(route().page !== 'nagrody') return;
+  if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update38.sql w Supabase.</small></div>`; return; }
+  const NOMS = new Map((nq.data || []).map(x => [x.cat, x.items || []])), people = new Set(r.data.map(x => x.user_id)).size;
+  app.innerHTML = `<a class="link small" href="#/nagrody">← Nagrody grupy</a><h1>Wyniki nagród ${Y}</h1>
+    <p class="sub">Widzisz tylko Ty. ${people} ${pl(people, 'osoba zagłosowała', 'osoby zagłosowały', 'osób zagłosowało')}. Punkty: 1. miejsce 3 pkt, 2. miejsce 2 pkt, 3. miejsce 1 pkt; przy remisie wyżej ta z większą liczbą 1. miejsc, potem 2.</p>
+    <div class="awg">${AW_CATS.filter(c => NOMS.has(c.k)).map(c => { const P = awPool(c), V = r.data.filter(x => x.cat === c.k), m = new Map();
+      for(const x of NOMS.get(c.k)) m.set(x.item, {item:x.item, label:x.label, pts:0, f:[0, 0, 0]});
+      for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
+      const L = [...m.values()].sort((a, b) => b.pts - a.pts || b.f[0] - a.f[0] || b.f[1] - a.f[1] || String(a.label).localeCompare(String(b.label), 'pl'));
+      return `<section class="card awc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small>${V.length} ${pl(V.length, 'głos', 'głosy', 'głosów')}</small></div></div>
+        <div class="awrk">${L.map((o, i) => `<div class="${i === 0 && o.pts ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}<small class="muted awf" title="1. / 2. / 3. miejsca">${o.f.join(' / ')}</small><b class="cnt">${o.pts}</b></div>`).join('')}</div>
+      </section>`; }).join('') || '<div class="card empty">Brak ogłoszonych kategorii.</div>'}</div>`;
 }
 
 // grafika z nominowanymi (1080×1920, do udostępnienia) - styl „Nasze oceny”
@@ -6765,7 +6825,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.12 · v307'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '28.12 · v309'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
