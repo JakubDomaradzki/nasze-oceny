@@ -1448,6 +1448,12 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tilebtn:hover:not(:disabled){border-color:#3fa34d}
 .tilebtn.on{border-color:#3fa34d;color:#3fa34d;background:color-mix(in srgb,#3fa34d 12%,var(--card))}.tilebtn.on small{color:#3fa34d}
 .tilebtn:disabled{cursor:default}
+.awrk label{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:12px;cursor:pointer}.awrk label.top{background:color-mix(in srgb,#f5c400 12%,var(--card))}.awck{width:18px;height:18px;flex:none;accent-color:#3fa34d}
+.awpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.awpub{color:#3fa34d;font-weight:700}
+.awsoon{font-size:13px;font-weight:700;color:var(--muted);padding:6px 2px 10px}.awmyh{display:block;margin:0 0 6px}
+.awnc{border:1px solid color-mix(in srgb,#3fa34d 45%,var(--line))}.awnc .awh .sm{margin-left:auto}
+.awng{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}.awni{min-width:0;text-align:center}.awni .cover,.awni .noimg{width:100%;aspect-ratio:1;height:auto;border-radius:12px;display:block}.awni b{display:block;font-size:13px;margin-top:6px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awni small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.awgm{max-width:420px;padding:14px}.awgm img{width:100%;border-radius:12px;display:block}
 .awme{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#2e8b3e;border-radius:999px;padding:2px 7px;margin-left:6px}
 .ccf{position:relative}.ccf select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .ccf .flag{width:26px;height:auto;border-radius:3px}.ccf small{max-width:78px;overflow:hidden;text-overflow:ellipsis}
@@ -5882,20 +5888,27 @@ async function viewAwards(arg){
   if(route().page !== 'nagrody') return;
   if(m.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(m.error))}<br><small class="muted">Uruchom update32.sql w Supabase.</small></div>`; return; }
   const mine = m.data || [];
+  // ogłoszone nominacje (update37.sql) - widzą wszyscy
+  const nq = await sb.from('award_noms').select('cat,items').eq('year', Y);
+  const NOMS = new Map((nq.data || []).map(x => [x.cat, x.items || []]));
+  if(route().page !== 'nagrody') return;
   const draw = () => {
     const done = AW_CATS.filter(c => mine.some(x => x.cat === c.k)).length;
     app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Nagrody grupy ${Y}</h1>${me().is_admin ? '<a class="btn-like" href="#/nagrody/zgloszenia">Zgłoszenia (admin)</a>' : ''}</div>
       <div class="pclkw"><small>${awOpen() ? 'Do końca zgłaszania nominacji' : 'Zgłaszanie nominacji zakończone'}</small>${pollClock(true, AW_END, 'Zgłaszanie zakończone')}</div>
-      <p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
-      <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>
-      <div class="awg">${AW_CATS.map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
+      ${awOpen() ? `<p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
+      <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>`
+      : `<p class="sub">Zgłaszanie zakończone. Nominacje ogłaszamy kategoria po kategorii${NOMS.size ? ` - ogłoszone: <b>${NOMS.size}</b> z ${AW_CATS.length}` : ''}. Pozostałe kategorie pokazują na razie Twoje zgłoszenia.</p>`}
+      <div class="awg">${[...AW_CATS].sort((a, b) => (NOMS.has(b.k) ? 1 : 0) - (NOMS.has(a.k) ? 1 : 0)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
+        if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P);
         return `<section class="card awc" data-c="${c.k}"><div class="awh" data-br="${c.k}" role="button" tabindex="0" title="Pokaż wszystkie"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
             <span class="awn ${my.length ? 'full' : ''}" title="Twoje propozycje">${my.length}</span></div>
-          ${my.length ? `<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), full ? '' : `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
+          ${full ? '<div class="awsoon">Nominacje wkrótce</div>' : ''}${my.length ? `${full ? '<small class="muted awmyh">Twoje zgłoszenia</small>' : ''}<div class="awl">${my.map(x => awChip(c, awItem(c, x.item, x.label, P), full ? '' : `<button type="button" class="awx" data-del="${esc(x.item)}" aria-label="Usuń">✕</button>`)).join('')}</div>` : ''}
           ${full ? '' : `<div class="awadd"><input type="search" placeholder="${c.kind === 'artist' ? 'Wpisz wykonawcę…' : c.kind === 'track' ? 'Wpisz tytuł piosenki…' : c.kind === 'comment' ? 'Szukaj w opiniach…' : 'Wpisz płytę…'}" autocomplete="off"><div class="awsug"></div></div>
           <button type="button" class="awbr" data-br="${c.k}">${c.cover || c.kind === 'album' ? 'Przeglądaj wszystkie płyty' : c.kind === 'track' ? 'Przeglądaj wszystkie piosenki' : c.kind === 'artist' ? 'Przeglądaj wszystkich wykonawców' : 'Przeglądaj wszystkie opinie'} (${P.length})</button>`}
 
         </section>`; }).join('')}</div>`;
+    app.querySelectorAll('[data-awg]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.awg); awGraphic(c, NOMS.get(c.k) || []); });
     bind();
   };
   const add = async (c, id, label, quiet) => {
@@ -5948,7 +5961,7 @@ async function viewAwards(arg){
     bg.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { pf = b.dataset.pf; bg.querySelectorAll('[data-pf]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
     paint(); if(matchMedia('(hover:hover)').matches) F.focus();
   };
-  const bind = () => app.querySelectorAll('.awc').forEach(card => {
+  const bind = () => app.querySelectorAll('.awc[data-c]').forEach(card => {
     const c = AW_CATS.find(x => x.k === card.dataset.c), P = awPool(c);
     card.querySelectorAll('[data-br]').forEach(b => { b.onclick = () => browse(c); b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); browse(c); } }; });
     card.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(c, b.dataset.del));
@@ -5977,16 +5990,112 @@ async function viewAwardsAdmin(){
   if(route().page !== 'nagrody') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const people = new Set(r.data.map(x => x.user_id)).size;
+  const nq = await sb.from('award_noms').select('cat,items').eq('year', Y);
+  if(nq.error){ toast('Uruchom update37.sql, żeby ogłaszać nominacje', true); }
+  const NOMS = new Map((nq.data || []).map(x => [x.cat, x.items || []]));
+  const LISTS = {};
   app.innerHTML = `<a class="link small" href="#/nagrody">← Nagrody grupy</a><h1>Zgłoszenia ${Y}</h1>
-    <p class="sub">${people} ${pl(people, 'osoba zgłosiła', 'osoby zgłosiły', 'osób zgłosiło')} propozycje. Widzisz tylko Ty. Pierwsza szóstka w każdej kategorii jest wyróżniona - to kandydaci do nominacji. Znaczek <span class="awme">Ty</span> - Twoje zgłoszenie.</p>
+    <p class="sub">${people} ${pl(people, 'osoba zgłosiła', 'osoby zgłosiły', 'osób zgłosiło')} propozycje. Widzisz tylko Ty. Pierwsza szóstka w każdej kategorii jest wyróżniona i zaznaczona - zmień zaznaczenie, jeśli chcesz, i kliknij „Ogłoś nominacje”. Wtedy wszyscy zobaczą nominowanych (bez liczby głosów). Znaczek <span class="awme">Ty</span> - Twoje zgłoszenie.</p>
     <div class="awg">${AW_CATS.map(c => { const P = awPool(c), m = new Map();
       // ta sama pozycja zapisana pod różnymi id (np. dubel albumu w bazie) liczy się razem - po tytule i wykonawcy
       for(const x of r.data.filter(x => x.cat === c.k)){ const it = awItem(c, x.item, x.label, P), k = norm(it.label) + '|' + norm(it.sub || '');
         const o = m.get(k) || {item:x.item, label:x.label, n:0, me:false, us:new Set()}; if(o.us.has(x.user_id)) continue; o.us.add(x.user_id); o.n++; if(x.user_id === S.user.id) o.me = true; m.set(k, o); }
       const L = [...m.values()].sort((a, b) => b.n - a.n || String(a.label).localeCompare(String(b.label), 'pl'));
-      return `<section class="card awc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2></div><span class="awn">${L.length}</span></div>
-        ${L.length ? `<div class="awrk">${L.map((o, i) => `<div class="${i < 6 ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}${o.me ? '<span class="awme" title="Twoje zgłoszenie">Ty</span>' : ''}<b class="cnt">${o.n}</b></div>`).join('')}</div>` : '<div class="empty">Brak zgłoszeń.</div>'}
+      LISTS[c.k] = L.map(o => { const it = awItem(c, o.item, o.label, P); return {item:o.item, label:it.label, sub:it.sub || ''}; });
+      const pub = NOMS.get(c.k), chk = (o, i) => pub ? pub.some(x => x.item === o.item) : i < 6;
+      return `<section class="card awc" data-ak="${c.k}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${pub ? '<small class="awpub">✓ ogłoszone</small>' : ''}</div><span class="awn">${L.length}</span></div>
+        ${L.length ? `<div class="awrk">${L.map((o, i) => `<label class="${i < 6 ? 'top' : ''}"><input type="checkbox" class="awck" data-i="${i}" ${chk(o, i) ? 'checked' : ''}><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}${o.me ? '<span class="awme" title="Twoje zgłoszenie">Ty</span>' : ''}<b class="cnt">${o.n}</b></label>`).join('')}</div>
+          <div class="awpb"><button type="button" class="sm" data-pub="${c.k}">${pub ? 'Zaktualizuj nominacje' : 'Ogłoś nominacje'}</button>${pub ? `<button type="button" class="sm" data-awg="${c.k}">Grafika</button><button type="button" class="sm danger" data-unpub="${c.k}">Cofnij ogłoszenie</button>` : ''}</div>` : '<div class="empty">Brak zgłoszeń.</div>'}
       </section>`; }).join('')}</div>`;
+  app.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => { const k = b.dataset.pub, sec = app.querySelector(`[data-ak="${k}"]`);
+    // alfabetycznie - kolejność nie zdradza liczby głosów
+    const items = [...sec.querySelectorAll('.awck:checked')].map(x => LISTS[k][+x.dataset.i]).sort((a, b) => a.label.localeCompare(b.label, 'pl'));
+    if(!items.length) return toast('Zaznacz nominowanych', true);
+    const c = AW_CATS.find(x => x.k === k);
+    if(!confirm(`Ogłosić ${items.length} ${pl(items.length, 'nominację', 'nominacje', 'nominacji')} w kategorii „${c.n}”? Zobaczą je wszyscy.`)) return;
+    const { error } = await sb.from('award_noms').upsert({year:Y, cat:k, items}, {onConflict:'year,cat'});
+    if(error) return toast(errMsg(error), true);
+    toast('Ogłoszono: ' + c.n); viewAwardsAdmin(); });
+  app.querySelectorAll('[data-unpub]').forEach(b => b.onclick = async () => { const c = AW_CATS.find(x => x.k === b.dataset.unpub);
+    if(!confirm(`Cofnąć ogłoszenie nominacji w kategorii „${c.n}”?`)) return;
+    const { error } = await sb.from('award_noms').delete().eq('year', Y).eq('cat', c.k);
+    if(error) return toast(errMsg(error), true); toast('Cofnięto'); viewAwardsAdmin(); });
+  app.querySelectorAll('[data-awg]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.awg); awGraphic(c, NOMS.get(c.k) || []); });
+}
+
+// karta ogłoszonej kategorii - nominowani bez liczby głosów
+function awNomCard(c, items, P){
+  P = P || awPool(c);
+  const L = items.map(x => { const it = awItem(c, x.item, x.label, P); return {...it, label:it.label || x.label, sub:it.sub || x.sub || ''}; }).sort((a, b) => a.label.localeCompare(b.label, 'pl'));
+  const big = c.kind !== 'comment';
+  return `<section class="card awc awnc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Nominowani</small></div>${me().is_admin ? `<button type="button" class="sm" data-awg="${c.k}">Grafika</button>` : ''}</div>
+    <div class="${big ? 'awng' : 'awl'}">${L.map(x => big ? `<div class="awni">${x.a ? coverHtml(x.a, 'c260') : '<span class="noimg"></span>'}<b>${esc(x.label)}</b><small>${esc(c.kind === 'track' && x.a ? x.a.artist : x.sub || '')}</small></div>` : awChip(c, x)).join('')}</div></section>`;
+}
+
+// grafika z nominowanymi (1080×1920, do udostępnienia) - styl „Nasze oceny”
+async function awGraphic(c, items){
+  const P = awPool(c), L = items.map(x => { const it = awItem(c, x.item, x.label, P); return {label:it.label || x.label, sub:(c.kind === 'track' && it.a ? it.a.artist : it.sub) || x.sub || '', a:it.a}; }).sort((a, b) => a.label.localeCompare(b.label, 'pl'));
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily;
+  await (document.fonts && document.fonts.ready);
+  // tło: ciemne + rozmyte plamy kolorów
+  g.fillStyle = '#0c0e11'; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  blob(160, 260, 620, 'rgba(63,163,77,.38)'); blob(980, 520, 560, 'rgba(124,58,237,.30)'); blob(560, 1820, 760, 'rgba(245,196,0,.20)');
+  // logo
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#3fa34d'; rr(80, 90, 64, 64, 16); g.fill();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(112, 122, 21, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(112, 122, 6, 0, 7); g.fill();
+  g.textBaseline = 'middle'; g.font = `800 40px ${FONT}`; g.fillStyle = '#3fa34d'; g.fillText('Nasze', 164, 124); const nw = g.measureText('Nasze ').width; g.fillStyle = '#fff'; g.fillText('oceny', 164 + nw, 124);
+  // nagłówek
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f5c400'; g.font = `800 34px ${FONT}`; g.fillText(`NAGRODY GRUPY ${WRAP_YEAR}`, 80, 280);
+  // tytuł kategorii: jedna linia, a jak za długi - dwie
+  const T = c.n.toUpperCase(), avail = W - 160 - 100; let ts = 104, lines = [T];
+  const wid = t => { g.font = `800 ${ts}px ${FONT}`; return g.measureText(t).width; };
+  while(wid(T) > avail && ts > 76) ts -= 4;
+  if(wid(T) > avail){ const w = T.split(' '); let best = null;
+    for(let i = 1; i < w.length; i++){ const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(...l.map(x => { g.font = `800 100px ${FONT}`; return g.measureText(x).width; })); if(!best || m < best.m) best = {l, m}; }
+    lines = best ? best.l : [T]; ts = 100; while(Math.max(...lines.map(wid)) > avail && ts > 48) ts -= 4; }
+  g.font = `${Math.round(ts * .78)}px ${FONT}`; g.fillText(c.ic, 80, 384); const ew = g.measureText(c.ic).width + 22;
+  g.font = `800 ${ts}px ${FONT}`; g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, 80 + ew, 384 + i * ts * 1.02));
+  const dy = (lines.length - 1) * ts * 1.02;
+  g.fillStyle = '#3fa34d'; g.font = `800 40px ${FONT}`; g.fillText('NOMINACJE', 80, 460 + dy);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(80, 492 + dy, W - 160, 3);
+  // siatka 2 kolumny
+  const load = a => new Promise(res => { const u = a && (a.cover_url || a.cover); if(!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = u; setTimeout(() => res(null), 8000); });
+  const imgs = await Promise.all(L.map(x => c.kind === 'comment' ? null : load(x.a)));
+  const rows = Math.ceil(L.length / 2), top = 540 + dy, bottom = H - 190, cellH = (bottom - top) / Math.max(rows, 1);
+  const textH = 118, side = Math.min(400, cellH - textH - 20), colW = (W - 160) / 2;
+  const fit = (t, max, f) => { g.font = f; if(g.measureText(t).width <= max) return t; while(t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  L.forEach((x, i) => { const col = i % 2, row = Math.floor(i / 2), cx = 80 + col * colW + colW / 2, y = top + row * cellH;
+    if(c.kind === 'comment'){ g.fillStyle = 'rgba(255,255,255,.07)'; rr(cx - colW / 2 + 12, y, colW - 24, cellH - 30, 26); g.fill();
+      g.fillStyle = '#fff'; g.font = `700 30px ${FONT}`; const words = x.label.split(' '); let line = '', ly = y + 60, lines = 0;
+      for(const w of words){ if(g.measureText(line + w).width > colW - 80){ g.fillText(line, cx - colW / 2 + 40, ly); line = ''; ly += 40; if(++lines >= Math.floor((cellH - 140) / 40)) break; } line += w + ' '; }
+      if(line && lines < Math.floor((cellH - 140) / 40)) g.fillText(line, cx - colW / 2 + 40, ly);
+      g.fillStyle = '#3fa34d'; g.font = `600 24px ${FONT}`; g.fillText(fit(x.sub, colW - 80, g.font), cx - colW / 2 + 40, y + cellH - 60); return; }
+    const ix = cx - side / 2;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = '#222'; rr(ix, y, side, side, 22); g.fill(); g.restore();
+    g.save(); rr(ix, y, side, side, 22); g.clip();
+    if(imgs[i]) g.drawImage(imgs[i], ix, y, side, side);
+    else { const gr = g.createLinearGradient(ix, y, ix + side, y + side); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#22262c'); g.fillStyle = gr; g.fillRect(ix, y, side, side);
+      g.fillStyle = '#e5e7eb'; g.font = `800 ${side * .4}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((x.label || '?')[0].toUpperCase(), ix + side / 2, y + side / 2); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
+    g.restore();
+    g.textAlign = 'center'; g.fillStyle = '#fff';
+    const f1 = `800 36px ${FONT}`; g.font = f1; g.fillText(fit(x.label.toUpperCase(), colW - 30, f1), cx, y + side + 56);
+    const f2 = `600 27px ${FONT}`; g.font = f2; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText(fit(x.sub, colW - 30, f2), cx, y + side + 96);
+    g.textAlign = 'left'; });
+  // stopka
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(80, H - 150, W - 160, 3);
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `700 30px ${FONT}`; g.textAlign = 'center'; g.fillText('Głosowanie wkrótce · Nasze oceny', W / 2, H - 92); g.textAlign = 'left';
+  let blob2; try { blob2 = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
+  const url = URL.createObjectURL(blob2), name = `nominacje-${c.k}-${WRAP_YEAR}.png`;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal awgm" role="dialog" aria-modal="true"><img src="${url}" alt="Grafika: ${esc(c.n)}"><div class="awpb"><a class="btn-like" href="${url}" download="${name}">Pobierz</a>${navigator.canShare ? '<button type="button" class="sm" data-sh>Udostępnij</button>' : ''}<button type="button" class="sm" data-x>Zamknij</button></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); URL.revokeObjectURL(url); };
+  bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('[data-x]').onclick = close;
+  const sh = bg.querySelector('[data-sh]'); if(sh) sh.onclick = async () => { const f = new File([blob2], name, {type:'image/png'}); if(navigator.canShare({files:[f]})) try { await navigator.share({files:[f], title:c.n}); } catch(e){} else toast('Udostępnianie niedostępne - użyj „Pobierz”', true); };
 }
 
 /* ---------- Gry (w zakładce 2026) ---------- */
@@ -6655,7 +6764,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '27.12 · v305'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '28.12 · v306'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
