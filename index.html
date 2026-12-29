@@ -1513,16 +1513,15 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcspts{margin-left:auto;min-width:34px;text-align:center;padding:3px 10px;border-radius:999px;background:#ffd34d;color:#0a1830;font-size:13px}.tcspts.q{background:rgba(190,225,255,.15);color:#cfe6ff;border:1px solid rgba(190,225,255,.35)}
 .tcsdone{border-color:rgba(255,211,77,.45)}.tcsdone h2{color:#ffd34d}.tcsedit{appearance:none;margin-top:6px;border:1px solid rgba(190,225,255,.5);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
 .tcsl{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:4px}.tcsl li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05)}.tcsl li i{font-style:normal;font-weight:800;width:20px;color:#a9cdf5;text-align:right}.tcsl .flag,.tcskv .flag{width:20px;flex:none}.tcsl li b,.tcskv b{color:#fff}.tcsl small,.tcskv small{font-size:inherit;color:#cfe6ff}.tcskvr>small{font-size:11px!important;color:#ffd34d!important}
-.tcsl li.ok2,.tcskvr.ok2{background:rgba(52,211,153,.18);box-shadow:inset 0 0 0 1px rgba(52,211,153,.55)}.tcsl li.ok1{background:rgba(255,211,77,.14);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45)}.tcsl li.no,.tcskvr.no{background:rgba(248,113,113,.10)}
+.tcsl li.ok2{background:rgba(52,211,153,.18);box-shadow:inset 0 0 0 1px rgba(52,211,153,.55)}.tcsl li.ok1{background:rgba(255,211,77,.14);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45)}.tcsl li.no{background:rgba(248,113,113,.10)}
 .tcsplc{margin-left:auto;font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(190,225,255,.15)}.tcsplc.ok{background:rgba(52,211,153,.35)}
 .tcskv{display:grid;gap:4px;margin:4px 0 8px}.tcskvr{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;gap:4px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.04)}.tcskvr small{text-align:center;color:#ffd34d;font-weight:800;font-size:11px}
 .tcskvr>span{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border-radius:8px;font-size:13px}.tcskvr>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcskvr>span:last-child{flex-direction:row-reverse;text-align:right}
 .tcskvr .w{background:rgba(255,211,77,.18);box-shadow:inset 0 0 0 1px rgba(255,211,77,.5)}.tcskvr .l{opacity:.38;filter:grayscale(1)}
 @media (max-width:640px){.tcskvr>span>span{font-size:12px}.tcskvr>span>span>small{display:none}}
 .tcspair.dec{opacity:.55;position:relative}.tcspair.dec button{cursor:not-allowed}.tcspair.dec button.won{box-shadow:inset 0 0 0 2px #34d399}
-.tcskvr .w.hit{background:#16a34a;box-shadow:none}.tcskvr .w.hit b,.tcskvr .w.hit small{color:#fff!important}
-.tcskvr .w.miss{background:#dc2626;box-shadow:none}.tcskvr .w.miss b,.tcskvr .w.miss small{color:#fff!important;text-decoration:line-through;text-decoration-thickness:2px}
-.tcskvr .l.real{opacity:1;filter:none;box-shadow:inset 0 0 0 2px #34d399}.tcskvr .l.real b{color:#6ee7b7!important}
+.tcskvr .w.hit{background:#16a34a;box-shadow:none}.tcskvr .w.hit *{color:#fff!important}
+.tcskvr .w.miss{background:#dc2626;box-shadow:none}.tcskvr .w.miss *{color:#fff!important}.tcskvr .w.miss b{text-decoration:line-through;text-decoration-thickness:2px}
 .tcsl li.ok2{background:#16a34a!important;box-shadow:none!important}.tcsl li.ok2 b,.tcsl li.ok2 small,.tcsl li.ok2 i{color:#fff!important}
 .tcsl li.ok1{background:rgba(234,179,8,.35)!important}.tcsl li.ok1 b{color:#fde68a!important}
 .tcsl li.no{background:rgba(220,38,38,.28)!important}.tcsl li.no b{color:#fca5a5!important;text-decoration:line-through}
@@ -7041,7 +7040,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v326'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v327'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
