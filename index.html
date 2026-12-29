@@ -1500,6 +1500,18 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcstop{display:grid;gap:6px}.tcsrow{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px}
 .tcsm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
 .tcsm.m1{background:#ffd34d;color:#1b1300}.tcsm.m2{background:#d7e2ee;color:#111}.tcsm.m3{background:#d0894a;color:#1b0f00}
+.tcstab{list-style:none;margin:0;padding:0;counter-reset:t}.tcstab li{counter-increment:t;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font-weight:700}.tcstab li::before{content:counter(t);width:24px;color:#a9cdf5}.tcstab li span{flex:1}.tcstab li b{font-size:17px;color:#ffd34d}.tcstab li:nth-child(odd){background:rgba(5,16,34,.35)}
+.tcstab em,.tcsu em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:#ffd34d;color:#0a1830;margin-left:4px}
+.tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:1px solid rgba(190,225,255,.14);margin-top:8px;color:#e6f2ff}.tcsu.me{border-color:rgba(255,211,77,.5)}
+.tcsu summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:800;list-style:none}.tcsu summary::-webkit-details-marker{display:none}.tcsu summary>span{flex:1;white-space:nowrap}.tcsu summary small{flex:1;text-align:right;color:#a9cdf5;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcsud{padding:0 14px 12px;font-size:13.5px;line-height:1.5}.tcsud p{margin:6px 0}.tcsud b{color:#a9cdf5}
+.tcstopbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}.tcstopbar>span{display:flex;gap:8px;align-items:center}
+.tcsinfo{appearance:none;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(190,225,255,.6);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer}.tcsinfo[aria-expanded=true]{background:#ffd34d;color:#0a1830;border-color:#ffd34d}
+.tcsadm{appearance:none;border:1px solid rgba(255,211,77,.6);background:transparent;color:#ffd34d;border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}.tcsadm.on{background:#ffd34d;color:#0a1830}
+.tcsrules{position:relative;z-index:2;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:rgba(5,16,34,.7);border:1px solid rgba(190,225,255,.22);font-size:13.5px;line-height:1.55}.tcsrules b{color:#ffd34d;font-size:15px}.tcsrules p{margin:8px 0 0}.tcsrules u{text-decoration:none;color:#a9cdf5;font-weight:800}
+.tcsresm{border-color:rgba(255,211,77,.6)}
+.tcspts{margin-left:auto;min-width:34px;text-align:center;padding:3px 10px;border-radius:999px;background:#ffd34d;color:#0a1830;font-size:13px}.tcspts.q{background:rgba(190,225,255,.15);color:#cfe6ff;border:1px solid rgba(190,225,255,.35)}
+.tcsdone{border-color:rgba(255,211,77,.45)}.tcsdone h2{color:#ffd34d}.tcsedit{appearance:none;margin-top:6px;border:1px solid rgba(190,225,255,.5);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
 .tcssave{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
 .tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -6219,7 +6231,7 @@ function viewGames(){
     ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e']].filter(g => !g[7] || me().is_admin);
   if(route().page === 'gry'){ location.replace('#/rozrywka'); return; }
   // Typer skoków - na razie tylko admin
-  const tcsTile = me().is_admin ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">🧪 Test · tylko Ty</span></div>` : '';
+  const tcsTile = true ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">▶ Typuj</span></div>` : '';
   app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery<br><span>Kto zna nasz rok najlepiej?</span></div></section>
     <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
       <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>${k === '#/krillion' ? tcsTile : ''}`).join('')}</div></div>`;
@@ -6239,25 +6251,68 @@ const TCS = {byId:new Map(TCS_J.map(([n, f, l, c]) => [n, {n, f, l, c}])),
   lock:Date.parse('2026-12-29T16:30:00+01:00')};
 const tcsJ = (n, right) => { const j = TCS.byId.get(+n); if(!j) return ''; const fl = j.c ? flagHtml(j.c) : '<span class="tcsnf"></span>', nm = `<span><small>${esc(j.f)}</small> <b>${esc(j.l.toUpperCase())}</b></span>`; return `<span class="tcsj">${right ? nm + fl : fl + nm}</span>`; };
 async function viewTCS(){
-  if(!me().is_admin){ location.hash = '#/rozrywka'; return; }
   app.innerHTML = '<div class="card empty">Ładowanie typera…</div>';
-  const r = await sb.from('tcs_picks').select('event,picks,updated_at').eq('user_id', S.user.id).in('event', ['tcs2627', 'tcs2627-obe']);
+  const loadAll = () => fetchPaged(() => sb.from('tcs_picks').select('event,picks,user_id,updated_at').in('event', ['tcs2627', 'tcs2627-obe']).order('user_id').order('event'));
+  const [r, re] = await Promise.all([loadAll(), sb.from('tcs_events').select('id,results').in('id', ['tcs2627', 'tcs2627-obe'])]);
+  const RES = {}; for(const x of re.data || []) RES[x.id] = x.results || null;
   if(route().page !== 'skoki') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update39.sql w Supabase.</small></div>`; return; }
-  const P = {}; for(const x of r.data || []) P[x.event] = {...x.picks, at:x.updated_at};
-  const T = S.tcs || (S.tcs = {all:{...(P['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(P['tcs2627-obe'] || {})}});
-  delete T.all.at; delete T.obe.at;
+  let ALL = r.data || [];
+  const P = {}; for(const x of ALL) if(x.user_id === S.user.id) P[x.event] = {...x.picks, at:x.updated_at};
+  // szkic typów w pamięci przeglądarki - nic nie ginie po wyjściu z karty, odświeżeniu czy zamknięciu apki
+  const DK = 'tcsDraft:' + S.user.id; let draft = null; try { draft = JSON.parse(localStorage.getItem(DK) || 'null'); } catch(e){}
+  const TP = S.tcs || (S.tcs = draft || {all:{...(P['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(P['tcs2627-obe'] || {})}});
+  const keep = () => { if(!resMode) try { localStorage.setItem(DK, JSON.stringify(TP)); } catch(e){} };
+  delete TP.all.at; delete TP.obe.at;
+  const TR = {all:{...(RES['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(RES['tcs2627-obe'] || {})}};
+  let resMode = false, rulesOpen = false, T = TP, editing = !(P['tcs2627'] || P['tcs2627-obe']) || !!draft;
   const POL = TCS_J.filter(j => j[3] === 'PL').map(j => j[0]);
   const sorted = [...TCS_J].sort((a, b) => a[0] - b[0]);
-  const opt = (sel, excl = []) => `<option value="">- wybierz -</option>` + sorted.filter(j => j[0] === +sel || !excl.includes(j[0])).map(j => `<option value="${j[0]}" ${+sel === j[0] ? 'selected' : ''}>${j[0]}. ${esc(j[2])} ${esc(j[1])}</option>`).join('');
+  const opt = (sel, excl = []) => `<option value="">- wybierz -</option>` + sorted.filter(j => j[0] === +sel || !excl.includes(j[0])).map(j => `<option value="${j[0]}" ${+sel === j[0] ? 'selected' : ''}>${j[3] && matchMedia('(pointer:coarse)').matches ? flagEmoji(j[3]) + ' ' : ''}${esc(j[2])} ${esc(j[1])}</option>`).join('');
   const O = TCS.obe, nKo = () => O.pairs.filter(([a]) => (T.obe.ko || {})[a]).length, nTop = () => (T.obe.top || []).filter(Boolean).length;
+  const nm = n => { const j = TCS.byId.get(+n); return j ? esc(j.l) : '?'; };
+  // punktacja: TCS - 5 za dokładne miejsce na podium, 3 za zawodnika z podium na złym miejscu, 2 za Polaka, 3 za jego miejsce;
+  // konkurs - 1 za parę KO, 3 za dokładne miejsce w top 10, 1 za zawodnika z top 10 na złym miejscu
+  const scoreAll = (a, R) => { if(!R) return null; let p = 0; const rp = (R.podium || []).map(Number), pd = a.podium || [];
+    for(let i = 0; i < 3; i++){ const n = +pd[i]; if(!n) continue; if(rp[i] === n) p += 5; else if(rp.includes(n)) p += 3; }
+    if(R.bestPl && +a.bestPl === +R.bestPl) p += 2; if(R.plPlace && +a.plPlace === +R.plPlace) p += 3; return p; };
+  const scoreObe = (o, R) => { if(!R) return null; let p = 0; const rk = R.ko || {}, rt = (R.top || []).map(Number), tp = o.top || [];
+    for(const [x] of O.pairs) if(rk[x] && +(o.ko || {})[x] === +rk[x]) p++;
+    for(let i = 0; i < 10; i++){ const n = +tp[i]; if(!n) continue; if(rt[i] === n) p += 3; else if(rt.includes(n)) p += 1; } return p; };
+  const groupHtml = () => {
+    const mine = P['tcs2627'] || P['tcs2627-obe'];
+    if(!mine && !me().is_admin && Date.now() < TCS.lock) return `<section class="tcscard tcslockd"><h2>Typy grupy</h2><p class="tcshint">Wyślij swoje typy, a zobaczysz typy pozostałych i tabelę.</p></section>`;
+    const U = new Map(); for(const x of ALL){ const u = U.get(x.user_id) || {}; u[x.event] = x.picks || {}; U.set(x.user_id, u); }
+    if(!U.size) return '';
+    const byName = (a, b) => pname(a).localeCompare(pname(b), 'pl');
+    const who = id => `<span>${esc(pname(id))}${id === S.user.id ? ' <em>Ty</em>' : ''}</span>`;
+    const pts = v => `<b class="tcspts ${v == null ? 'q' : ''}">${v == null ? '?' : v + ' pkt'}</b>`;
+    const sec = (title, sub, ev, score, body) => { const ids = [...U.keys()].filter(id => U.get(id)[ev]).map(id => ({id, v:score(U.get(id)[ev], RES[ev])}));
+      ids.sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || byName(a.id, b.id));
+      return `<section class="tcscard"><h2>${title} <small>${sub}</small></h2>${ids.length ? ids.map(({id, v}) => `<details class="tcsu ${id === S.user.id ? 'me' : ''}"><summary>${who(id)}${pts(v)}</summary><div class="tcsud">${body(U.get(id)[ev])}</div></details>`).join('') : '<p class="tcshint">Nikt jeszcze nie typował.</p>'}</section>`; };
+    const gen = sec('Ogólne', 'Cały Turniej - punkty po zakończeniu TCS. Kliknij, żeby zobaczyć typy.', 'tcs2627', scoreAll, a => { const pd = (a.podium || []).filter(Boolean);
+      return `<p><b>Podium:</b> ${pd.length ? (a.podium || []).map((n, i) => n ? `${i + 1}. ${nm(n)}` : '').filter(Boolean).join(' · ') : '-'}</p><p><b>Najlepszy Polak:</b> ${a.bestPl ? nm(a.bestPl) + (a.plPlace ? ` (${a.plPlace}. miejsce)` : '') : '-'}</p>`; });
+    const obe = sec(O.name, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], kw = O.pairs.map(([x]) => (o.ko || {})[x]).filter(Boolean);
+      return `<p><b>Top 10:</b> ${tp.filter(Boolean).length ? tp.map((n, i) => n ? `${i + 1}. ${nm(n)}` : '').filter(Boolean).join(' · ') : '-'}</p><p><b>Pojedynki KO (${kw.length}/25):</b> ${kw.length ? kw.map(nm).join(', ') : '-'}</p>`; });
+    const tot = [...U.keys()].map(id => { const u = U.get(id), a = u['tcs2627'] ? scoreAll(u['tcs2627'], RES['tcs2627']) : null, b = u['tcs2627-obe'] ? scoreObe(u['tcs2627-obe'], RES['tcs2627-obe']) : null;
+      return {id, v:(a ?? 0) + (b ?? 0), any:a != null || b != null}; }).sort((x, y) => y.v - x.v || byName(x.id, y.id));
+    const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2><ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'me' : ''}">${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
+    return gen + obe + tab;
+  };
+  const missTxt = () => [(TP.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !TP.all.bestPl && 'najlepszy Polak', !TP.all.plPlace && 'miejsce Polaka', O.pairs.filter(([a]) => (TP.obe.ko || {})[a]).length < 25 && 'pary KO', (TP.obe.top || []).filter(Boolean).length < 10 && 'top 10'].filter(Boolean).join(', ');
   const draw = () => {
-    const open = Date.now() < TCS.lock, dis = open ? '' : 'disabled', ko = T.obe.ko || {}, top = T.obe.top || [];
+    T = resMode ? TR : TP;
+    const open = resMode || Date.now() < TCS.lock, dis = open ? '' : 'disabled', ko = T.obe.ko || {}, top = T.obe.top || [];
+    const mine = P['tcs2627'] || P['tcs2627-obe'], showForm = resMode || (Date.now() < TCS.lock && editing);
     const saved = [P['tcs2627']?.at, P['tcs2627-obe']?.at].filter(Boolean).sort().pop();
     const y = scrollY;
     app.innerHTML = `<div class="tcs">
       <div class="tcssnow" aria-hidden="true"></div>
-      <a class="link small tcsback" href="#/rozrywka">← Rozrywka</a>
+      <div class="tcstopbar"><a class="link small tcsback" href="#/rozrywka">← Rozrywka</a><span>${me().is_admin ? `<button type="button" class="tcsadm ${resMode ? 'on' : ''}" id="tres">${resMode ? 'Wróć do typów' : 'Wyniki (admin)'}</button>` : ''}<button type="button" class="tcsinfo" id="tinfo" aria-expanded="${rulesOpen}" aria-label="Zasady punktacji">i</button></span></div>
+      ${rulesOpen ? `<div class="tcsrules"><b>Zasady punktacji</b>
+        <p><u>Cały Turniej</u><br>5 pkt - dokładne miejsce na podium<br>3 pkt - zawodnik z podium, ale na innym miejscu<br>2 pkt - najlepszy Polak<br>3 pkt - jego miejsce w klasyfikacji końcowej</p>
+        <p><u>Każdy konkurs</u><br>1 pkt - każda trafiona para KO<br>3 pkt - dokładne miejsce w top 10<br>1 pkt - zawodnik w top 10, ale na innym miejscu</p></div>` : ''}
+      ${resMode ? '<div class="tcsrules tcsresm"><b>Tryb wyników</b><p>Zaznacz prawdziwe wyniki i kliknij „Zapisz wyniki”. Możesz zapisywać częściowo, np. same pary KO.</p></div>' : ''}
       <header class="tcshero">
         <svg class="tcshill" viewBox="0 0 600 220" aria-hidden="true"><path d="M0 220 L0 150 Q120 140 210 60 L250 30 L262 34 L230 70 Q300 120 600 190 L600 220Z" fill="rgba(255,255,255,.10)"/><path d="M250 30 L262 34 L230 70" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>
           <g transform="translate(400 58) rotate(-14)"><path d="M-44 14 L48 -2" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M-40 23 L52 7" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="-10" r="7" fill="#fff"/><path d="M15 -4 L-18 7 L-28 13" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>
@@ -6266,6 +6321,8 @@ async function viewTCS(){
         <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
         <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
+      ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : 'Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : (mine ? 'Twoje typy są poniżej, razem z typami pozostałych.' : 'Nie zdążyłeś wysłać typów.')}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
+      <div class="tcsform" ${showForm ? '' : 'hidden'}>
       <section class="tcscard"><h2><span aria-hidden="true">🏆</span> Cały Turniej</h2>
         <div class="tcsf">Podium klasyfikacji końcowej Turnieju<div class="tcstop">${[0, 1, 2].map(i => { const pd = T.all.podium || []; return `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-pod="${i}" ${dis}>${opt(pd[i], pd.filter((x, k) => x && k !== i).map(Number))}</select></label>`; }).join('')}</div></div>
         <div class="tcsf">Najlepszy z Polaków<div class="tcspl">${POL.map(n => `<button type="button" class="tcschip ${+T.all.bestPl === n ? 'on' : ''}" data-pl="${n}" ${dis}>${tcsJ(n)}</button>`).join('')}</div></div>
@@ -6278,15 +6335,26 @@ async function viewTCS(){
         <h3>Top 10 konkursu <em>${nTop()}/10</em></h3>
         <div class="tcstop">${Array.from({length:10}, (_, i) => `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-top="${i}" ${dis}>${opt(top[i], top.filter((x, k) => x && k !== i).map(Number))}</select></label>`).join('')}</div>
       </section>
-      ${open ? `<div class="tcssave"><button type="button" id="tsave">Zapisz typy</button><small>${saved ? 'Zapisano: ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Typy możesz zmieniać do startu konkursu.'}</small></div>` : ''}
+      ${resMode ? '<div class="tcssave"><button type="button" id="tsaveres">Zapisz wyniki</button></div>' : open ? `<div class="tcssave"><button type="button" id="tsave">Zapisz typy</button><small>${saved ? 'Zapisano: ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Typy możesz zmieniać do startu konkursu.'}</small></div>` : ''}
+      </div>
+      ${resMode ? '' : groupHtml()}
     </div>`;
     scrollTo(0, y);
     const q = s2 => app.querySelector(s2);
-    app.querySelectorAll('[data-pod]').forEach(sl => sl.onchange = () => { const pd = T.all.podium || (T.all.podium = []); pd[+sl.dataset.pod] = +sl.value || null; T.all.winner = pd[0] || null; draw(); });
-    q('#tpp').oninput = e => { T.all.plPlace = +e.target.value || null; };
-    app.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { T.all.bestPl = +b.dataset.pl; draw(); });
-    app.querySelectorAll('[data-ko]').forEach(b => b.onclick = () => { (T.obe.ko || (T.obe.ko = {}))[b.dataset.ko] = +b.dataset.v; draw(); });
-    app.querySelectorAll('[data-top]').forEach(sl => sl.onchange = () => { const t = T.obe.top || (T.obe.top = []); t[+sl.dataset.top] = +sl.value || null; draw(); });
+    app.querySelectorAll('[data-pod]').forEach(sl => sl.onchange = () => { const pd = T.all.podium || (T.all.podium = []); pd[+sl.dataset.pod] = +sl.value || null; T.all.winner = pd[0] || null; keep(); draw(); });
+    q('#tpp').oninput = e => { T.all.plPlace = +e.target.value || null; keep(); };
+    app.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { T.all.bestPl = +b.dataset.pl; keep(); draw(); });
+    app.querySelectorAll('[data-ko]').forEach(b => b.onclick = () => { (T.obe.ko || (T.obe.ko = {}))[b.dataset.ko] = +b.dataset.v; keep(); draw(); });
+    app.querySelectorAll('[data-top]').forEach(sl => sl.onchange = () => { const t = T.obe.top || (T.obe.top = []); t[+sl.dataset.top] = +sl.value || null; keep(); draw(); });
+    const te = q('#tedit'); if(te) te.onclick = () => { editing = true; draw(); app.querySelector('.tcsform')?.scrollIntoView({behavior:'smooth', block:'start'}); };
+    q('#tinfo').onclick = () => { rulesOpen = !rulesOpen; draw(); };
+    const tr = q('#tres'); if(tr) tr.onclick = () => { resMode = !resMode; draw(); };
+    const svr = q('#tsaveres'); if(svr) svr.onclick = async () => { svr.disabled = true;
+      const a = await sb.from('tcs_events').update({results:TR.all}).eq('id', 'tcs2627'), b = await sb.from('tcs_events').update({results:TR.obe}).eq('id', 'tcs2627-obe');
+      svr.disabled = false; const e = a.error || b.error; if(e) return toast(errMsg(e), true);
+      const has = x => Object.values(x).some(v => v && (typeof v !== 'object' || Object.keys(v).length));
+      RES['tcs2627'] = has(TR.all) ? {...TR.all} : null; RES['tcs2627-obe'] = has({top:TR.obe.top.filter(Boolean), ko:TR.obe.ko}) ? JSON.parse(JSON.stringify(TR.obe)) : null;
+      toast('Zapisano wyniki ✓'); resMode = false; draw(); };
     const sv = q('#tsave'); if(sv) sv.onclick = async () => {
       if(Date.now() >= TCS.lock) return toast('Typy są już zamknięte', true);
       const pp = T.all.plPlace; if(pp && (pp < 1 || pp > 50)) return toast('Miejsce Polaka: od 1 do 50', true);
@@ -6295,8 +6363,9 @@ async function viewTCS(){
       sv.disabled = false;
       if(error) return toast(errMsg(error), true);
       const now = new Date().toISOString(); P['tcs2627'] = {at:now}; P['tcs2627-obe'] = {at:now};
+      const ra = await loadAll(); if(ra.data) ALL = ra.data;
       const miss = [(T.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !T.all.bestPl && 'najlepszy Polak', !T.all.plPlace && 'miejsce Polaka', nKo() < 25 && 'pary KO', nTop() < 10 && 'top 10'].filter(Boolean);
-      toast(miss.length ? 'Zapisano. Brakuje jeszcze: ' + miss.join(', ') : 'Zapisano wszystkie typy ✓'); draw(); };
+      toast(miss.length ? 'Zapisano. Brakuje jeszcze: ' + miss.join(', ') : 'Zapisano wszystkie typy ✓'); try { localStorage.removeItem(DK); } catch(e){} editing = false; draw(); scrollTo({top:0, behavior:'smooth'}); };
   };
   draw();
 }
@@ -6946,7 +7015,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v316'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v321'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
