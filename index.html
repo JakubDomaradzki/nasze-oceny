@@ -1472,7 +1472,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 @keyframes tcssnow{to{background-position:60px 300px,-40px 300px,30px 300px,-20px 300px,50px 300px}}
 @media (prefers-reduced-motion:reduce){.tcssnow{animation:none}}
 .tcsback{color:#bfe3ff!important}
-.tcshero{position:relative;text-align:center;padding:26px 8px 18px}
+.tcshero{position:relative;text-align:center;padding:74px 8px 18px}.tcsflyer{position:absolute;top:4px;right:16%;width:120px;height:60px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}@media (max-width:640px){.tcshero{padding-top:62px}.tcsflyer{width:96px;height:48px;right:10%}}
 .tcshill{position:absolute;inset:auto 0 0 0;width:100%;height:auto;z-index:-1;opacity:.9}
 .tcskick{display:inline-block;font-weight:800;letter-spacing:.06em;color:#ffd34d;font-size:13px}
 .tcshero h1{margin:6px 0 4px;font-size:clamp(30px,6vw,52px);line-height:1.02;color:#fff;text-shadow:0 4px 24px rgba(80,160,255,.45)}
@@ -6347,11 +6347,11 @@ async function viewTCS(){
         <p><u>Każdy konkurs</u><br>1 pkt - każda trafiona para KO<br>3 pkt - dokładne miejsce w top 10<br>1 pkt - zawodnik w top 10, ale na innym miejscu</p></div>` : ''}
       ${resMode ? '<div class="tcsrules tcsresm"><b>Tryb wyników</b><p>Zaznacz prawdziwe wyniki i kliknij „Zapisz wyniki”. Możesz zapisywać częściowo, np. same pary KO.</p></div>' : ''}
       <header class="tcshero">
-        <svg class="tcshill" viewBox="0 0 600 220" aria-hidden="true"><path d="M0 220 L0 150 Q120 140 210 60 L250 30 L262 34 L230 70 Q300 120 600 190 L600 220Z" fill="rgba(255,255,255,.10)"/><path d="M250 30 L262 34 L230 70" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>
-          <g transform="translate(400 58) rotate(-14)"><path d="M-44 14 L48 -2" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M-40 23 L52 7" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="-10" r="7" fill="#fff"/><path d="M15 -4 L-18 7 L-28 13" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>
+        <svg class="tcshill" viewBox="0 0 600 220" aria-hidden="true"><path d="M0 220 L0 150 Q120 140 210 60 L250 30 L262 34 L230 70 Q300 120 600 190 L600 220Z" fill="rgba(255,255,255,.10)"/><path d="M250 30 L262 34 L230 70" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/></svg>
+        <svg class="tcsflyer" viewBox="-60 -30 120 60" aria-hidden="true"><g transform="rotate(-14)"><path d="M-44 14 L48 -2" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M-40 23 L52 7" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="-10" r="7" fill="#fff"/><path d="M15 -4 L-18 7 L-28 13" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>
         <small class="tcskick">TYPER · SEZON 2026/27</small>
         <h1>Turniej Czterech Skoczni</h1>
-        <p class="tcsplaces"></p>
+        <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
         <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
       ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : 'Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : (mine ? 'Twoje typy są poniżej, razem z typami pozostałych.' : 'Nie zdążyłeś wysłać typów.')}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
@@ -7049,7 +7049,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v333'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v334'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
