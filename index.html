@@ -6315,13 +6315,13 @@ async function viewTCS(){
       return `<p><b>Podium</b></p>${pd.length ? placeList(a.podium || [], R && R.podium) : '<p>-</p>'}<p><b>Najlepszy Polak</b></p>${a.bestPl ? `<ol class="tcsl"><li class="${R && R.bestPl ? (+R.bestPl === +a.bestPl ? 'ok2' : 'no') : ''}">${fnm(a.bestPl)}${a.plPlace ? `<em class="tcsplc ${R && R.plPlace ? (+R.plPlace === +a.plPlace ? 'ok' : '') : ''}">${a.plPlace}. miejsce</em>` : ''}</li></ol>` : '<p>-</p>'}`; });
     const obe = sec(O.name, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], ko = o.ko || {}, R = RES['tcs2627-obe'], rk = (R && R.ko) || {}, kn = O.pairs.filter(([x]) => ko[x]).length;
       return `<p><b>Top 10</b></p>${tp.filter(Boolean).length ? placeList(tp, R && (R.top || []).filter(Boolean).length ? R.top : null) : '<p>-</p>'}
-        <p><b>Pojedynki KO (${kn}/25)</b></p>${kn ? `<div class="tcskv">${O.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
+        <p><b>Pojedynki KO</b></p>${kn ? `<div class="tcskv">${O.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
           const c = n => w === n ? (rw ? (rw === n ? 'w hit' : 'w miss') : 'w') : (rw === n ? 'l real' : 'l');
           return `<div class="tcskvr ${cls}"><span class="${c(x)}">${fnm(x)}</span><small>vs</small><span class="${c(y)}">${fnm(y)}</span></div>`; }).join('')}</div>` : '<p>-</p>'}`; });
     const tot = [...U.keys()].map(id => { const u = U.get(id), a = u['tcs2627'] ? scoreAll(u['tcs2627'], RES['tcs2627']) : null, b = u['tcs2627-obe'] ? scoreObe(u['tcs2627-obe'], RES['tcs2627-obe']) : null;
       return {id, v:(a ?? 0) + (b ?? 0), any:a != null || b != null}; }).sort((x, y) => y.v - x.v || byName(x.id, y.id));
     const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2><ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}">${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
-    return gen + obe + tab;
+    return obe + gen + tab;
   };
   const missTxt = () => [(TP.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !TP.all.bestPl && 'najlepszy Polak', !TP.all.plPlace && 'miejsce Polaka', O.pairs.filter(([a]) => (TP.obe.ko || {})[a]).length < 25 && 'pary KO', (TP.obe.top || []).filter(Boolean).length < 10 && 'top 10'].filter(Boolean).join(', ');
   const draw = () => {
@@ -7040,7 +7040,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v327'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v328'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
