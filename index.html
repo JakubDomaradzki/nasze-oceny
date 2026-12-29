@@ -6351,7 +6351,7 @@ async function viewTCS(){
           <g transform="translate(400 58) rotate(-14)"><path d="M-44 14 L48 -2" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M-40 23 L52 7" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="-10" r="7" fill="#fff"/><path d="M15 -4 L-18 7 L-28 13" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>
         <small class="tcskick">TYPER · SEZON 2026/27</small>
         <h1>Turniej Czterech Skoczni</h1>
-        <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
+        <p class="tcsplaces"></p>
         <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
       ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : 'Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : (mine ? 'Twoje typy są poniżej, razem z typami pozostałych.' : 'Nie zdążyłeś wysłać typów.')}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
