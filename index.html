@@ -6255,7 +6255,7 @@ const TCS_J = [[1,'Marius','Lindvik','NO'],[2,'Kacper','Tomasiak','PL'],[3,'Ren'
   [41,'Killian','Peier','CH'],[42,'Kasperi','Valto','FI'],[43,'Artti','Aigro','EE'],[44,'Michaił','Nazarow',''],[45,'Maciej','Kot','PL'],[46,'Hektor','Kapustik','SK'],[47,'Jewgienij','Klimow',''],[48,'Yuto','Nakamura','JP'],[49,'Piotr','Żyła','PL'],[50,'Raffael','Zimmermann','AT']];
 const TCS = {byId:new Map(TCS_J.map(([n, f, l, c]) => [n, {n, f, l, c}])),
   obe:{name:'Oberstdorf', date:'29 grudnia', time:'16:30', hill:'Schattenbergschanze HS137', pairs:Array.from({length:25}, (_, i) => [26 + i, 25 - i])},
-  lock:Date.parse('2026-12-29T16:30:00+01:00')};
+  lock:Date.parse('2026-12-29T16:35:00+01:00')};
 const tcsJ = (n, right) => { const j = TCS.byId.get(+n); if(!j) return ''; const fl = j.c ? flagHtml(j.c) : '<span class="tcsnf"></span>', nm = `<span><small>${esc(j.f)}</small> <b>${esc(j.l.toUpperCase())}</b></span>`; return `<span class="tcsj">${right ? nm + fl : fl + nm}</span>`; };
 async function viewTCS(){
   app.innerHTML = '<div class="card empty">Ładowanie typera…</div>';
