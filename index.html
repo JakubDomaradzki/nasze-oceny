@@ -6329,7 +6329,7 @@ async function viewTCS(){
       return {id, v:(a ?? 0) + (b ?? 0), any:a != null || b != null}; }).sort((x, y) => y.v - x.v || byName(x.id, y.id));
     const rk = t => 1 + tot.filter(x => x.any && x.v > t.v).length, scored = tot.some(t => t.any);
     const pod = scored ? `<div class="tcspod">${[1, 0, 2].map(i => tot[i] ? `<div class="tcspc p${rk(tot[i])} ${tot[i].id === S.user.id ? 'tcsme' : ''}"><span class="tcspn">${esc(pname(tot[i].id))}</span><b>${tot[i].v} pkt</b><div class="tcsps">${rk(tot[i])}</div></div>` : '<div></div>').join('')}</div>` : '';
-    const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2>${pod}<ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}"><i>${t.any ? rk(t) : '-'}</i>${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
+    const tab = `<section class="tcscard"><h2><span aria-hidden="true">🏆</span> Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2><ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}"><i>${t.any ? rk(t) : '-'}</i>${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
     return obe + gen + tab;
   };
   const missTxt = () => [(TP.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !TP.all.bestPl && 'najlepszy Polak', !TP.all.plPlace && 'miejsce Polaka', O.pairs.filter(([a]) => (TP.obe.ko || {})[a]).length < 25 && 'pary KO', (TP.obe.top || []).filter(Boolean).length < 10 && 'top 10'].filter(Boolean).join(', ');
@@ -7049,7 +7049,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v331'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v332'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
