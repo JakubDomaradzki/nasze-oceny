@@ -1519,6 +1519,13 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcskvr>span{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border-radius:8px;font-size:13px}.tcskvr>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcskvr>span:last-child{flex-direction:row-reverse;text-align:right}
 .tcskvr .w{background:rgba(255,211,77,.18);box-shadow:inset 0 0 0 1px rgba(255,211,77,.5)}.tcskvr .l{opacity:.38;filter:grayscale(1)}
 @media (max-width:640px){.tcskvr>span>span{font-size:12px}.tcskvr>span>span>small{display:none}}
+.tcspair.dec{opacity:.55;position:relative}.tcspair.dec button{cursor:not-allowed}.tcspair.dec button.won{box-shadow:inset 0 0 0 2px #34d399}
+.tcskvr .w.hit{background:#16a34a;box-shadow:none}.tcskvr .w.hit b,.tcskvr .w.hit small{color:#fff!important}
+.tcskvr .w.miss{background:#dc2626;box-shadow:none}.tcskvr .w.miss b,.tcskvr .w.miss small{color:#fff!important;text-decoration:line-through;text-decoration-thickness:2px}
+.tcskvr .l.real{opacity:1;filter:none;box-shadow:inset 0 0 0 2px #34d399}.tcskvr .l.real b{color:#6ee7b7!important}
+.tcsl li.ok2{background:#16a34a!important;box-shadow:none!important}.tcsl li.ok2 b,.tcsl li.ok2 small,.tcsl li.ok2 i{color:#fff!important}
+.tcsl li.ok1{background:rgba(234,179,8,.35)!important}.tcsl li.ok1 b{color:#fde68a!important}
+.tcsl li.no{background:rgba(220,38,38,.28)!important}.tcsl li.no b{color:#fca5a5!important;text-decoration:line-through}
 .tcssave{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
 .tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -6255,13 +6262,13 @@ const TCS_J = [[1,'Marius','Lindvik','NO'],[2,'Kacper','Tomasiak','PL'],[3,'Ren'
   [41,'Killian','Peier','CH'],[42,'Kasperi','Valto','FI'],[43,'Artti','Aigro','EE'],[44,'Michaił','Nazarow',''],[45,'Maciej','Kot','PL'],[46,'Hektor','Kapustik','SK'],[47,'Jewgienij','Klimow',''],[48,'Yuto','Nakamura','JP'],[49,'Piotr','Żyła','PL'],[50,'Raffael','Zimmermann','AT']];
 const TCS = {byId:new Map(TCS_J.map(([n, f, l, c]) => [n, {n, f, l, c}])),
   obe:{name:'Oberstdorf', date:'29 grudnia', time:'16:30', hill:'Schattenbergschanze HS137', pairs:Array.from({length:25}, (_, i) => [26 + i, 25 - i])},
-  lock:Date.parse('2026-12-29T16:40:00+01:00')};
+  lock:Date.parse('2026-12-29T16:30:00+01:00')};
 const tcsJ = (n, right) => { const j = TCS.byId.get(+n); if(!j) return ''; const fl = j.c ? flagHtml(j.c) : '<span class="tcsnf"></span>', nm = `<span><small>${esc(j.f)}</small> <b>${esc(j.l.toUpperCase())}</b></span>`; return `<span class="tcsj">${right ? nm + fl : fl + nm}</span>`; };
 async function viewTCS(){
   app.innerHTML = '<div class="card empty">Ładowanie typera…</div>';
   const loadAll = () => fetchPaged(() => sb.from('tcs_picks').select('event,picks,user_id,updated_at').in('event', ['tcs2627', 'tcs2627-obe']).order('user_id').order('event'));
-  const [r, re] = await Promise.all([loadAll(), sb.from('tcs_events').select('id,results').in('id', ['tcs2627', 'tcs2627-obe'])]);
-  const RES = {}; for(const x of re.data || []) RES[x.id] = x.results || null;
+  const [r, re] = await Promise.all([loadAll(), sb.from('tcs_events').select('id,results,lock_at').in('id', ['tcs2627', 'tcs2627-obe'])]);
+  const RES = {}; for(const x of re.data || []){ RES[x.id] = x.results || null; if(x.id === 'tcs2627-obe' && x.lock_at) TCS.lock = Date.parse(x.lock_at); }
   if(route().page !== 'skoki') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update39.sql w Supabase.</small></div>`; return; }
   let ALL = r.data || [];
@@ -6310,7 +6317,8 @@ async function viewTCS(){
     const obe = sec(O.name, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], ko = o.ko || {}, R = RES['tcs2627-obe'], rk = (R && R.ko) || {}, kn = O.pairs.filter(([x]) => ko[x]).length;
       return `<p><b>Top 10</b></p>${tp.filter(Boolean).length ? placeList(tp, R && (R.top || []).filter(Boolean).length ? R.top : null) : '<p>-</p>'}
         <p><b>Pojedynki KO (${kn}/25)</b></p>${kn ? `<div class="tcskv">${O.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
-          return `<div class="tcskvr ${cls}"><span class="${w === x ? 'w' : 'l'}">${fnm(x)}</span><small>vs</small><span class="${w === y ? 'w' : 'l'}">${fnm(y)}</span></div>`; }).join('')}</div>` : '<p>-</p>'}`; });
+          const c = n => w === n ? (rw ? (rw === n ? 'w hit' : 'w miss') : 'w') : (rw === n ? 'l real' : 'l');
+          return `<div class="tcskvr ${cls}"><span class="${c(x)}">${fnm(x)}</span><small>vs</small><span class="${c(y)}">${fnm(y)}</span></div>`; }).join('')}</div>` : '<p>-</p>'}`; });
     const tot = [...U.keys()].map(id => { const u = U.get(id), a = u['tcs2627'] ? scoreAll(u['tcs2627'], RES['tcs2627']) : null, b = u['tcs2627-obe'] ? scoreObe(u['tcs2627-obe'], RES['tcs2627-obe']) : null;
       return {id, v:(a ?? 0) + (b ?? 0), any:a != null || b != null}; }).sort((x, y) => y.v - x.v || byName(x.id, y.id));
     const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2><ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}">${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
@@ -6347,8 +6355,9 @@ async function viewTCS(){
       </section>
       <section class="tcscard"><h2><span aria-hidden="true">⛷️</span> ${O.name} <small>${O.date} · ${O.time} · ${O.hill}</small></h2>
         <h3>Pojedynki KO - 1. seria <em>${nKo()}/25</em></h3>
-        <p class="tcshint">Kliknij skoczka, który wygra parę.</p>
-        <div class="tcsko">${O.pairs.map(([a, b]) => `<div class="tcspair"><button type="button" class="${+ko[a] === a ? 'on' : ''}" data-ko="${a}" data-v="${a}" ${dis}><i>${a}</i>${tcsJ(a)}</button><span class="tcsvs">vs</span><button type="button" class="${+ko[a] === b ? 'on' : ''}" data-ko="${a}" data-v="${b}" ${dis}>${tcsJ(b, true)}<i>${b}</i></button></div>`).join('')}</div>
+        <p class="tcshint">Kliknij skoczka, który wygra parę.${!resMode && Object.keys((RES['tcs2627-obe'] || {}).ko || {}).length ? ' Pary już rozstrzygnięte są zablokowane.' : ''}</p>
+        <div class="tcsko">${O.pairs.map(([a, b]) => `${(() => { const dec = !resMode && +((RES['tcs2627-obe'] || {}).ko || {})[a], dd = dec ? 'disabled' : dis;
+          return `<div class="tcspair ${dec ? 'dec' : ''}" ${dec ? 'title="Para już rozstrzygnięta"' : ''}><button type="button" class="${+ko[a] === a ? 'on' : ''} ${dec === a ? 'won' : ''}" data-ko="${a}" data-v="${a}" ${dd}><i>${a}</i>${tcsJ(a)}</button><span class="tcsvs">vs</span><button type="button" class="${+ko[a] === b ? 'on' : ''} ${dec === b ? 'won' : ''}" data-ko="${a}" data-v="${b}" ${dd}>${tcsJ(b, true)}<i>${b}</i></button></div>`; })()}`).join('')}</div>
         <h3>Top 10 konkursu <em>${nTop()}/10</em></h3>
         <div class="tcstop">${Array.from({length:10}, (_, i) => `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-top="${i}" ${dis}>${opt(top[i], top.filter((x, k) => x && k !== i).map(Number))}</select></label>`).join('')}</div>
       </section>
@@ -7032,7 +7041,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v324'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v326'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
