@@ -6356,7 +6356,7 @@ async function viewTCS(){
         <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
         <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : ((RES['tcs2627-obe'] || {}).top || []).some(Boolean) || Date.now() > Date.parse('2026-12-29T19:00:00+01:00') ? `<b>${flagHtml('DE')} Oberstdorf zakończony</b><small class="tcsnext">Typer na Garmisch-Partenkirchen ruszy po kwalifikacjach<br><b>31 grudnia o 18:00</b></small>` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
-      ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : '<span aria-hidden="true">🔒</span> Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : (mine ? 'Twoje typy są poniżej, razem z typami pozostałych.' : 'Nie zdążyłeś wysłać typów.') + ` Następny konkurs: ${flagHtml('DE')} Garmisch-Partenkirchen - typowanie od 31 grudnia, 18:00.`}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
+      ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : '<span aria-hidden="true">🔒</span> Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : `Następny konkurs: ${flagHtml('DE')} Garmisch-Partenkirchen - typowanie od 31 grudnia, 18:00.`}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
       <div class="tcsform" ${showForm ? '' : 'hidden'}>
       <section class="tcscard"><h2><span aria-hidden="true">🏆</span> Cały Turniej</h2>
         <div class="tcsf">Podium klasyfikacji końcowej Turnieju<div class="tcstop">${[0, 1, 2].map(i => { const pd = T.all.podium || []; return `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-pod="${i}" ${dis}>${opt(pd[i], pd.filter((x, k) => x && k !== i).map(Number))}</select></label>`; }).join('')}</div></div>
@@ -7051,7 +7051,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v336'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v337'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
