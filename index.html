@@ -1500,7 +1500,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcstop{display:grid;gap:6px}.tcsrow{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px}
 .tcsm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
 .tcsm.m1{background:#ffd34d;color:#1b1300}.tcsm.m2{background:#d7e2ee;color:#111}.tcsm.m3{background:#d0894a;color:#1b0f00}
-.tcstab{list-style:none;margin:0;padding:0;counter-reset:t}.tcstab li{counter-increment:t;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font-weight:700}.tcstab li::before{content:counter(t);width:24px;color:#a9cdf5}.tcstab li span{flex:1}.tcstab li b{font-size:17px;color:#ffd34d}.tcstab li:nth-child(odd){background:rgba(5,16,34,.35)}
+.tcstab{list-style:none;margin:0;padding:0;counter-reset:t}.tcstab li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font-weight:700}.tcstab li>i{font-style:normal;width:24px;color:#a9cdf5}.tcstab li span{flex:1}.tcstab li b{font-size:17px;color:#ffd34d}.tcstab li:nth-child(odd){background:rgba(5,16,34,.35)}
 .tcstab em,.tcsu em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:#ffd34d;color:#0a1830;margin-left:4px}
 .tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:0;margin-top:8px;color:#e6f2ff}.tcsu.tcsme{background:rgba(161,120,8,.42)}.tcstab li.tcsme{background:rgba(161,120,8,.42)!important}
 .tcsu summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:800;list-style:none}.tcsu summary::-webkit-details-marker{display:none}.tcsu summary>span{flex:1;white-space:nowrap}.tcsu summary small{flex:1;text-align:right;color:#a9cdf5;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1526,6 +1526,12 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsl li.ok1{background:rgba(234,179,8,.35)!important}.tcsl li.ok1 b{color:#fde68a!important}
 .tcsl li.no{background:rgba(220,38,38,.28)!important}.tcsl li.no b{color:#fca5a5!important;text-decoration:line-through}
 .tcsfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}.tcsfold>summary::-webkit-details-marker{display:none}.tcsfold>summary h2{margin:0}.tcsfold>summary::after{content:'';position:absolute;right:6px;top:8px;width:9px;height:9px;border-right:2.5px solid #cfe6ff;border-bottom:2.5px solid #cfe6ff;transform:rotate(45deg);transition:transform .2s}.tcsfold[open]>summary::after{transform:rotate(-135deg);top:12px}.tcsfold[open]>summary h2{margin-bottom:12px}
+.tcscard h2 .flag{width:26px;border-radius:4px}
+.tcspod{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;margin:4px 0 14px}.tcspc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.tcspn{font-weight:800;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcspc b{font-size:13px;color:#cfe6ff}
+.tcsps{width:100%;display:grid;place-items:center;border-radius:12px 12px 4px 4px;font-weight:900;font-size:26px;color:#0a1830}
+.tcspc.p1 .tcsps{height:96px;background:linear-gradient(180deg,#ffe07a,#f5b400)}.tcspc.p2 .tcsps{height:72px;background:linear-gradient(180deg,#eef2f7,#b8c4d4)}.tcspc.p3 .tcsps{height:54px;background:linear-gradient(180deg,#f0b27a,#c7773a)}
+.tcspc.tcsme .tcspn{color:#ffd34d}
 .tcssave{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
 .tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -6314,14 +6320,16 @@ async function viewTCS(){
       return `${fold ? '<details class="tcscard tcsfold"><summary>' : '<section class="tcscard">'}<h2>${title} <small>${sub}</small></h2>${fold ? '</summary>' : ''}${ids.length ? ids.map(({id, v}) => `<details class="tcsu ${id === S.user.id ? 'tcsme' : ''}"><summary>${who(id)}${pts(v)}</summary><div class="tcsud">${body(U.get(id)[ev])}</div></details>`).join('') : '<p class="tcshint">Nikt jeszcze nie typował.</p>'}${fold ? '</details>' : '</section>'}`; };
     const gen = sec('Typy na cały Turniej', 'Punkty po zakończeniu TCS. Kliknij, żeby rozwinąć.', 'tcs2627', scoreAll, a => { const pd = (a.podium || []).filter(Boolean), R = RES['tcs2627'];
       return `<p><b>Podium</b></p>${pd.length ? placeList(a.podium || [], R && R.podium) : '<p>-</p>'}<p><b>Najlepszy Polak</b></p>${a.bestPl ? `<ol class="tcsl"><li class="${R && R.bestPl ? (+R.bestPl === +a.bestPl ? 'ok2' : 'no') : ''}">${fnm(a.bestPl)}${a.plPlace ? `<em class="tcsplc ${R && R.plPlace ? (+R.plPlace === +a.plPlace ? 'ok' : '') : ''}">${a.plPlace}. miejsce</em>` : ''}</li></ol>` : '<p>-</p>'}`; }, true);
-    const obe = sec(O.name, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], ko = o.ko || {}, R = RES['tcs2627-obe'], rk = (R && R.ko) || {}, kn = O.pairs.filter(([x]) => ko[x]).length;
+    const obe = sec(`${flagHtml('DE')} ${O.name}`, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], ko = o.ko || {}, R = RES['tcs2627-obe'], rk = (R && R.ko) || {}, kn = O.pairs.filter(([x]) => ko[x]).length;
       return `<p><b>Top 10</b></p>${tp.filter(Boolean).length ? placeList(tp, R && (R.top || []).filter(Boolean).length ? R.top : null) : '<p>-</p>'}
         <p><b>Pojedynki KO</b></p>${kn ? `<div class="tcskv">${O.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
           const c = n => w === n ? (rw ? (rw === n ? 'w hit' : 'w miss') : 'w') : (rw === n ? 'l real' : 'l');
           return `<div class="tcskvr ${cls}"><span class="${c(x)}">${fnm(x)}</span><small>vs</small><span class="${c(y)}">${fnm(y)}</span></div>`; }).join('')}</div>` : '<p>-</p>'}`; });
     const tot = [...U.keys()].map(id => { const u = U.get(id), a = u['tcs2627'] ? scoreAll(u['tcs2627'], RES['tcs2627']) : null, b = u['tcs2627-obe'] ? scoreObe(u['tcs2627-obe'], RES['tcs2627-obe']) : null;
       return {id, v:(a ?? 0) + (b ?? 0), any:a != null || b != null}; }).sort((x, y) => y.v - x.v || byName(x.id, y.id));
-    const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2><ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}">${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
+    const rk = t => 1 + tot.filter(x => x.any && x.v > t.v).length, scored = tot.some(t => t.any);
+    const pod = scored ? `<div class="tcspod">${[1, 0, 2].map(i => tot[i] ? `<div class="tcspc p${rk(tot[i])} ${tot[i].id === S.user.id ? 'tcsme' : ''}"><span class="tcspn">${esc(pname(tot[i].id))}</span><b>${tot[i].v} pkt</b><div class="tcsps">${rk(tot[i])}</div></div>` : '<div></div>').join('')}</div>` : '';
+    const tab = `<section class="tcscard"><h2>Tabela ogólna <small>Suma punktów ze wszystkich typów</small></h2>${pod}<ol class="tcstab">${tot.map(t => `<li class="${t.id === S.user.id ? 'tcsme' : ''}"><i>${t.any ? rk(t) : '-'}</i>${who(t.id)}<b>${t.any ? t.v : '-'}</b></li>`).join('')}</ol></section>`;
     return obe + gen + tab;
   };
   const missTxt = () => [(TP.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !TP.all.bestPl && 'najlepszy Polak', !TP.all.plPlace && 'miejsce Polaka', O.pairs.filter(([a]) => (TP.obe.ko || {})[a]).length < 25 && 'pary KO', (TP.obe.top || []).filter(Boolean).length < 10 && 'top 10'].filter(Boolean).join(', ');
@@ -6353,7 +6361,7 @@ async function viewTCS(){
         <div class="tcsf">Najlepszy z Polaków<div class="tcspl">${POL.map(n => `<button type="button" class="tcschip ${+T.all.bestPl === n ? 'on' : ''}" data-pl="${n}" ${dis}>${tcsJ(n)}</button>`).join('')}</div></div>
         <label class="tcsf">Jego miejsce w klasyfikacji końcowej<input type="number" id="tpp" min="1" max="50" inputmode="numeric" value="${T.all.plPlace || ''}" placeholder="np. 7" ${dis}></label>
       </section>
-      <section class="tcscard"><h2><span aria-hidden="true">⛷️</span> ${O.name} <small>${O.date} · ${O.time} · ${O.hill}</small></h2>
+      <section class="tcscard"><h2>${flagHtml('DE')} ${O.name} <small>${O.date} · ${O.time} · ${O.hill}</small></h2>
         <h3>Pojedynki KO - 1. seria <em>${nKo()}/25</em></h3>
         <p class="tcshint">Kliknij skoczka, który wygra parę.${!resMode && Object.keys((RES['tcs2627-obe'] || {}).ko || {}).length ? ' Pary już rozstrzygnięte są zablokowane.' : ''}</p>
         <div class="tcsko">${O.pairs.map(([a, b]) => `${(() => { const dec = !resMode && +((RES['tcs2627-obe'] || {}).ko || {})[a], dd = dec ? 'disabled' : dis;
@@ -7041,7 +7049,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v330'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v331'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
