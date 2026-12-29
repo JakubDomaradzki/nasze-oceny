@@ -1506,7 +1506,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsu summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:800;list-style:none}.tcsu summary::-webkit-details-marker{display:none}.tcsu summary>span{flex:1;white-space:nowrap}.tcsu summary small{flex:1;text-align:right;color:#a9cdf5;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcsud{padding:0 14px 12px;font-size:13.5px;line-height:1.5}.tcsud p{margin:6px 0}.tcsud b{color:#a9cdf5}
 .tcstopbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}.tcstopbar>span{display:flex;gap:8px;align-items:center}
-.tcsinfo{appearance:none;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(190,225,255,.6);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:16px;cursor:pointer}.tcsinfo[aria-expanded=true]{background:#ffd34d;color:#0a1830;border-color:#ffd34d}
+.tcsinfo{appearance:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1.5px solid rgba(190,225,255,.6);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;line-height:0}.tcsinfo svg{display:block}.tcsinfo[aria-expanded=true]{background:#ffd34d;color:#0a1830;border-color:#ffd34d}
 .tcsadm{appearance:none;border:1px solid rgba(255,211,77,.6);background:transparent;color:#ffd34d;border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}.tcsadm.on{background:#ffd34d;color:#0a1830}
 .tcsrules{position:relative;z-index:2;margin:12px 0 0;padding:14px 16px;border-radius:16px;background:rgba(5,16,34,.7);border:1px solid rgba(190,225,255,.22);font-size:13.5px;line-height:1.55}.tcsrules b{color:#ffd34d;font-size:15px}.tcsrules p{margin:8px 0 0}.tcsrules u{text-decoration:none;color:#a9cdf5;font-weight:800}
 .tcsresm{border-color:rgba(255,211,77,.6)}
@@ -6308,7 +6308,7 @@ async function viewTCS(){
     const y = scrollY;
     app.innerHTML = `<div class="tcs">
       <div class="tcssnow" aria-hidden="true"></div>
-      <div class="tcstopbar"><a class="link small tcsback" href="#/rozrywka">← Rozrywka</a><span>${me().is_admin ? `<button type="button" class="tcsadm ${resMode ? 'on' : ''}" id="tres">${resMode ? 'Wróć do typów' : 'Wyniki (admin)'}</button>` : ''}<button type="button" class="tcsinfo" id="tinfo" aria-expanded="${rulesOpen}" aria-label="Zasady punktacji">i</button></span></div>
+      <div class="tcstopbar"><a class="link small tcsback" href="#/rozrywka">← Rozrywka</a><span>${me().is_admin ? `<button type="button" class="tcsadm ${resMode ? 'on' : ''}" id="tres">${resMode ? 'Wróć do typów' : 'Wyniki (admin)'}</button>` : ''}<button type="button" class="tcsinfo" id="tinfo" aria-expanded="${rulesOpen}" aria-label="Zasady punktacji"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="6.5" r="1.7" fill="currentColor"/><rect x="10.4" y="10" width="3.2" height="9" rx="1.6" fill="currentColor"/></svg></button></span></div>
       ${rulesOpen ? `<div class="tcsrules"><b>Zasady punktacji</b>
         <p><u>Cały Turniej</u><br>5 pkt - dokładne miejsce na podium<br>3 pkt - zawodnik z podium, ale na innym miejscu<br>2 pkt - najlepszy Polak<br>3 pkt - jego miejsce w klasyfikacji końcowej</p>
         <p><u>Każdy konkurs</u><br>1 pkt - każda trafiona para KO<br>3 pkt - dokładne miejsce w top 10<br>1 pkt - zawodnik w top 10, ale na innym miejscu</p></div>` : ''}
@@ -7015,7 +7015,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v321'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v322'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
