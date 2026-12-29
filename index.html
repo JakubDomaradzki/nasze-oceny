@@ -1532,6 +1532,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsps{width:100%;display:grid;place-items:center;border-radius:12px 12px 4px 4px;font-weight:900;font-size:26px;color:#0a1830}
 .tcspc.p1 .tcsps{height:96px;background:linear-gradient(180deg,#ffe07a,#f5b400)}.tcspc.p2 .tcsps{height:72px;background:linear-gradient(180deg,#eef2f7,#b8c4d4)}.tcspc.p3 .tcsps{height:54px;background:linear-gradient(180deg,#f0b27a,#c7773a)}
 .tcspc.tcsme .tcspn{color:#ffd34d}
+.tcsclk>b .flag{width:20px;vertical-align:-2px;margin-right:4px}.tcsclk .tcsnext{display:block;margin-top:4px;line-height:1.5;font-weight:600}.tcsclk .tcsnext b{color:#ffd34d;font-size:16px}
 .tcssave{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
 .tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -6352,7 +6353,7 @@ async function viewTCS(){
         <small class="tcskick">TYPER · SEZON 2026/27</small>
         <h1>Turniej Czterech Skoczni</h1>
         <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
-        <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
+        <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : ((RES['tcs2627-obe'] || {}).top || []).some(Boolean) || Date.now() > Date.parse('2026-12-29T19:00:00+01:00') ? `<b>${flagHtml('DE')} Oberstdorf zakończony</b><small class="tcsnext">Typer na Garmisch-Partenkirchen ruszy po kwalifikacjach<br><b>31 grudnia o 18:00</b></small>` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
       ${showForm ? '' : `<section class="tcscard tcsdone"><h2>${open ? 'Wytypowałeś ✓' : 'Typy zamknięte'} <small>${open ? (saved ? 'Zapisano ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + '. ' : '') + 'Typy możesz zmieniać do startu konkursu.' : (mine ? 'Twoje typy są poniżej, razem z typami pozostałych.' : 'Nie zdążyłeś wysłać typów.')}</small></h2>${open && missTxt() ? `<p class="tcshint">Brakuje jeszcze: ${missTxt()}</p>` : ''}${open ? '<button type="button" class="tcsedit" id="tedit">Zmień typy</button>' : ''}</section>`}
       <div class="tcsform" ${showForm ? '' : 'hidden'}>
@@ -7049,7 +7050,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v334'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v335'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
