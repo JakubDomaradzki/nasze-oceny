@@ -1463,6 +1463,49 @@ a.ps-row[href]:hover{background:var(--soft)}
 .awvhint{display:block;color:var(--muted);font-weight:600;margin:-2px 0 10px}.awvwarn{display:block;color:#e5484d;font-weight:600;margin-top:6px}
 .awpb .primary{background:#3fa34d;color:#fff;border-color:#3fa34d}
 .awvok{margin-top:12px;font-weight:800;color:#3fa34d}.awf{flex:none;font-variant-numeric:tabular-nums}
+.tcstile{--c1:#7cc4ff;--c2:#1e3a8a;--c3:#e0f2fe}
+.tcs{position:relative;margin:-8px -4px 0;padding:18px 16px 40px;border-radius:28px;color:#eaf4ff;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% -10%,#2b6cb0 0%,transparent 60%),linear-gradient(180deg,#0a1830 0%,#0f2747 45%,#173a66 100%);isolation:isolate}
+.tcssnow{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 120px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 200px 150px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 200px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 250px 260px,#fff 50%,transparent 51%);
+  background-size:300px 300px;animation:tcssnow 18s linear infinite}
+@keyframes tcssnow{to{background-position:60px 300px,-40px 300px,30px 300px,-20px 300px,50px 300px}}
+@media (prefers-reduced-motion:reduce){.tcssnow{animation:none}}
+.tcsback{color:#bfe3ff!important}
+.tcshero{position:relative;text-align:center;padding:26px 8px 18px}
+.tcshill{position:absolute;inset:auto 0 0 0;width:100%;height:auto;z-index:-1;opacity:.9}
+.tcskick{display:inline-block;font-weight:800;letter-spacing:.06em;color:#ffd34d;font-size:13px}
+.tcshero h1{margin:6px 0 4px;font-size:clamp(30px,6vw,52px);line-height:1.02;color:#fff;text-shadow:0 4px 24px rgba(80,160,255,.45)}
+.tcsplaces{margin:0 0 14px;color:#a9cdf5;font-size:13px;font-weight:600}
+.tcsclk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+.tcsclk small{color:#cfe6ff;font-weight:700}.tcsclk .pclock{flex-wrap:nowrap}
+.tcscard{margin-top:16px;padding:16px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(190,225,255,.18);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,10,30,.35)}
+.tcscard h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:20px;color:#fff}.tcscard h2 small{width:100%;font-size:12.5px;color:#a9cdf5;font-weight:600}
+.tcscard h3{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:15px;color:#dff0ff}.tcscard h3 em{font-style:normal;font-size:12px;color:#0a1830;background:#bfe3ff;border-radius:999px;padding:1px 8px}
+.tcshint{margin:0 0 10px;color:#a9cdf5;font-size:12.5px}
+.tcsf{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:13px;font-weight:700;color:#cfe6ff}
+.tcs select,.tcs input{background:rgba(5,16,34,.6);color:#fff;border:1px solid rgba(190,225,255,.25);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
+.tcs select option{color:#111}
+.tcspl{display:flex;flex-wrap:wrap;gap:8px}
+.tcschip,.tcspair button{appearance:none;font:inherit;color:#eaf4ff;background:rgba(5,16,34,.5);border:1px solid rgba(190,225,255,.22);border-radius:12px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:background .15s,border-color .15s}
+.tcschip.on,.tcspair button.on{background:linear-gradient(135deg,#ffd34d,#f5a524);color:#1b1300;border-color:#ffd34d}
+.tcschip:disabled,.tcspair button:disabled{cursor:default;opacity:1}
+.tcsj{display:inline-flex;align-items:center;gap:8px;min-width:0}.tcsj .flag{width:22px;height:auto;border-radius:3px;flex:none}.tcsnf{display:inline-block;width:22px;height:15px;border-radius:3px;background:rgba(255,255,255,.18);flex:none}
+.tcsj>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcsj small{font-size:11px;opacity:.8}.tcsj b{font-size:13px;letter-spacing:.01em}
+.tcsko{display:grid;gap:6px}
+.tcspair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.tcspair button{min-width:0;overflow:hidden}.tcspair button:last-child{justify-content:flex-end;text-align:right}
+.tcspair i{font-style:normal;font-size:11px;font-weight:800;opacity:.6;flex:none}
+.tcsvs{font-size:11px;font-weight:800;color:#ffd34d}
+.tcstop{display:grid;gap:6px}.tcsrow{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px}
+.tcsm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
+.tcsm.m1{background:#ffd34d;color:#1b1300}.tcsm.m2{background:#d7e2ee;color:#111}.tcsm.m3{background:#d0894a;color:#1b0f00}
+.tcssave{position:sticky;bottom:12px;margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
+.tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media (max-width:640px){.tcspair{grid-template-columns:1fr 18px 1fr;gap:4px}.tcspair button{padding:7px 6px;gap:5px}.tcsj small{display:none}.tcsj b{font-size:12px}.tcsj .flag,.tcsnf{width:18px}}
+@media (max-width:640px){.tabbar~* .tcssave,.tcssave{bottom:84px}}
+
 .awme{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#2e8b3e;border-radius:999px;padding:2px 7px;margin-left:6px}
 .ccf{position:relative}.ccf select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .ccf .flag{width:26px;height:auto;border-radius:3px}.ccf small{max-width:78px;overflow:hidden;text-overflow:ellipsis}
@@ -2848,8 +2891,8 @@ function setTheme(t){
 }
 
 /* ---------- layout ---------- */
-const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rok', gra:'rok', krillion:'rok', nadrob:'osoby', plebiscyt:'rok', nagrody:'rok'}; // podstrony podświetlają swoją zakładkę
+const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['rozrywka','Rozrywka'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rozrywka', gra:'rozrywka', krillion:'rozrywka', skoki:'rozrywka', nadrob:'osoby', plebiscyt:'rok', nagrody:'rok'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -2863,13 +2906,14 @@ const NI = {
   import:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
   odkrywaj:'<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3z"/>',
   konto:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  rozrywka:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="13.8" r="1" fill="currentColor"/>',
   rok:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'};
 const ni = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg>`;
 function renderNav(cur){
   if(!S.user){ top_.innerHTML = ''; return; }
   cur = NAV_OF[cur] || cur;
   const TABS = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['rok', String(WRAP_YEAR)]];
-  const MORE = [['odkrywaj','Odkrywaj'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['konto','Konto']];
+  const MORE = [['odkrywaj','Odkrywaj'],['rozrywka','Rozrywka'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['konto','Konto']];
   const nc = newCount();
   top_.innerHTML = `<header class="nav"><div class="nav-in">
     <a class="brand" href="#/start"><img src="icon-192.png" alt=""><span>${esc(CONFIG.SITE_NAME).replace(/^(\S+)/, '<b>$1</b>')}</span></a>
@@ -2927,7 +2971,7 @@ function render(){
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
   const V = {nagrody:viewAwards, plebiscyt:viewPoll, nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
-             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, krillion:viewKrillion}[page] || viewHome;
+             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, rozrywka:viewGames, skoki:viewTCS, krillion:viewKrillion}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
@@ -5708,11 +5752,11 @@ function viewYear26(){
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
-  const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/gry"><span class="y26i" aria-hidden="true">🎮</span>
+  const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/rozrywka"><span class="y26i" aria-hidden="true">🎮</span>
       <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek, ślepy test okładki i inne…</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
   const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆', play = big === 'games' || poll || aw;
-      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/gry'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
+      return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/rozrywka'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
       <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}${aw && awOpen() ? `<div class="y26clk"><small>Zgłaszanie nominacji kończy się za</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</div>` : aw ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false, POLL_END, 'Głosowanie zakończone')}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
   // plebiscyt i nagrody nad grami, reszta kafelków pod Wrapped
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
@@ -5904,7 +5948,7 @@ async function viewAwards(arg){
   // głosowanie (update38.sql): moje głosy + ile osób zagłosowało
   const [vq, cq] = await Promise.all([sb.from('award_votes').select('cat,p1,p2,p3').eq('year', Y).eq('user_id', S.user.id), sb.rpc('award_vote_counts', {y:Y})]);
   const VOTES = new Map((vq.data || []).map(v => [v.cat, v])), VC = new Map((cq.data || []).map(x => [x.cat, Number(x.n)]));
-  const SEL = W.sel || (W.sel = {});
+  const SEL = S.awSel || (S.awSel = {});
   if(route().page !== 'nagrody') return;
   const draw = () => {
     const done = AW_CATS.filter(c => mine.some(x => x.cat === c.k)).length;
@@ -6174,12 +6218,90 @@ function viewGames(){
     ['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316'],
     ['🕵️', 'Czyj to gust?', 'Trzy oceny płyt z ' + WRAP_YEAR + ' jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1'],
     ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e']].filter(g => !g[7] || me().is_admin);
-  app.innerHTML = `<div class="y26"><a class="link small" href="#/rok">← ${WRAP_YEAR}</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Gry</div><div class="y26s">Kto zna nasz rok najlepiej?<br><span>Wszystko na płytach z ${WRAP_YEAR}</span></div></section>
-    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+  if(route().page === 'gry'){ location.replace('#/rozrywka'); return; }
+  // Typer skoków - na razie tylko admin
+  const tcsTile = me().is_admin ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">🧪 Test · tylko Ty</span></div>` : '';
+  app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery<br><span>Kto zna nasz rok najlepiej?</span></div></section>
+    <div class="y26g">${tcsTile}${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
       <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
   const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame, hl:gameHL, taste:gameTaste, daily:gameDaily})[k]();
   app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
+  app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter'){ location.hash = t.dataset.go; } }; });
 }
+// ================= Typer TCS (Turniej Czterech Skoczni) =================
+// zawodnicy: numer z kwalifikacji (= id), imię, nazwisko, kraj; pary KO na 1. serię w Oberstdorfie
+const TCS_J = [[1,'Marius','Lindvik','NO'],[2,'Kacper','Tomasiak','PL'],[3,'Ren','Nikaido','JP'],[4,'Maximilian','Ortner','AT'],[5,'Daniel','Tschofenig','AT'],[6,'Jakob','Steinberger','AT'],[7,'Timi','Zajc','SI'],[8,'Ryoyu','Kobayashi','JP'],[9,'Naoki','Nakamura','JP'],[10,'Kristoffer Eriksen','Sundal','NO'],
+  [11,'Gregor','Deschwanden','CH'],[12,'Stephan','Embacher','AT'],[13,'Karl','Geiger','DE'],[14,'Rok','Masle','SI'],[15,'Philipp','Raimund','DE'],[16,'Kevin','Bickner','US'],[17,'Valentin','Foubert','FR'],[18,'Yukiya','Sato','JP'],[19,'Antti','Aalto','FI'],[20,'Domen','Prevc','SI'],
+  [21,'Roman','Koudelka','CZ'],[22,'Johann Andre','Forfang','NO'],[23,'Clemens','Aigner','AT'],[24,'Rok','Oblak','SI'],[25,'Remo','Imhof','CH'],[26,'Halvor Egner','Granerud','NO'],[27,'Jason','Colby','US'],[28,'Tate','Frantz','US'],[29,'Isak Andreas','Langmo','NO'],[30,'Pius','Paschke','DE'],
+  [31,'Adrian Thon','Gundersrud','NO'],[32,'Danił','Wasiljew','KZ'],[33,'Henry','Loher','US'],[34,'Luca','Roth','DE'],[35,'Paweł','Wąsek','PL'],[36,'Władimir','Zografski','BG'],[37,'Klemens','Joniak','PL'],[38,'Juri','Kesseli','CH'],[39,'Andreas','Wellinger','DE'],[40,'Sandro','Hauswirth','CH'],
+  [41,'Killian','Peier','CH'],[42,'Kasperi','Valto','FI'],[43,'Artti','Aigro','EE'],[44,'Michaił','Nazarow',''],[45,'Maciej','Kot','PL'],[46,'Hektor','Kapustik','SK'],[47,'Jewgienij','Klimow',''],[48,'Yuto','Nakamura','JP'],[49,'Piotr','Żyła','PL'],[50,'Raffael','Zimmermann','AT']];
+const TCS = {byId:new Map(TCS_J.map(([n, f, l, c]) => [n, {n, f, l, c}])),
+  obe:{name:'Oberstdorf', date:'29 grudnia', time:'16:30', hill:'Schattenbergschanze HS137', pairs:Array.from({length:25}, (_, i) => [26 + i, 25 - i])},
+  lock:Date.parse('2026-12-29T16:30:00+01:00')};
+const tcsJ = n => { const j = TCS.byId.get(+n); if(!j) return ''; return `<span class="tcsj">${j.c ? flagHtml(j.c) : '<span class="tcsnf"></span>'}<span><small>${esc(j.f)}</small> <b>${esc(j.l.toUpperCase())}</b></span></span>`; };
+async function viewTCS(){
+  if(!me().is_admin){ location.hash = '#/rozrywka'; return; }
+  app.innerHTML = '<div class="card empty">Ładowanie typera…</div>';
+  const r = await sb.from('tcs_picks').select('event,picks,updated_at').eq('user_id', S.user.id).in('event', ['tcs2627', 'tcs2627-obe']);
+  if(route().page !== 'skoki') return;
+  if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update39.sql w Supabase.</small></div>`; return; }
+  const P = {}; for(const x of r.data || []) P[x.event] = {...x.picks, at:x.updated_at};
+  const T = S.tcs || (S.tcs = {all:{...(P['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(P['tcs2627-obe'] || {})}});
+  delete T.all.at; delete T.obe.at;
+  const POL = TCS_J.filter(j => j[3] === 'PL').map(j => j[0]);
+  const sorted = [...TCS_J].sort((a, b) => a[2].localeCompare(b[2], 'pl'));
+  const opt = (sel, excl = []) => `<option value="">- wybierz -</option>` + sorted.filter(j => j[0] === +sel || !excl.includes(j[0])).map(j => `<option value="${j[0]}" ${+sel === j[0] ? 'selected' : ''}>${j[3] ? flagEmoji(j[3]) + ' ' : ''}${esc(j[2])} ${esc(j[1])}</option>`).join('');
+  const O = TCS.obe, nKo = () => O.pairs.filter(([a]) => (T.obe.ko || {})[a]).length, nTop = () => (T.obe.top || []).filter(Boolean).length;
+  const draw = () => {
+    const open = Date.now() < TCS.lock, dis = open ? '' : 'disabled', ko = T.obe.ko || {}, top = T.obe.top || [];
+    const saved = [P['tcs2627']?.at, P['tcs2627-obe']?.at].filter(Boolean).sort().pop();
+    const y = scrollY;
+    app.innerHTML = `<div class="tcs">
+      <div class="tcssnow" aria-hidden="true"></div>
+      <a class="link small tcsback" href="#/rozrywka">← Rozrywka</a>
+      <header class="tcshero">
+        <svg class="tcshill" viewBox="0 0 600 220" aria-hidden="true"><path d="M0 220 L0 150 Q120 140 210 60 L250 30 L262 34 L230 70 Q300 120 600 190 L600 220Z" fill="rgba(255,255,255,.10)"/><path d="M250 30 L262 34 L230 70" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>
+          <g transform="translate(400 58) rotate(-14)"><path d="M-44 14 L48 -2" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M-40 23 L52 7" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="-10" r="7" fill="#fff"/><path d="M15 -4 L-18 7 L-28 13" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g></svg>
+        <small class="tcskick">TYPER · SEZON 2026/27</small>
+        <h1>Turniej Czterech Skoczni</h1>
+        <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
+        <div class="tcsclk">${open ? `<small>Typy zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
+      </header>
+      <section class="tcscard"><h2><span aria-hidden="true">🏆</span> Cały Turniej</h2>
+        <div class="tcsf">Podium klasyfikacji końcowej Turnieju<div class="tcstop">${[0, 1, 2].map(i => { const pd = T.all.podium || []; return `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-pod="${i}" ${dis}>${opt(pd[i], pd.filter((x, k) => x && k !== i).map(Number))}</select></label>`; }).join('')}</div></div>
+        <div class="tcsf">Najlepszy z Polaków<div class="tcspl">${POL.map(n => `<button type="button" class="tcschip ${+T.all.bestPl === n ? 'on' : ''}" data-pl="${n}" ${dis}>${tcsJ(n)}</button>`).join('')}</div></div>
+        <label class="tcsf">Jego miejsce w klasyfikacji końcowej<input type="number" id="tpp" min="1" max="50" inputmode="numeric" value="${T.all.plPlace || ''}" placeholder="np. 7" ${dis}></label>
+      </section>
+      <section class="tcscard"><h2><span aria-hidden="true">⛷️</span> ${O.name} <small>${O.date} · ${O.time} · ${O.hill}</small></h2>
+        <h3>Pojedynki KO - 1. seria <em>${nKo()}/25</em></h3>
+        <p class="tcshint">Kliknij skoczka, który wygra parę.</p>
+        <div class="tcsko">${O.pairs.map(([a, b]) => `<div class="tcspair"><button type="button" class="${+ko[a] === a ? 'on' : ''}" data-ko="${a}" data-v="${a}" ${dis}><i>${a}</i>${tcsJ(a)}</button><span class="tcsvs">vs</span><button type="button" class="${+ko[a] === b ? 'on' : ''}" data-ko="${a}" data-v="${b}" ${dis}>${tcsJ(b)}<i>${b}</i></button></div>`).join('')}</div>
+        <h3>Top 10 konkursu <em>${nTop()}/10</em></h3>
+        <div class="tcstop">${Array.from({length:10}, (_, i) => `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-top="${i}" ${dis}>${opt(top[i], top.filter((x, k) => x && k !== i).map(Number))}</select></label>`).join('')}</div>
+      </section>
+      ${open ? `<div class="tcssave"><button type="button" id="tsave">Zapisz typy</button><small>${saved ? 'Zapisano: ' + new Date(saved).toLocaleString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'Typy możesz zmieniać do startu konkursu.'}</small></div>` : ''}
+    </div>`;
+    scrollTo(0, y);
+    const q = s2 => app.querySelector(s2);
+    app.querySelectorAll('[data-pod]').forEach(sl => sl.onchange = () => { const pd = T.all.podium || (T.all.podium = []); pd[+sl.dataset.pod] = +sl.value || null; T.all.winner = pd[0] || null; draw(); });
+    q('#tpp').oninput = e => { T.all.plPlace = +e.target.value || null; };
+    app.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { T.all.bestPl = +b.dataset.pl; draw(); });
+    app.querySelectorAll('[data-ko]').forEach(b => b.onclick = () => { (T.obe.ko || (T.obe.ko = {}))[b.dataset.ko] = +b.dataset.v; draw(); });
+    app.querySelectorAll('[data-top]').forEach(sl => sl.onchange = () => { const t = T.obe.top || (T.obe.top = []); t[+sl.dataset.top] = +sl.value || null; draw(); });
+    const sv = q('#tsave'); if(sv) sv.onclick = async () => {
+      if(Date.now() >= TCS.lock) return toast('Typy są już zamknięte', true);
+      const pp = T.all.plPlace; if(pp && (pp < 1 || pp > 50)) return toast('Miejsce Polaka: od 1 do 50', true);
+      sv.disabled = true;
+      const { error } = await sb.from('tcs_picks').upsert([{event:'tcs2627', picks:T.all}, {event:'tcs2627-obe', picks:T.obe}], {onConflict:'event,user_id'});
+      sv.disabled = false;
+      if(error) return toast(errMsg(error), true);
+      const now = new Date().toISOString(); P['tcs2627'] = {at:now}; P['tcs2627-obe'] = {at:now};
+      const miss = [(T.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !T.all.bestPl && 'najlepszy Polak', !T.all.plPlace && 'miejsce Polaka', nKo() < 25 && 'pary KO', nTop() < 10 && 'top 10'].filter(Boolean);
+      toast(miss.length ? 'Zapisano. Brakuje jeszcze: ' + miss.join(', ') : 'Zapisano wszystkie typy ✓'); draw(); };
+  };
+  draw();
+}
+
 const gMix = arr => { const x = arr.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 // wspólne okienko gier: tytuł, kolory tła, licznik; zwraca {B, SC, close}
 function gameBox(title, c1, c2){
@@ -6586,7 +6708,7 @@ async function viewKrillion(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
   if(!S.kr) app.innerHTML = '<div class="loading">Ładowanie…</div>';
   const K = await krLoad(true); if(route().page !== 'krillion') return; // zawsze świeże wyniki z bazy
-  const head = `<div class="y26"><a class="link small" href="#/gry">← Gry</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(44px,9vw,80px)">Nasz Krillion</div></section>`;
+  const head = `<div class="y26"><a class="link small" href="#/rozrywka">← Rozrywka</a><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(44px,9vw,80px)">Nasz Krillion</div></section>`;
   if(K.err){ app.innerHTML = head + `<div class="card"><p>Brak tabel gry. Uruchom <b>update22.sql</b> w Supabase.</p><p class="muted small">${esc(errMsg(K.err))}</p></div></div>`; return; }
   // szkic (ready = false, update24.sql) czeka na zapis w panelu admina - nikt jeszcze nie gra
   const today = krDay(), D0 = K.days.get(today), D = D0 && D0.ready === false ? null : D0, mine = K.plays.find(x => x.day === today && x.user_id === S.user.id);
@@ -6825,7 +6947,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '28.12 · v312'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v314'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
