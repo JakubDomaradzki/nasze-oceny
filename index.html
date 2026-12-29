@@ -1525,6 +1525,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsl li.ok2{background:#16a34a!important;box-shadow:none!important}.tcsl li.ok2 b,.tcsl li.ok2 small,.tcsl li.ok2 i{color:#fff!important}
 .tcsl li.ok1{background:rgba(234,179,8,.35)!important}.tcsl li.ok1 b{color:#fde68a!important}
 .tcsl li.no{background:rgba(220,38,38,.28)!important}.tcsl li.no b{color:#fca5a5!important;text-decoration:line-through}
+.tcsfold>summary{list-style:none;cursor:pointer;position:relative;padding-right:28px}.tcsfold>summary::-webkit-details-marker{display:none}.tcsfold>summary h2{margin:0}.tcsfold>summary::after{content:'';position:absolute;right:6px;top:8px;width:9px;height:9px;border-right:2.5px solid #cfe6ff;border-bottom:2.5px solid #cfe6ff;transform:rotate(45deg);transition:transform .2s}.tcsfold[open]>summary::after{transform:rotate(-135deg);top:12px}.tcsfold[open]>summary h2{margin-bottom:12px}
 .tcssave{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .tcssave button{appearance:none;border:0;border-radius:999px;padding:14px 34px;font:inherit;font-weight:800;font-size:16px;color:#0a1830;background:linear-gradient(135deg,#e0f2fe,#7cc4ff);box-shadow:0 10px 30px rgba(60,150,255,.45);cursor:pointer}
 .tcssave small{color:#cfe6ff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -6294,10 +6295,10 @@ async function viewTCS(){
   const placeList = (arr, res) => { const rr = (res || []).map(Number); return `<ol class="tcsl">${arr.map((n, i) => n ? `<li class="${res ? (rr[i] === +n ? 'ok2' : rr.includes(+n) ? 'ok1' : 'no') : ''}"><i>${i + 1}</i>${fnm(n)}</li>` : '').join('')}</ol>`; };
   // punktacja: TCS - 5 za dokładne miejsce na podium, 3 za zawodnika z podium na złym miejscu, 2 za Polaka, 3 za jego miejsce;
   // konkurs - 1 za parę KO, 3 za dokładne miejsce w top 10, 1 za zawodnika z top 10 na złym miejscu
-  const scoreAll = (a, R) => { if(!R) return null; let p = 0; const rp = (R.podium || []).map(Number), pd = a.podium || [];
+  const scoreAll = (a, R) => { if(!R || !((R.podium || []).some(Boolean) || R.bestPl || R.plPlace)) return null; let p = 0; const rp = (R.podium || []).map(Number), pd = a.podium || [];
     for(let i = 0; i < 3; i++){ const n = +pd[i]; if(!n) continue; if(rp[i] === n) p += 5; else if(rp.includes(n)) p += 3; }
     if(R.bestPl && +a.bestPl === +R.bestPl) p += 2; if(R.plPlace && +a.plPlace === +R.plPlace) p += 3; return p; };
-  const scoreObe = (o, R) => { if(!R) return null; let p = 0; const rk = R.ko || {}, rt = (R.top || []).map(Number), tp = o.top || [];
+  const scoreObe = (o, R) => { if(!R || !((R.top || []).some(Boolean) || Object.keys(R.ko || {}).length)) return null; let p = 0; const rk = R.ko || {}, rt = (R.top || []).map(Number), tp = o.top || [];
     for(const [x] of O.pairs) if(rk[x] && +(o.ko || {})[x] === +rk[x]) p++;
     for(let i = 0; i < 10; i++){ const n = +tp[i]; if(!n) continue; if(rt[i] === n) p += 3; else if(rt.includes(n)) p += 1; } return p; };
   const groupHtml = () => {
@@ -6308,11 +6309,11 @@ async function viewTCS(){
     const byName = (a, b) => pname(a).localeCompare(pname(b), 'pl');
     const who = id => `<span>${esc(pname(id))}</span>`;
     const pts = v => `<b class="tcspts ${v == null ? 'q' : ''}">${v == null ? '?' : v + ' pkt'}</b>`;
-    const sec = (title, sub, ev, score, body) => { const ids = [...U.keys()].filter(id => U.get(id)[ev]).map(id => ({id, v:score(U.get(id)[ev], RES[ev])}));
+    const sec = (title, sub, ev, score, body, fold) => { const ids = [...U.keys()].filter(id => U.get(id)[ev]).map(id => ({id, v:score(U.get(id)[ev], RES[ev])}));
       ids.sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || byName(a.id, b.id));
-      return `<section class="tcscard"><h2>${title} <small>${sub}</small></h2>${ids.length ? ids.map(({id, v}) => `<details class="tcsu ${id === S.user.id ? 'tcsme' : ''}"><summary>${who(id)}${pts(v)}</summary><div class="tcsud">${body(U.get(id)[ev])}</div></details>`).join('') : '<p class="tcshint">Nikt jeszcze nie typował.</p>'}</section>`; };
-    const gen = sec('Ogólne', 'Cały Turniej - punkty po zakończeniu TCS. Kliknij, żeby zobaczyć typy.', 'tcs2627', scoreAll, a => { const pd = (a.podium || []).filter(Boolean), R = RES['tcs2627'];
-      return `<p><b>Podium</b></p>${pd.length ? placeList(a.podium || [], R && R.podium) : '<p>-</p>'}<p><b>Najlepszy Polak</b></p>${a.bestPl ? `<ol class="tcsl"><li class="${R && R.bestPl ? (+R.bestPl === +a.bestPl ? 'ok2' : 'no') : ''}">${fnm(a.bestPl)}${a.plPlace ? `<em class="tcsplc ${R && R.plPlace ? (+R.plPlace === +a.plPlace ? 'ok' : '') : ''}">${a.plPlace}. miejsce</em>` : ''}</li></ol>` : '<p>-</p>'}`; });
+      return `${fold ? '<details class="tcscard tcsfold"><summary>' : '<section class="tcscard">'}<h2>${title} <small>${sub}</small></h2>${fold ? '</summary>' : ''}${ids.length ? ids.map(({id, v}) => `<details class="tcsu ${id === S.user.id ? 'tcsme' : ''}"><summary>${who(id)}${pts(v)}</summary><div class="tcsud">${body(U.get(id)[ev])}</div></details>`).join('') : '<p class="tcshint">Nikt jeszcze nie typował.</p>'}${fold ? '</details>' : '</section>'}`; };
+    const gen = sec('Typy na cały Turniej', 'Punkty po zakończeniu TCS. Kliknij, żeby rozwinąć.', 'tcs2627', scoreAll, a => { const pd = (a.podium || []).filter(Boolean), R = RES['tcs2627'];
+      return `<p><b>Podium</b></p>${pd.length ? placeList(a.podium || [], R && R.podium) : '<p>-</p>'}<p><b>Najlepszy Polak</b></p>${a.bestPl ? `<ol class="tcsl"><li class="${R && R.bestPl ? (+R.bestPl === +a.bestPl ? 'ok2' : 'no') : ''}">${fnm(a.bestPl)}${a.plPlace ? `<em class="tcsplc ${R && R.plPlace ? (+R.plPlace === +a.plPlace ? 'ok' : '') : ''}">${a.plPlace}. miejsce</em>` : ''}</li></ol>` : '<p>-</p>'}`; }, true);
     const obe = sec(O.name, `${O.date} - punkty po wprowadzeniu wyników`, 'tcs2627-obe', scoreObe, o => { const tp = o.top || [], ko = o.ko || {}, R = RES['tcs2627-obe'], rk = (R && R.ko) || {}, kn = O.pairs.filter(([x]) => ko[x]).length;
       return `<p><b>Top 10</b></p>${tp.filter(Boolean).length ? placeList(tp, R && (R.top || []).filter(Boolean).length ? R.top : null) : '<p>-</p>'}
         <p><b>Pojedynki KO</b></p>${kn ? `<div class="tcskv">${O.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
@@ -7040,7 +7041,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v329'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v330'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
