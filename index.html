@@ -1502,7 +1502,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsm.m1{background:#ffd34d;color:#1b1300}.tcsm.m2{background:#d7e2ee;color:#111}.tcsm.m3{background:#d0894a;color:#1b0f00}
 .tcstab{list-style:none;margin:0;padding:0;counter-reset:t}.tcstab li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font-weight:700}.tcstab li>i{font-style:normal;width:24px;color:#a9cdf5}.tcstab li span{flex:1}.tcstab li b{font-size:17px;color:#ffd34d}.tcstab li:nth-child(odd){background:rgba(5,16,34,.35)}
 .tcstab em,.tcsu em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:#ffd34d;color:#0a1830;margin-left:4px}
-.tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:0;margin-top:8px;color:#e6f2ff}.tcsu.tcsme{background:rgba(161,120,8,.42)}.tcstab li.tcsme{background:rgba(161,120,8,.42)!important}
+.tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:0;margin-top:8px;color:#e6f2ff}.tcsu.tcsme>summary{background:rgba(161,120,8,.42);border-radius:14px}.tcsu.tcsme[open]>summary{border-radius:14px 14px 0 0}.tcstab li.tcsme{background:rgba(161,120,8,.42)!important}
 .tcsu summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:800;list-style:none}.tcsu summary::-webkit-details-marker{display:none}.tcsu summary>span{flex:1;white-space:nowrap}.tcsu summary small{flex:1;text-align:right;color:#a9cdf5;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcsud{padding:0 14px 12px;font-size:13.5px;line-height:1.5}.tcsud p{margin:6px 0}.tcsud b{color:#a9cdf5}
 .tcstopbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}.tcstopbar>span{display:flex;gap:8px;align-items:center}
@@ -7049,7 +7049,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v332'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v333'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
