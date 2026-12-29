@@ -1479,7 +1479,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsplaces{margin:0 0 14px;color:#a9cdf5;font-size:13px;font-weight:600}
 .tcsclk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px)}
 .tcsclk small{color:#cfe6ff;font-weight:700}.tcs .pclock span{background:rgba(5,16,34,.55)!important;border:1px solid rgba(190,225,255,.18)}.tcs .pclock b{color:#fff!important}.tcs .pclock small{color:#cfe6ff!important}.tcsclk .pclock{flex-wrap:nowrap}
-.tcscard{margin-top:16px;padding:16px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(190,225,255,.18);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,10,30,.35)}
+.tcscard{margin-top:16px;padding:16px;border-radius:22px;background:rgba(255,255,255,.07);border:0;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,10,30,.35)}
 .tcscard h2{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:20px;color:#fff}.tcscard h2 small{width:100%;font-size:12.5px;color:#a9cdf5;font-weight:600}
 .tcscard h3{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:15px;color:#dff0ff}.tcscard h3 em{font-style:normal;font-size:12px;color:#0a1830;background:#bfe3ff;border-radius:999px;padding:1px 8px}
 .tcshint{margin:0 0 10px;color:#a9cdf5;font-size:12.5px}
@@ -1502,7 +1502,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcsm.m1{background:#ffd34d;color:#1b1300}.tcsm.m2{background:#d7e2ee;color:#111}.tcsm.m3{background:#d0894a;color:#1b0f00}
 .tcstab{list-style:none;margin:0;padding:0;counter-reset:t}.tcstab li{counter-increment:t;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#fff;font-weight:700}.tcstab li::before{content:counter(t);width:24px;color:#a9cdf5}.tcstab li span{flex:1}.tcstab li b{font-size:17px;color:#ffd34d}.tcstab li:nth-child(odd){background:rgba(5,16,34,.35)}
 .tcstab em,.tcsu em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:#ffd34d;color:#0a1830;margin-left:4px}
-.tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:1px solid rgba(190,225,255,.14);margin-top:8px;color:#e6f2ff}.tcsu.tcsme{border-color:rgba(255,211,77,.5)}
+.tcsu{border-radius:14px;background:rgba(5,16,34,.4);border:0;margin-top:8px;color:#e6f2ff}.tcsu.tcsme{background:rgba(161,120,8,.42)}.tcstab li.tcsme{background:rgba(161,120,8,.42)!important}
 .tcsu summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:800;list-style:none}.tcsu summary::-webkit-details-marker{display:none}.tcsu summary>span{flex:1;white-space:nowrap}.tcsu summary small{flex:1;text-align:right;color:#a9cdf5;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcsud{padding:0 14px 12px;font-size:13.5px;line-height:1.5}.tcsud p{margin:6px 0}.tcsud b{color:#a9cdf5}
 .tcstopbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}.tcstopbar>span{display:flex;gap:8px;align-items:center}
@@ -6306,7 +6306,7 @@ async function viewTCS(){
     const U = new Map(); for(const x of ALL){ const u = U.get(x.user_id) || {}; u[x.event] = x.picks || {}; U.set(x.user_id, u); }
     if(!U.size) return '';
     const byName = (a, b) => pname(a).localeCompare(pname(b), 'pl');
-    const who = id => `<span>${esc(pname(id))}${id === S.user.id ? ' <em>Ty</em>' : ''}</span>`;
+    const who = id => `<span>${esc(pname(id))}</span>`;
     const pts = v => `<b class="tcspts ${v == null ? 'q' : ''}">${v == null ? '?' : v + ' pkt'}</b>`;
     const sec = (title, sub, ev, score, body) => { const ids = [...U.keys()].filter(id => U.get(id)[ev]).map(id => ({id, v:score(U.get(id)[ev], RES[ev])}));
       ids.sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || byName(a.id, b.id));
@@ -7040,7 +7040,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v328'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v329'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
