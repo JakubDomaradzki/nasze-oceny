@@ -6268,11 +6268,16 @@ async function viewTCS(){
   const P = {}; for(const x of ALL) if(x.user_id === S.user.id) P[x.event] = {...x.picks, at:x.updated_at};
   // szkic typów w pamięci przeglądarki - nic nie ginie po wyjściu z karty, odświeżeniu czy zamknięciu apki
   const DK = 'tcsDraft:' + S.user.id; let draft = null; try { draft = JSON.parse(localStorage.getItem(DK) || 'null'); } catch(e){}
+  // szkic ma sens tylko, jeśli jest nowszy niż typy zapisane w bazie (np. z innego urządzenia) i coś w nich zmienia
+  const savedAt = [P['tcs2627']?.at, P['tcs2627-obe']?.at].filter(Boolean).map(Date.parse).sort().pop() || 0;
+  const strip = x => JSON.stringify(x, (k, v) => k === 'at' ? undefined : v);
+  if(draft && (!draft.t || !draft.d || draft.t <= savedAt || (savedAt && strip(draft.d) === strip({all:P['tcs2627'] || {}, obe:{ko:{}, top:[], ...(P['tcs2627-obe'] || {})}})))){ draft = null; try { localStorage.removeItem(DK); } catch(e){} }
+  else if(draft) draft = draft.d;
   const TP = S.tcs || (S.tcs = draft || {all:{...(P['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(P['tcs2627-obe'] || {})}});
-  const keep = () => { if(!resMode) try { localStorage.setItem(DK, JSON.stringify(TP)); } catch(e){} };
+  const keep = () => { if(!resMode) try { localStorage.setItem(DK, JSON.stringify({t:Date.now(), d:TP})); } catch(e){} };
   delete TP.all.at; delete TP.obe.at;
   const TR = {all:{...(RES['tcs2627'] || {})}, obe:{ko:{}, top:[], ...(RES['tcs2627-obe'] || {})}};
-  let resMode = false, rulesOpen = false, T = TP, editing = !(P['tcs2627'] || P['tcs2627-obe']) || !!draft;
+  let resMode = false, rulesOpen = false, T = TP, editing = S.tcsEdit ?? (!(P['tcs2627'] || P['tcs2627-obe']) || !!draft);
   const POL = TCS_J.filter(j => j[3] === 'PL').map(j => j[0]);
   const sorted = [...TCS_J].sort((a, b) => a[0] - b[0]);
   const opt = (sel, excl = []) => `<option value="">- wybierz -</option>` + sorted.filter(j => j[0] === +sel || !excl.includes(j[0])).map(j => `<option value="${j[0]}" ${+sel === j[0] ? 'selected' : ''}>${j[3] && matchMedia('(pointer:coarse)').matches ? flagEmoji(j[3]) + ' ' : ''}${esc(j[2])} ${esc(j[1])}</option>`).join('');
@@ -6358,7 +6363,7 @@ async function viewTCS(){
     app.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { T.all.bestPl = +b.dataset.pl; keep(); draw(); });
     app.querySelectorAll('[data-ko]').forEach(b => b.onclick = () => { (T.obe.ko || (T.obe.ko = {}))[b.dataset.ko] = +b.dataset.v; keep(); draw(); });
     app.querySelectorAll('[data-top]').forEach(sl => sl.onchange = () => { const t = T.obe.top || (T.obe.top = []); t[+sl.dataset.top] = +sl.value || null; keep(); draw(); });
-    const te = q('#tedit'); if(te) te.onclick = () => { editing = true; draw(); app.querySelector('.tcsform')?.scrollIntoView({behavior:'smooth', block:'start'}); };
+    const te = q('#tedit'); if(te) te.onclick = () => { editing = S.tcsEdit = true; draw(); app.querySelector('.tcsform')?.scrollIntoView({behavior:'smooth', block:'start'}); };
     q('#tinfo').onclick = () => { rulesOpen = !rulesOpen; draw(); };
     const tr = q('#tres'); if(tr) tr.onclick = () => { resMode = !resMode; draw(); };
     const svr = q('#tsaveres'); if(svr) svr.onclick = async () => { svr.disabled = true;
@@ -6377,7 +6382,7 @@ async function viewTCS(){
       const now = new Date().toISOString(); P['tcs2627'] = {at:now}; P['tcs2627-obe'] = {at:now};
       const ra = await loadAll(); if(ra.data) ALL = ra.data;
       const miss = [(T.all.podium || []).filter(Boolean).length < 3 && 'podium Turnieju', !T.all.bestPl && 'najlepszy Polak', !T.all.plPlace && 'miejsce Polaka', nKo() < 25 && 'pary KO', nTop() < 10 && 'top 10'].filter(Boolean);
-      toast(miss.length ? 'Zapisano. Brakuje jeszcze: ' + miss.join(', ') : 'Zapisano wszystkie typy ✓'); try { localStorage.removeItem(DK); } catch(e){} editing = false; draw(); scrollTo({top:0, behavior:'smooth'}); };
+      toast(miss.length ? 'Zapisano. Brakuje jeszcze: ' + miss.join(', ') : 'Zapisano wszystkie typy ✓'); try { localStorage.removeItem(DK); } catch(e){} editing = S.tcsEdit = false; draw(); scrollTo({top:0, behavior:'smooth'}); };
   };
   draw();
 }
@@ -7027,7 +7032,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v323'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v324'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
