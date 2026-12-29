@@ -1485,7 +1485,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcshint{margin:0 0 10px;color:#a9cdf5;font-size:12.5px}
 .tcsf{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:13px;font-weight:700;color:#cfe6ff}
 .tcs select,.tcs input{background:rgba(5,16,34,.6);color:#fff;border:1px solid rgba(190,225,255,.25);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
-.tcs select option{color:#111}
+.tcs select{color-scheme:dark}.tcs select option{color:#fff;background:#10264a}.tcs select option:disabled{color:#7f93b0}
 .tcspl{display:flex;flex-wrap:wrap;gap:8px}
 .tcschip,.tcspair button{appearance:none;font:inherit;color:#eaf4ff;background:rgba(5,16,34,.5);border:1px solid rgba(190,225,255,.22);border-radius:12px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:background .15s,border-color .15s}
 .tcschip.on,.tcspair button.on{background:linear-gradient(135deg,#ffd34d,#f5a524);color:#1b1300;border-color:#ffd34d}
@@ -5752,8 +5752,7 @@ function viewYear26(){
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
-  const gamesTile = gamesOn() ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#ff4fa3;--c2:#7c3aed;--c3:#22d3ee" role="link" tabindex="0" data-go="#/rozrywka"><span class="y26i" aria-hidden="true">🎮</span>
-      <b>Gry</b><p>Nasz Krillion, zgadnij ocenę, czyja to opinia, najlepszy utwór, pojedynek, ślepy test okładki i inne…</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
+  const gamesTile = '';
   const blindOn = false;
   const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆', play = big === 'games' || poll || aw;
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/rozrywka'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
@@ -6222,8 +6221,8 @@ function viewGames(){
   // Typer skoków - na razie tylko admin
   const tcsTile = me().is_admin ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">🧪 Test · tylko Ty</span></div>` : '';
   app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery<br><span>Kto zna nasz rok najlepiej?</span></div></section>
-    <div class="y26g">${tcsTile}${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
-      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
+    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>${k === '#/krillion' ? tcsTile : ''}`).join('')}</div></div>`;
   const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame, hl:gameHL, taste:gameTaste, daily:gameDaily})[k]();
   app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter'){ location.hash = t.dataset.go; } }; });
@@ -6265,7 +6264,7 @@ async function viewTCS(){
         <small class="tcskick">TYPER · SEZON 2026/27</small>
         <h1>Turniej Czterech Skoczni</h1>
         <p class="tcsplaces">Oberstdorf · Garmisch-Partenkirchen · Innsbruck · Bischofshofen</p>
-        <div class="tcsclk">${open ? `<small>Typy zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
+        <div class="tcsclk">${open ? `<small>Typy na Oberstdorf zamykają się za</small>${pollClock(false, TCS.lock, 'Typy zamknięte')}` : '<b>Typy zamknięte - konkurs trwa!</b>'}</div>
       </header>
       <section class="tcscard"><h2><span aria-hidden="true">🏆</span> Cały Turniej</h2>
         <div class="tcsf">Podium klasyfikacji końcowej Turnieju<div class="tcstop">${[0, 1, 2].map(i => { const pd = T.all.podium || []; return `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-pod="${i}" ${dis}>${opt(pd[i], pd.filter((x, k) => x && k !== i).map(Number))}</select></label>`; }).join('')}</div></div>
@@ -6947,7 +6946,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v314'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '29.12 · v315'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
