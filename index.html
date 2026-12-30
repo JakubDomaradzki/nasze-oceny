@@ -282,7 +282,10 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .modal .sgtabs{display:flex;flex:none;align-self:stretch;width:100%}.songm>.muted,.songm>.btns{flex:none}.sgtabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}.sgtabs svg{width:15px;height:15px;fill:#f5b301;stroke:#f5b301}
 .fsong.sgrow{grid-template-columns:26px 40px minmax(0,1fr) auto}.sgx{display:grid;min-width:0}.sgx b,.sgx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgx b{font-size:15px;font-weight:650}.sgx small{font-size:12.5px}.sgx small{color:var(--muted)}.sgn{font-weight:800;color:var(--muted);text-align:right;font-size:14px}.sgr{display:flex;align-items:center;gap:6px}
 .sgmv{display:flex;flex-direction:column;gap:2px}.sgmv button{width:24px;height:17px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--soft);color:var(--text);font-size:9px;line-height:1;cursor:pointer}.sgmv button:disabled{opacity:.25;cursor:default}
-.songm>.btns{justify-content:center}.sgshare{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.sgshare:hover{border-color:var(--g);color:var(--g)}.sgshare:disabled{opacity:.5}.sgshare svg{flex:none}
+.songm>.btns{justify-content:center;gap:8px}.sgshare{text-decoration:none}
+.stpos{border:0;background:none;font:inherit;font-weight:800;font-size:17px;color:var(--text);cursor:pointer;padding:4px 0;border-radius:8px;width:100%}.stpos:hover{background:var(--card);color:var(--g)}
+.stposin{width:46px;padding:5px 4px;text-align:center;font-weight:800;font-size:15px}
+.stl li{grid-template-columns:42px 40px minmax(0,1fr) auto}.sgshare{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.sgshare:hover{border-color:var(--g);color:var(--g)}.sgshare:disabled{opacity:.5}.sgshare svg{flex:none}
 .favm{width:min(520px,100%);gap:10px;max-height:min(calc(100vh - 32px),760px);max-height:min(calc(100dvh - 32px),760px)}
 .favm h2{display:flex;align-items:center;gap:8px}.favst svg{width:22px;height:22px;fill:#f5b301;stroke:#f5b301;stroke-width:1.4;stroke-linejoin:round;display:block}
 .favl{overflow:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
@@ -2937,7 +2940,7 @@ function setTheme(t){
 
 /* ---------- layout ---------- */
 const NAV = [['start','Start'],['ranking','Rankingi'],['albumy','Albumy'],['odkrywaj','Odkrywaj'],['rozrywka','Rozrywka'],['dodaj','Import'],['osoby','Osoby'],['statystyki','Statystyki'],['rok','']];
-const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rozrywka', gra:'rozrywka', krillion:'rozrywka', skoki:'rozrywka', nadrob:'osoby', plebiscyt:'rok', nagrody:'rok'}; // podstrony podświetlają swoją zakładkę
+const NAV_OF = {lata:'ranking', losuj:'odkrywaj', import:'dodaj', gry:'rozrywka', gra:'rozrywka', krillion:'rozrywka', skoki:'rozrywka', piosenki:'osoby', nadrob:'osoby', plebiscyt:'rok', nagrody:'rok'}; // podstrony podświetlają swoją zakładkę
 const NI = {
   start:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   ranking:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -3016,7 +3019,7 @@ function render(){
   app.classList.toggle('feedw', page === 'aktywnosc'); app.classList.toggle('planw', page === 'plan'); // aktywność: jedna kolumna, więc węższa strona
   lastPage = page;
   const V = {nagrody:viewAwards, plebiscyt:viewPoll, nadrob:viewTodo, staty:viewPersonStats, odkrywaj:viewDiscover, oceny:viewRatings, aktywnosc:viewActivity, start:viewHome, losuj:viewRandom, statystyki:viewStats, wykonawca:viewArtist, porownaj:viewCompare, ranking:viewRanking, lata:viewYears, album:viewAlbum, albumy:viewAlbums, dodaj:viewAdd, osoby:viewPeople,
-             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, rozrywka:viewGames, skoki:viewTCS, krillion:viewKrillion}[page] || viewHome;
+             osoba:viewPerson, import:viewImport, konto:viewAccount, edytuj:viewEdit, plan:viewPlan, gra:viewDuel, rok:viewYear26, gry:viewGames, rozrywka:viewGames, skoki:viewTCS, piosenki:viewSongTop, krillion:viewKrillion}[page] || viewHome;
   try { V(arg, arg2); } catch(e){ console.error(e); app.innerHTML = `<div class="card err">Błąd: ${esc(e.message)}</div>`; }
   updLgrid(); fillListening(); fillLfm(); if(S.user){ pickMyNow(); drawNowBubble(); }
 }
@@ -4168,54 +4171,105 @@ async function loadTrackTitles(ids){ const titles = new Map(); titles.skip = new
       if(error) break; (t || []).forEach(x => { const k = Number(x.album_id) + '|' + x.position; titles.set(k, x.title); if(x.skip) titles.skip.add(k); }); if(!t || t.length < 1000) break; } }
   return titles; }
 async function openSongTop(uid, year = WRAP_YEAR){
-  const isMe = uid === S.user.id, OK = 'songOrd:' + uid + ':' + year;
+  const isMe = uid === S.user.id;
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal favm songm" role="dialog" aria-modal="true" aria-labelledby="sgT"><div class="shead" style="margin:0"><h2 id="sgT" style="margin:0">Piosenki</h2><button type="button" class="link" data-x>Zamknij</button></div>
     <div class="seg sgtabs"><button type="button" class="on">Top ${year}</button><button type="button" data-fav>${STAR} Ulubione</button></div>
-    <div class="muted small" id="sgSub">${isMe ? 'Twoje' : esc(pname(uid)) + ' -'} najwyżej ocenione piosenki z płyt z ${year}. Przy równej ocenie możesz zmienić kolejność strzałkami.</div>
+    <div class="muted small" id="sgSub"></div>
     <div class="favl"><div class="muted small" style="padding:20px 0">Wczytuję…</div></div>
-    <div class="btns" style="margin:0"><button type="button" class="sgshare" id="sgShare" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Zrób grafikę Top piosenek</button></div></div>`;
+    <div class="btns" style="margin:0">${isMe ? `<a class="sgshare" href="#/piosenki">Ułóż swoją topkę</a>` : ''}<button type="button" class="sgshare" id="sgShare" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Grafika</button></div></div>`;
   document.body.appendChild(bg);
   const close = () => { bg.remove(); document.removeEventListener('keydown', k); }, k = e => { if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', k);
-  bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]') || e.target.closest('.favl a[href^="#"]')) close(); };
+  bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]') || e.target.closest('a[href^="#"]')) close(); };
   bg.querySelector('[data-fav]').onclick = () => { close(); openFavSongs(uid); };
   const box = bg.querySelector('.favl');
+  let all, saved;
+  try { [all, saved] = await Promise.all([songsOf(uid, year), sb.from('song_tops').select('items').eq('user_id', uid).eq('year', year).maybeSingle()]); }
+  catch(e){ box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; return; }
+  if(!bg.isConnected) return;
+  const byK = new Map(all.map(x => [x.k, x])), it = saved && saved.data && Array.isArray(saved.data.items) ? saved.data.items.map(k => byK.get(k)).filter(Boolean) : [];
+  const own = it.length > 0, L = own ? it : all;
+  bg.querySelector('#sgSub').textContent = own ? (isMe ? 'Twoja topka piosenek.' : `Topka piosenek - ${pname(uid)}.`) : (isMe ? 'Twoje najwyżej ocenione piosenki - kliknij „Ułóż swoją topkę”, żeby ustawić własną kolejność.' : `Najwyżej ocenione piosenki - ${pname(uid)}.`);
+  if(!L.length){ box.innerHTML = `<div class="empty">${isMe ? `Nie masz jeszcze ocenionych piosenek z płyt z ${year} - oceniasz je w trackliście albumu.` : 'Brak ocenionych piosenek z tego roku.'}</div>`; return; }
+  box.innerHTML = L.map((x, i) => `<div class="fsong sgrow"><span class="sgn">${i + 1}</span><a href="#/album/${x.id}" aria-label="Album ${esc(x.a.title)}">${coverHtml(x.a, 'c40')}</a><span class="sgx"><b>${esc(x.t)}</b><small>${esc(x.a.artist)}</small></span>${badge(x.sc, 'sm')}</div>`).join('');
+  bg.querySelector('#sgT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${L.length}</span>`);
+  const sh = bg.querySelector('#sgShare'); sh.disabled = false; sh.onclick = () => songShare(L, uid, year);
+}
+// wszystkie ocenione piosenki osoby z płyt z danego roku (bez utworów pominiętych w ocenie), domyślnie od najwyższej oceny
+async function songsOf(uid, year){
   S.songCache = S.songCache || {};
   let C = S.songCache[uid + ':' + year];
   if(!C || Date.now() - C.at > 120000){
-    let rows; try { rows = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score').eq('user_id', uid).not('score', 'is', null).order('album_id').order('position')); }
-    catch(e){ box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; return; }
-    if(rows && rows.error){ box.innerHTML = `<div class="err">${esc(errMsg(rows.error))}</div>`; return; }
-    rows = (rows.data || rows || []).filter(r => { const a = S.albums.get(Number(r.album_id)); return a && a.year === year && !hiddenAlbum(a); });
+    const res = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score').eq('user_id', uid).not('score', 'is', null).order('album_id').order('position'));
+    if(res.error) throw res.error;
+    const rows = (res.data || []).filter(r => { const a = S.albums.get(Number(r.album_id)); return a && a.year === year && !hiddenAlbum(a); });
     const titles = await loadTrackTitles([...new Set(rows.map(r => Number(r.album_id)))]);
     C = S.songCache[uid + ':' + year] = {at:Date.now(), rows, titles}; }
-  if(!bg.isConnected) return;
   const albSc = id => { const r = (S.byAlbum.get(id) || []).find(x => x.user_id === uid && !isHidden(x)); return r ? r.score : -1; };
-  // utwory pominięte w ocenie albumu (intra, skity) nie wchodzą do topki
-  let L = C.rows.filter(r => !C.titles.skip.has(Number(r.album_id) + '|' + r.position)).map(r => { const id = Number(r.album_id), a = S.albums.get(id); return {k:id + '|' + r.position, id, a, t:C.titles.get(id + '|' + r.position) || 'Utwór ' + r.position, sc:Number(r.score), as:albSc(id)}; })
+  return C.rows.filter(r => !C.titles.skip.has(Number(r.album_id) + '|' + r.position)).map(r => { const id = Number(r.album_id), a = S.albums.get(id);
+    return {k:id + '|' + r.position, id, a, t:C.titles.get(id + '|' + r.position) || 'Utwór ' + r.position, sc:Number(r.score), as:albSc(id)}; })
     .sort((x, y) => y.sc - x.sc || y.as - x.as || x.t.localeCompare(y.t, 'pl', {sensitivity:'base'}));
-  // zapisana ręczna kolejność - działa tylko w obrębie tej samej oceny
-  let ord = []; try { ord = JSON.parse(localStorage.getItem(OK) || '[]'); } catch(e){}
-  const pos = new Map(ord.map((k, i) => [k, i]));
-  L.sort((x, y) => y.sc - x.sc || ((pos.has(x.k) && pos.has(y.k)) ? pos.get(x.k) - pos.get(y.k) : 0));
-  if(!L.length){ box.innerHTML = `<div class="empty">${isMe ? `Nie masz jeszcze ocenionych piosenek z płyt z ${year} - oceniasz je w trackliście albumu.` : 'Brak ocenionych piosenek z tego roku.'}</div>`; return; }
-  const save = () => { try { localStorage.setItem(OK, JSON.stringify(L.map(x => x.k))); } catch(e){} };
-  const draw = () => {
-    const sc = box.scrollTop;
-    box.innerHTML = L.map((x, i) => { const up = i > 0 && L[i - 1].sc === x.sc, dn = i < L.length - 1 && L[i + 1].sc === x.sc;
-      return `<div class="fsong sgrow"><span class="sgn">${i + 1}</span><a href="#/album/${x.id}" aria-label="Album ${esc(x.a.title)}">${coverHtml(x.a, 'c40')}</a><span class="sgx"><b>${esc(x.t)}</b><small>${esc(x.a.artist)}</small></span>
-        <span class="sgr">${up || dn ? `<span class="sgmv"><button type="button" data-up="${i}" ${up ? '' : 'disabled'} aria-label="W górę">▲</button><button type="button" data-dn="${i}" ${dn ? '' : 'disabled'} aria-label="W dół">▼</button></span>` : ''}${badge(x.sc, 'sm')}</span></div>`; }).join('');
-    box.scrollTop = sc;
-    box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [L[i - 1], L[i]] = [L[i], L[i - 1]]; save(); draw(); });
-    box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [L[i + 1], L[i]] = [L[i], L[i + 1]]; save(); draw(); });
-  };
-  draw();
-  bg.querySelector('#sgT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${L.length}</span>`);
-  const sh = bg.querySelector('#sgShare'); sh.disabled = false;
-  sh.onclick = () => openShareImg(null, '', '', 'Grafika Top piosenek', r => r.missing ? `Przy ${r.missing} ${pl(r.missing, 'piosence', 'piosenkach', 'piosenkach')} serwer nie pozwolił skopiować okładki - jest litera.` : '',
+}
+const SONG_MAX = 50;
+// grafika z listy piosenek (Top 10/20/30/50, pion/poziomo)
+function songShare(L, uid, year){
+  const sizes = [10, 20, 30, 50];
+  openShareImg(null, '', '', 'Grafika Top piosenek', r => r.missing ? `Przy ${r.missing} ${pl(r.missing, 'piosence', 'piosenkach', 'piosenkach')} serwer nie pozwolił skopiować okładki - jest litera.` : '',
     (n, f) => ({gen:() => makeTopGrid(year, {list:L.map(x => ({t:{title:x.t, artist:x.a.artist, cover_url:x.a.cover_url}, score:x.sc})), limit:n, fmt:f, uid, sub:'najlepsze piosenki roku'}),
       name:`Top ${n} piosenek ${year} - ${pname(uid)}`, alt:`Top ${n} piosenek ${year}`, fmt:true}));
+}
+// strona „Top piosenek” - układanie własnej topki jak w plebiscycie
+async function viewSongTop(){
+  const Y = WRAP_YEAR, uid = S.user.id;
+  app.innerHTML = '<div class="card empty">Wczytuję Twoje piosenki…</div>';
+  let all, saved;
+  try { [all, saved] = await Promise.all([songsOf(uid, Y), sb.from('song_tops').select('items').eq('user_id', uid).eq('year', Y).maybeSingle()]); }
+  catch(e){ app.innerHTML = `<div class="card err">${esc(errMsg(e))}</div>`; return; }
+  if(route().page !== 'piosenki') return;
+  const byK = new Map(all.map(x => [x.k, x]));
+  const T = S.songTop && S.songTop.y === Y ? S.songTop : (S.songTop = {y:Y, q:'', picks:null});
+  if(!T.picks){ const it = saved && saved.data && Array.isArray(saved.data.items) ? saved.data.items.filter(k => byK.has(k)) : null;
+    T.picks = it && it.length ? it : all.slice(0, SONG_MAX).map(x => x.k); T.fresh = !(it && it.length); }
+  let tm = null;
+  const save = () => { clearTimeout(tm); tm = setTimeout(async () => { const { error } = await sb.from('song_tops').upsert({user_id:uid, year:Y, items:T.picks, updated_at:new Date().toISOString()}, {onConflict:'user_id,year'});
+    if(error) toast(errMsg(error), true); }, 500); };
+  const move = (from, to) => { to = Math.max(0, Math.min(T.picks.length - 1, to)); if(from === to) return; const [k] = T.picks.splice(from, 1); T.picks.splice(to, 0, k); save(); draw(); };
+  const draw = () => {
+    const P = T.picks.map(k => byK.get(k)).filter(Boolean), full = P.length >= SONG_MAX, q = simp(T.q || ''), inP = new Set(T.picks);
+    const L = all.filter(x => !inP.has(x.k) && (!q || simp(x.a.artist + ' ' + x.t + ' ' + x.a.title).includes(q)));
+    app.innerHTML = `<a class="link small" href="#/osoba/${uid}">← Profil</a><h1 style="margin:6px 0 4px">Top piosenek ${Y}</h1>
+      <p class="sub">Ułóż swoją topkę - do ${SONG_MAX} piosenek z płyt z ${Y}. Kliknij numer miejsca, żeby od razu przenieść piosenkę na inne miejsce. Lista zapisuje się sama i widać ją na Twoim profilu.</p>
+      <div class="pollg">
+        <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja topka</h2><span class="muted small">${P.length}/${SONG_MAX}</span></div>
+          ${T.fresh ? '<div class="pollst">Na start wstawiłem Twoje najwyżej ocenione piosenki - poprzestawiaj je po swojemu.</div>' : ''}
+          ${P.length ? `<ol class="polll stl">${P.map((x, i) => `<li><button type="button" class="stpos" data-pos="${i}" title="Przenieś na inne miejsce">${i + 1}.</button>${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.t)}</b><span>${esc(x.a.artist)} · ${num(x.sc)}</span></div>
+            <span class="pollb"><button type="button" class="sm" data-top="${i}" ${i ? '' : 'disabled'} title="Na 1. miejsce" aria-label="Na 1. miejsce">⤒</button><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < P.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń z topki">✕</button></span></li>`).join('')}</ol>`
+            : '<div class="empty" style="padding:18px 0">Topka jest pusta - dodaj piosenki z listy obok albo kliknij „Wypełnij z moich ocen”.</div>'}
+          <div class="btns" style="margin-top:12px">${P.length ? `<button type="button" class="btn-p" id="stShare">Zrób grafikę</button>` : ''}<button type="button" id="stFill">Wypełnij z moich ocen</button>${P.length ? '<button type="button" id="stClr">Wyczyść</button>' : ''}</div>
+        </section>
+        <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Ocenione piosenki z ${Y}</h2><span class="muted small">${all.length}</span></div>
+          <input id="stq" placeholder="Szukaj piosenki, wykonawcy lub albumu…" value="${esc(T.q || '')}" autocomplete="off">
+          <div class="pollc">${L.length ? L.slice(0, 300).map(x => `<div class="pollr">${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.t)}</b><span>${esc(x.a.artist)}</span></div>${badge(x.sc, 'sm')}<button type="button" class="sm" data-add="${esc(x.k)}" ${full ? 'disabled' : ''} aria-label="Dodaj do topki">+</button></div>`).join('')
+            + (L.length > 300 ? `<div class="muted small" style="padding:8px">…i ${L.length - 300} więcej - użyj wyszukiwania.</div>` : '') : `<div class="empty">${all.length ? 'Brak piosenek.' : `Nie masz jeszcze ocenionych piosenek z płyt z ${Y} - oceniasz je w trackliście albumu.`}</div>`}</div></section>
+      </div>`;
+    app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if(T.picks.length < SONG_MAX){ T.picks.push(b.dataset.add); T.fresh = false; save(); draw(); } });
+    app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { T.picks.splice(+b.dataset.rm, 1); T.fresh = false; save(); draw(); });
+    app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(+b.dataset.up, +b.dataset.up - 1));
+    app.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => move(+b.dataset.dn, +b.dataset.dn + 1));
+    app.querySelectorAll('[data-top]').forEach(b => b.onclick = () => move(+b.dataset.top, 0));
+    // numer miejsca -> pole do wpisania nowego miejsca (przeniesienie o wiele pozycji naraz)
+    app.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { const i = +b.dataset.pos;
+      const inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = T.picks.length; inp.value = i + 1; inp.className = 'stposin'; inp.setAttribute('aria-label', 'Nowe miejsce');
+      b.replaceWith(inp); inp.focus(); inp.select();
+      let done = false; const go = () => { if(done) return; done = true; const v = parseInt(inp.value, 10); if(v >= 1) move(i, v - 1); else draw(); };
+      inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); go(); } if(e.key === 'Escape'){ done = true; draw(); } }; inp.onblur = go; });
+    const sh = document.getElementById('stShare'); if(sh) sh.onclick = () => songShare(T.picks.map(k => byK.get(k)).filter(Boolean), uid, Y);
+    document.getElementById('stFill').onclick = () => { if(T.picks.length && !confirm('Zastąpić obecną topkę Twoimi najwyżej ocenionymi piosenkami?')) return; T.picks = all.slice(0, SONG_MAX).map(x => x.k); T.fresh = false; save(); draw(); };
+    const cl = document.getElementById('stClr'); if(cl) cl.onclick = () => { if(confirm('Wyczyścić topkę?')){ T.picks = []; T.fresh = false; save(); draw(); } };
+    const qi = document.getElementById('stq'); qi.oninput = () => { T.q = qi.value; const pos = qi.selectionStart; draw(); const q2 = document.getElementById('stq'); q2.focus(); q2.setSelectionRange(pos, pos); };
+  };
+  draw();
 }
 /* ----- ulubione piosenki (★ w trackliście) - okienko z profilu ----- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-favs]'); if(b){ e.preventDefault(); openFavSongs(b.dataset.favs); } });
@@ -5991,7 +6045,7 @@ async function viewPoll(arg){
     const L = cand().filter(x => !picks.includes(x.a.id) && (!q || simp(x.a.artist + ' ' + x.a.title).includes(q)));
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
     const open = pollOpen();
-    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1>${me().is_admin ? '<a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Sprawdź wyniki</a>' : ''}</div>
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1></div>${me().is_admin ? '<div style="text-align:center;margin:6px 0 4px"><a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Sprawdź wyniki</a></div>' : ''}
       <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}
         <div class="pollcnt"><small>Wysłane głosy</small><div><span>albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div></div></div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
@@ -7199,7 +7253,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v353'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v354'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
