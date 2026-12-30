@@ -5393,18 +5393,22 @@ async function makeTopGrid(year, o = {}){
   // rozmiar tekstu pod okładką rośnie z okładką
   const tsz = cs => { const tf = Math.max(15, Math.min(24, Math.round(cs * .11))), af = Math.round(tf * .86); return {tf, af, txtH:Math.round(tf * 1.35 + af * 1.5) + 8}; };
   let cols, cs, gapX, gapY;
+  const hero = story && n > 30, heroGap = 18; let bs = 0;
   if(story){
-    // relacja 9:16 - szukamy liczby kolumn, przy której okładki są największe (pełne rzędy mają lekką przewagę)
-    // relacja 9:16 - stała liczba okładek w rzędzie: Top 10 po 2, Top 20 po 4, Top 30 i 50 po 5
-    const availW = 1080 - 2 * P, availH = 1920 - headH - footH, k = n <= 10 ? 2 : n <= 20 ? 4 : 5, r = Math.ceil(n / k);
-    gapX = k <= 2 ? 32 : 26; gapY = n > 30 ? 10 : 22;
-    let c = Math.floor((availW - (k - 1) * gapX) / k); while(c > 40 && r * (c + tsz(c).txtH) + (r - 1) * gapY > availH) c--;
+    // pion 9:16 - stała liczba okładek w rzędzie: Top 10 po 2, Top 20 po 4, Top 30 po 5, Top 50: 1. miejsce duże na górze + 7x7
+    const availW = 1080 - 2 * P, availH = 1920 - headH - footH, k = n <= 10 ? 2 : n <= 20 ? 4 : n <= 30 ? 5 : 7, r = Math.ceil((hero ? n - 1 : n) / k);
+    gapX = k <= 2 ? 22 : k >= 7 ? 10 : 14; gapY = k <= 2 ? 16 : k >= 7 ? 10 : 14;
+    let c = Math.floor((availW - (k - 1) * gapX) / k);
+    const need = c => r * (c + tsz(c).txtH) + (r - 1) * gapY + (hero ? heroGap + Math.min(300, Math.max(210, availH - (r * (c + tsz(c).txtH) + (r - 1) * gapY) - heroGap)) : 0);
+    while(c > 40 && need(c) > availH) c--;
     // Top 10: okładka z napisami obok (2 w rzędzie), żeby wypełnić ekran
     if(k === 2) c = Math.min(Math.floor((availH - (r - 1) * gapY) / r), Math.floor((availW - gapX) / 2 * .56));
     cols = k; cs = c;
-  } else { cols = n <= 20 ? 5 : n <= 30 ? 6 : 10; cs = n <= 20 ? 168 : n <= 30 ? 160 : 156; gapX = 28; gapY = 30; }
-  const side = story && cols === 2, cellW = side ? Math.floor((1080 - 2 * P - gapX) / 2) : cs;
-  const rows = Math.ceil(n / cols), {tf, af, txtH} = side ? {tf:28, af:23, txtH:0} : tsz(cs), cellH = cs + txtH, gridH = rows * cellH + (rows - 1) * gapY;
+    if(hero) bs = Math.min(300, availH - (r * (c + tsz(c).txtH) + (r - 1) * gapY) - heroGap);
+  } else { cols = n <= 20 ? 5 : n <= 30 ? 6 : 10; cs = n <= 20 ? 168 : n <= 30 ? 160 : 156; gapX = 16; gapY = 20; }
+  const side = story && cols === 2, cellW = side ? Math.floor((1080 - 2 * P - gapX) / 2) : cs, nG = hero ? n - 1 : n;
+  const rows = Math.ceil(nG / cols), {tf, af, txtH} = side ? {tf:28, af:23, txtH:0} : tsz(cs), cellH = cs + txtH,
+    gridH = (hero ? bs + heroGap : 0) + rows * cellH + (rows - 1) * gapY;
   const W = story ? 1080 : Math.max(1080, P * 2 + cols * cs + (cols - 1) * gapX), H = story ? 1920 : headH + gridH + footH;
   const top0 = story ? headH + Math.max(0, (H - headH - footH - gridH) / 2) : headH;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
@@ -5416,29 +5420,35 @@ async function makeTopGrid(year, o = {}){
   const what = kind === 'singles' ? 'single' : {LP:'albumy (LP)', EP:'EP-ki', Inne:'wydania (mixtape, live, kompilacje)'}[type] || 'albumy';
   ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`, P, P + 172);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
-  list.forEach((r, i) => {
-    // ostatni niepełny rząd - wyśrodkowany
-    const a = S.albums.get(r.album_id), row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols,
-      rowW = inRow * cellW + (inRow - 1) * gapX, x = (W - rowW) / 2 + col * (cellW + gapX), y = top0 + row * (cellH + gapY), sc = Math.round(r.score);
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rrect(ctx, x, y, cs, cs, 14); ctx.fillStyle = '#2a2e35'; ctx.fill(); ctx.restore();
-    ctx.save(); rrect(ctx, x, y, cs, cs, 14); ctx.clip();
-    if(covers[i]) ctx.drawImage(covers[i], x, y, cs, cs);
-    else { const gg = ctx.createLinearGradient(x, y, x + cs, y + cs); gg.addColorStop(0, '#8f96a3'); gg.addColorStop(1, '#4d535e'); ctx.fillStyle = gg; ctx.fillRect(x, y, cs, cs);
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 ${Math.round(cs * .42)}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), x + cs / 2, y + cs / 2 + 4); ctx.textBaseline = 'alphabetic'; }
+  const cover = (i, x, y, sz) => { const a = S.albums.get(list[i].album_id), rad = Math.max(10, Math.round(sz * .08));
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rrect(ctx, x, y, sz, sz, rad); ctx.fillStyle = '#2a2e35'; ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx, x, y, sz, sz, rad); ctx.clip();
+    if(covers[i]) ctx.drawImage(covers[i], x, y, sz, sz);
+    else { const gg = ctx.createLinearGradient(x, y, x + sz, y + sz); gg.addColorStop(0, '#8f96a3'); gg.addColorStop(1, '#4d535e'); ctx.fillStyle = gg; ctx.fillRect(x, y, sz, sz);
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `800 ${Math.round(sz * .42)}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((a.title || '?').trim().charAt(0).toUpperCase(), x + sz / 2, y + sz / 2 + 4); ctx.textBaseline = 'alphabetic'; }
     ctx.restore();
     // miejsce - kółko w lewym górnym rogu okładki
-    const rr = Math.max(15, Math.min(26, Math.round(cs * .135))), m = Math.max(6, Math.round(cs * .05)), rx = x + rr + m, ry = y + rr + m;
+    const rr = Math.max(15, Math.min(30, Math.round(sz * .135))), m = Math.max(6, Math.round(sz * .05)), rx = x + rr + m, ry = y + rr + m;
     ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fillStyle = medal[i] || 'rgba(16,18,21,.82)'; ctx.fill();
     ctx.fillStyle = i < 3 ? '#16181c' : '#fff'; ctx.font = `800 ${Math.round(rr * (String(i + 1).length > 1 ? .9 : 1.05))}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), rx, ry + 1);
-    ctx.textBaseline = 'alphabetic';
-    // tytuł i wykonawca - małe, pod okładką
-    ctx.textAlign = 'left';
-    if(side){ // napisy obok okładki, wyśrodkowane w pionie
-      const tx = x + cs + 20, tw = cellW - cs - 20; ctx.font = `700 ${tf}px ${F}`; const tl = wrapLines(ctx, a.title, tw, 3);
-      ctx.font = `500 ${af}px ${F}`; const al = wrapLines(ctx, a.artist, tw, 2), bh = tl.length * tf * 1.2 + 8 + al.length * af * 1.25; let ty = y + (cs - bh) / 2 + tf;
-      ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; tl.forEach(l => { ctx.fillText(l, tx, ty); ty += tf * 1.2; });
-      ty += 8 - tf * 1.2 + af * 1.05; ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; al.forEach(l => { ctx.fillText(l, tx, ty); ty += af * 1.25; });
-    } else {
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; return a; };
+  // napisy obok okładki, wyśrodkowane w pionie
+  const sideTxt = (a, tx, y, sz, tw, tf, af) => { ctx.font = `700 ${tf}px ${F}`; const tl = wrapLines(ctx, a.title, tw, 3);
+    ctx.font = `500 ${af}px ${F}`; const al = wrapLines(ctx, a.artist, tw, 2), bh = tl.length * tf * 1.2 + 8 + al.length * af * 1.25; let ty = y + (sz - bh) / 2 + tf;
+    ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; tl.forEach(l => { ctx.fillText(l, tx, ty); ty += tf * 1.2; });
+    ty += 8 - tf * 1.2 + af * 1.05; ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; al.forEach(l => { ctx.fillText(l, tx, ty); ty += af * 1.25; }); };
+  if(hero){ // 1. miejsce duże, okładka + napisy obok, całość na środku
+    const a = S.albums.get(list[0].album_id), htf = 38, haf = 30; ctx.font = `700 ${htf}px ${F}`;
+    const tw = Math.min(460, Math.max(ctx.measureText(a.title).width, (ctx.font = `500 ${haf}px ${F}`, ctx.measureText(a.artist).width)) + 4), x0 = (W - (bs + 28 + tw)) / 2;
+    cover(0, x0, top0, bs); sideTxt(a, x0 + bs + 28, top0, bs, tw, htf, haf); }
+  list.forEach((r, i) => {
+    if(hero && !i) return;
+    // ostatni niepełny rząd - wyśrodkowany
+    const j = hero ? i - 1 : i, row = Math.floor(j / cols), inRow = Math.min(cols, nG - row * cols), col = j % cols,
+      rowW = inRow * cellW + (inRow - 1) * gapX, x = (W - rowW) / 2 + col * (cellW + gapX), y = top0 + (hero ? bs + heroGap : 0) + row * (cellH + gapY);
+    const a = cover(i, x, y, cs);
+    if(side) sideTxt(a, x + cs + 20, y, cs, cellW - cs - 20, tf, af);
+    else {
       ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; ctx.fillText(wrapLines(ctx, a.title, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3));
       ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3 + af * 1.4)); }
   });
@@ -5576,7 +5586,7 @@ async function openShareImg(gen, name, alt, heading, note, pick){
     if(sz){ const opts = [10, 20, 30, 50].filter((k, i) => !i || r.total > [10, 20, 30][i - 1]);
       sz.hidden = opts.length < 2 && !hasFmt;
       sz.innerHTML = (opts.length > 1 ? `<div class="shszr">${opts.map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-n="${k}">Top ${k}</button>`).join('')}</div>` : '')
-        + (hasFmt ? `<div class="shszr">${[['story', 'Relacja (pion)'], ['wide', 'Poziomo']].map(([k, t]) => `<button type="button" class="${k === fmt ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>` : '');
+        + (hasFmt ? `<div class="shszr">${[['story', 'Pion'], ['wide', 'Poziomo']].map(([k, t]) => `<button type="button" class="${k === fmt ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>` : '');
       sz.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if(+b.dataset.n !== n) draw(+b.dataset.n); });
       sz.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if(b.dataset.f !== fmt){ fmt = b.dataset.f; draw(n); } }); }
     if(url) URL.revokeObjectURL(url);
@@ -7129,7 +7139,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v344'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v347'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
