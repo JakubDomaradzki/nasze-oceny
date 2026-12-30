@@ -5790,7 +5790,8 @@ function viewYear26(){
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
-  const gamesTile = '';
+  // Krillion w zakładce 2026 do końca roku
+  const gamesTile = Date.now() < POLL_END ? `<div class="y26g" style="margin-bottom:14px"><div class="y26t big go" style="--c1:#22d3ee;--c2:#6366f1" role="link" tabindex="0" data-go="#/krillion"><span class="y26i" aria-hidden="true">🌊</span><b>Nasz Krillion</b><p>Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.</p><span class="y26p">▶ Zagraj</span></div></div>` : '';
   const blindOn = false;
   const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆', play = big === 'games' || poll || aw;
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/rozrywka'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
@@ -7055,7 +7056,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '29.12 · v341'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v342'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
