@@ -5388,8 +5388,7 @@ async function makeTopGrid(year, o = {}){
   const full = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
     .sort(tieCmp), list = full.slice(0, o.limit || 10);
   const covers = await Promise.all(list.map(r => safeCover(S.albums.get(r.album_id).cover_url)));
-  const logo = await safeCover(new URL('icon-192.png', location.href).href);
-  const n = list.length, story = o.fmt === 'story', P = 64, headH = story && n > 30 ? 268 : 290, footH = story && n > 30 ? 120 : 150;
+  const n = list.length, story = o.fmt === 'story', P = 64, headH = 214, footH = 64;
   // rozmiar tekstu pod okładką rośnie z okładką
   const tsz = cs => { const tf = Math.max(15, Math.min(24, Math.round(cs * .11))), af = Math.round(tf * .86); return {tf, af, txtH:Math.round(tf * 1.35 + af * 1.5) + 8}; };
   let cols, cs, gapX, gapY;
@@ -5415,10 +5414,9 @@ async function makeTopGrid(year, o = {}){
   ctx.fillStyle = '#101215'; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, W); g.addColorStop(0, '#3fbf6044'); g.addColorStop(1, '#10121500'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#9097a3'; ctx.font = `600 30px ${F}`; ctx.fillText(o.who || pname(uid), P, P + 30);
-  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(year === 'all' ? `Top ${n}` : `Top ${n} · ${year}`, P, P + 128);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(year === 'all' ? `Top ${n}` : `Top ${n} · ${year}`, P, P + 72);
   const what = kind === 'singles' ? 'single' : {LP:'albumy (LP)', EP:'EP-ki', Inne:'wydania (mixtape, live, kompilacje)'}[type] || 'albumy';
-  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`, P, P + 172);
+  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`${o.who || pname(uid)} · ${o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`}`, P, P + 118);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
   const cover = (i, x, y, sz) => { const a = S.albums.get(list[i].album_id), rad = Math.max(10, Math.round(sz * .08));
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rrect(ctx, x, y, sz, sz, rad); ctx.fillStyle = '#2a2e35'; ctx.fill(); ctx.restore();
@@ -5452,12 +5450,6 @@ async function makeTopGrid(year, o = {}){
       ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; ctx.fillText(wrapLines(ctx, a.title, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3));
       ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3 + af * 1.4)); }
   });
-  const fy = H - 64; ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(P, fy - 40, W - 2 * P, 2);
-  if(logo){ ctx.save(); rrect(ctx, P, fy - 18, 44, 44, 11); ctx.clip(); ctx.drawImage(logo, P, fy - 18, 44, 44); ctx.restore(); }
-  ctx.textAlign = 'left'; ctx.font = `800 30px ${F}`; ctx.fillStyle = '#3fbf60'; const n1 = (CONFIG.SITE_NAME || '').split(' ')[0] || '';
-  ctx.fillText(n1, P + (logo ? 58 : 0), fy + 14); const w1 = ctx.measureText(n1 + ' ').width;
-  ctx.fillStyle = '#ffffff'; ctx.fillText((CONFIG.SITE_NAME || '').split(' ').slice(1).join(' '), P + (logo ? 58 : 0) + w1, fy + 14);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#7c828d'; ctx.font = `500 26px ${F}`; ctx.fillText(new Date().toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'}), W - P, fy + 12);
   const missing = list.filter((r, i) => !covers[i] && safeUrl(S.albums.get(r.album_id).cover_url)).length;
   return new Promise(res => c.toBlob(b => res({blob:b, missing, total:full.length}), 'image/png'));
 }
@@ -7139,7 +7131,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v347'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v348'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
