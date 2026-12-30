@@ -5409,14 +5409,15 @@ async function makeTopGrid(year, o = {}){
   const rows = Math.ceil(nG / cols), {tf, af, txtH} = side ? {tf:28, af:23, txtH:0} : tsz(cs), cellH = cs + txtH,
     gridH = (hero ? bs + heroGap : 0) + rows * cellH + (rows - 1) * gapY;
   const W = story ? 1080 : Math.max(1080, P * 2 + cols * cs + (cols - 1) * gapX), H = story ? 1920 : headH + gridH + footH;
-  const top0 = story ? headH + Math.max(0, (H - headH - footH - gridH) / 2) : headH;
+  // pion: nagłówek i siatka razem, wyśrodkowane w pionie - bez dziury między tytułem a okładkami
+  const oy = story ? Math.max(0, Math.round((H - headH - gridH - footH) / 2)) : 0, top0 = headH + oy;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
   ctx.fillStyle = '#101215'; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, W); g.addColorStop(0, '#3fbf6044'); g.addColorStop(1, '#10121500'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(year === 'all' ? `Top ${n}` : `Top ${n} · ${year}`, P, P + 72);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 84px ${F}`; ctx.fillText(year === 'all' ? `Top ${n}` : `Top ${n} · ${year}`, P, oy + P + 72);
   const what = kind === 'singles' ? 'single' : {LP:'albumy (LP)', EP:'EP-ki', Inne:'wydania (mixtape, live, kompilacje)'}[type] || 'albumy';
-  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`${o.who || pname(uid)} · ${o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`}`, P, P + 118);
+  ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`${o.who || pname(uid)} · ${o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`}`, P, oy + P + 118);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
   const cover = (i, x, y, sz) => { const a = S.albums.get(list[i].album_id), rad = Math.max(10, Math.round(sz * .08));
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rrect(ctx, x, y, sz, sz, rad); ctx.fillStyle = '#2a2e35'; ctx.fill(); ctx.restore();
@@ -7131,7 +7132,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v348'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v349'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
