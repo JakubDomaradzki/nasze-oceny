@@ -276,6 +276,12 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .pstats>.duelgo.favgo{color:#e0a800;cursor:pointer;min-height:0}.pstats>.duelgo.favgo svg{fill:#f5b301;stroke:#f5b301;stroke-width:1.4}
 .pstats>.duelgo.favgo:hover{color:#f5b301;border-color:#f5b301}
 .pstats>.duelgo+.duelgo{margin-left:-18px}
+.plbres{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:14px;font-weight:800;font-size:16px;color:#2a1a00;text-decoration:none;background:linear-gradient(120deg,#ffe07a,#f5b400 45%,#ffd34d 60%,#e8a200);background-size:200% 100%;box-shadow:0 6px 20px rgba(245,180,0,.35),inset 0 1px 0 rgba(255,255,255,.6);animation:plbsh 3.5s ease-in-out infinite;transition:transform .15s}
+.plbres:hover{transform:translateY(-1px) scale(1.03)}@keyframes plbsh{0%,100%{background-position:0 0}50%{background-position:100% 0}}@media (prefers-reduced-motion:reduce){.plbres{animation:none}}
+.sgtabs{display:flex}.sgtabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}.sgtabs svg{width:15px;height:15px;fill:#f5b301;stroke:#f5b301}
+.fsong.sgrow{grid-template-columns:26px 40px minmax(0,1fr) auto}.sgx{display:grid;min-width:0}.sgx b,.sgx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgx b{font-size:15px;font-weight:650}.sgx small{font-size:12.5px}.sgx small{color:var(--muted)}.sgn{font-weight:800;color:var(--muted);text-align:right;font-size:14px}.sgr{display:flex;align-items:center;gap:6px}
+.sgmv{display:flex;flex-direction:column;gap:2px}.sgmv button{width:24px;height:17px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--soft);color:var(--text);font-size:9px;line-height:1;cursor:pointer}.sgmv button:disabled{opacity:.25;cursor:default}
+.sgshare{flex:1;padding:12px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:var(--g);color:#fff;cursor:pointer}.sgshare:disabled{opacity:.5}
 .favm{width:min(520px,100%);gap:10px;max-height:min(calc(100vh - 32px),760px);max-height:min(calc(100dvh - 32px),760px)}
 .favm h2{display:flex;align-items:center;gap:8px}.favst svg{width:22px;height:22px;fill:#f5b301;stroke:#f5b301;stroke-width:1.4;stroke-linejoin:round;display:block}
 .favl{overflow:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
@@ -4153,6 +4159,62 @@ function showNews(){
   bg.querySelector('#newsOk').onclick = done;
   bg.querySelector('#newsOk').focus();
 }
+/* ----- piosenki z profilu: Top piosenek roku (z ręczną kolejnością przy remisach) + przejście do ulubionych ----- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-songs]'); if(b){ e.preventDefault(); openSongTop(b.dataset.songs); } });
+async function loadTrackTitles(ids){ const titles = new Map();
+  for(let i = 0; i < ids.length; i += 40){ const chunk = ids.slice(i, i + 40);
+    for(let from = 0; ; from += 1000){ const { data:t, error } = await sb.from('tracks').select('album_id,position,title').in('album_id', chunk).order('album_id').order('position').range(from, from + 999);
+      if(error) break; (t || []).forEach(x => titles.set(Number(x.album_id) + '|' + x.position, x.title)); if(!t || t.length < 1000) break; } }
+  return titles; }
+async function openSongTop(uid, year = WRAP_YEAR){
+  const isMe = uid === S.user.id, OK = 'songOrd:' + uid + ':' + year;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal favm songm" role="dialog" aria-modal="true" aria-labelledby="sgT"><div class="shead" style="margin:0"><h2 id="sgT" style="margin:0">Piosenki</h2><button type="button" class="link" data-x>Zamknij</button></div>
+    <div class="seg sgtabs"><button type="button" class="on">Top ${year}</button><button type="button" data-fav>${STAR} Ulubione</button></div>
+    <div class="muted small" id="sgSub">${isMe ? 'Twoje' : esc(pname(uid)) + ' -'} najwyżej ocenione piosenki z płyt z ${year}. Przy równej ocenie możesz zmienić kolejność strzałkami.</div>
+    <div class="favl"><div class="muted small" style="padding:20px 0">Wczytuję…</div></div>
+    <div class="btns" style="margin:0"><button type="button" class="sgshare" id="sgShare" disabled>Grafika Top piosenek</button></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener('keydown', k); }, k = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', k);
+  bg.onclick = e => { if(e.target === bg || e.target.closest('[data-x]') || e.target.closest('.favl a[href^="#"]')) close(); };
+  bg.querySelector('[data-fav]').onclick = () => { close(); openFavSongs(uid); };
+  const box = bg.querySelector('.favl');
+  S.songCache = S.songCache || {};
+  let C = S.songCache[uid + ':' + year];
+  if(!C || Date.now() - C.at > 120000){
+    let rows; try { rows = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score').eq('user_id', uid).not('score', 'is', null).order('album_id').order('position')); }
+    catch(e){ box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; return; }
+    if(rows && rows.error){ box.innerHTML = `<div class="err">${esc(errMsg(rows.error))}</div>`; return; }
+    rows = (rows.data || rows || []).filter(r => { const a = S.albums.get(Number(r.album_id)); return a && a.year === year && !hiddenAlbum(a); });
+    const titles = await loadTrackTitles([...new Set(rows.map(r => Number(r.album_id)))]);
+    C = S.songCache[uid + ':' + year] = {at:Date.now(), rows, titles}; }
+  if(!bg.isConnected) return;
+  const albSc = id => { const r = (S.byAlbum.get(id) || []).find(x => x.user_id === uid && !isHidden(x)); return r ? r.score : -1; };
+  let L = C.rows.map(r => { const id = Number(r.album_id), a = S.albums.get(id); return {k:id + '|' + r.position, id, a, t:C.titles.get(id + '|' + r.position) || 'Utwór ' + r.position, sc:Number(r.score), as:albSc(id)}; })
+    .sort((x, y) => y.sc - x.sc || y.as - x.as || x.t.localeCompare(y.t, 'pl', {sensitivity:'base'}));
+  // zapisana ręczna kolejność - działa tylko w obrębie tej samej oceny
+  let ord = []; try { ord = JSON.parse(localStorage.getItem(OK) || '[]'); } catch(e){}
+  const pos = new Map(ord.map((k, i) => [k, i]));
+  L.sort((x, y) => y.sc - x.sc || ((pos.has(x.k) && pos.has(y.k)) ? pos.get(x.k) - pos.get(y.k) : 0));
+  if(!L.length){ box.innerHTML = `<div class="empty">${isMe ? `Nie masz jeszcze ocenionych piosenek z płyt z ${year} - oceniasz je w trackliście albumu.` : 'Brak ocenionych piosenek z tego roku.'}</div>`; return; }
+  const save = () => { try { localStorage.setItem(OK, JSON.stringify(L.map(x => x.k))); } catch(e){} };
+  const draw = () => {
+    const sc = box.scrollTop;
+    box.innerHTML = L.map((x, i) => { const up = i > 0 && L[i - 1].sc === x.sc, dn = i < L.length - 1 && L[i + 1].sc === x.sc;
+      return `<div class="fsong sgrow"><span class="sgn">${i + 1}</span><a href="#/album/${x.id}" aria-label="Album ${esc(x.a.title)}">${coverHtml(x.a, 'c40')}</a><span class="sgx"><b>${esc(x.t)}</b><small>${esc(x.a.artist)}</small></span>
+        <span class="sgr">${up || dn ? `<span class="sgmv"><button type="button" data-up="${i}" ${up ? '' : 'disabled'} aria-label="W górę">▲</button><button type="button" data-dn="${i}" ${dn ? '' : 'disabled'} aria-label="W dół">▼</button></span>` : ''}${badge(x.sc, 'sm')}</span></div>`; }).join('');
+    box.scrollTop = sc;
+    box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [L[i - 1], L[i]] = [L[i], L[i - 1]]; save(); draw(); });
+    box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [L[i + 1], L[i]] = [L[i], L[i + 1]]; save(); draw(); });
+  };
+  draw();
+  bg.querySelector('#sgT').insertAdjacentHTML('beforeend', ` <span class="muted" style="font-weight:600">${L.length}</span>`);
+  const sh = bg.querySelector('#sgShare'); sh.disabled = false;
+  sh.onclick = () => openShareImg(null, '', '', 'Grafika Top piosenek', r => r.missing ? `Przy ${r.missing} ${pl(r.missing, 'piosence', 'piosenkach', 'piosenkach')} serwer nie pozwolił skopiować okładki - jest litera.` : '',
+    (n, f) => ({gen:() => makeTopGrid(year, {list:L.map(x => ({t:{title:x.t, artist:x.a.artist, cover_url:x.a.cover_url}, score:x.sc})), limit:n, fmt:f, uid, sub:'najlepsze piosenki roku'}),
+      name:`Top ${n} piosenek ${year} - ${pname(uid)}`, alt:`Top ${n} piosenek ${year}`, fmt:true}));
+}
 /* ----- ulubione piosenki (★ w trackliście) - okienko z profilu ----- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-favs]'); if(b){ e.preventDefault(); openFavSongs(b.dataset.favs); } });
 // po wejściu w album z listy i cofnięciu - okienko wraca (z tym samym przewinięciem)
@@ -4162,10 +4224,12 @@ window.addEventListener('hashchange', () => { const F = S.favBack; if(!F) return
 async function openFavSongs(uid, scrollTo){
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal favm" role="dialog" aria-modal="true" aria-labelledby="favT"><div class="shead" style="margin:0"><h2 id="favT" style="margin:0"><span class="favst">${STAR}</span>Ulubione piosenki</h2><button type="button" class="link" data-x>Zamknij</button></div>
+    <div class="seg sgtabs"><button type="button" data-top>Top ${WRAP_YEAR}</button><button type="button" class="on">${STAR} Ulubione</button></div>
     <div class="muted small">${uid === S.user.id ? 'Utwory, którym dałeś ★ w trackliście albumu' : esc(pname(uid)) + ' - utwory oznaczone ★'}</div><div class="favl"><div class="muted small" style="padding:20px 0">Wczytuję…</div></div></div>`;
   document.body.appendChild(bg);
   const close = () => { bg.remove(); document.removeEventListener('keydown', k); }, k = e => { if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', k);
+  bg.querySelector('[data-top]').onclick = () => { close(); openSongTop(uid); };
   bg.onclick = e => { const a = e.target.closest('a[href^="#"]');
     if(a) S.favBack = {uid, hash:location.hash, scroll:bg.querySelector('.favl').scrollTop};
     if(e.target === bg || e.target.closest('[data-x]') || a) close(); };
@@ -4224,7 +4288,7 @@ function viewPerson(id){
   app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
-    <div class="pstats"><a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a><button type="button" class="duelgo favgo" data-favs="${id}" title="Ulubione piosenki${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Ulubione piosenki">${STAR}</button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
+    <div class="pstats"><a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a><button type="button" class="duelgo favgo sggo" data-songs="${id}" title="Piosenki - Top ${WRAP_YEAR} i ulubione${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Piosenki"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
       <a href="#/oceny/${id}" title="Wszystkie oceny"><div class="v">${allK.length}</div><div class="l">${S.f.kind === 'singles' ? pl(allK.length,'Ocena singla','Oceny singli','Ocen singli') : pl(allK.length,'Ocena','Oceny','Ocen')} ›</div></a></div></div>
 
   <section class="card"><div class="shead"><h2>Ostatnie oceny</h2>${recent.length ? `<a class="link small" href="#/oceny/${id}">Pokaż wszystkie →</a>` : ''}</div>
@@ -5382,12 +5446,13 @@ async function makeShareImage(a){
 }
 // grafika topki jako siatka okładek: duże okładki, pod nimi mały tytuł i wykonawca (Top 10/20/30/50)
 async function makeTopGrid(year, o = {}){
+  const IT = r => r.t || S.albums.get(r.album_id);
   const uid = o.uid || S.user.id, kind = o.kind || 'albums', type = o.type || 'all';
   const F = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`)]); } catch(e){}
-  const full = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = S.albums.get(r.album_id); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
+  const full = o.list ? o.list : (S.byUser.get(uid) || []).filter(r => { const a = IT(r); return a && !isHidden(r) && kindOk(a, kind) && (kind === 'singles' || type === 'all' || typeGroup(a.type) === type) && (year === 'all' || a.year === year); })
     .sort(tieCmp), list = full.slice(0, o.limit || 10);
-  const covers = await Promise.all(list.map(r => safeCover(S.albums.get(r.album_id).cover_url)));
+  const covers = await Promise.all(list.map(r => safeCover(IT(r).cover_url)));
   const n = list.length, story = o.fmt === 'story', P = 64, headH = 214, footH = 64;
   // rozmiar tekstu pod okładką rośnie z okładką
   const tsz = cs => { const tf = Math.max(15, Math.min(24, Math.round(cs * .11))), af = Math.round(tf * .86); return {tf, af, txtH:Math.round(tf * 1.35 + af * 1.5) + 8}; };
@@ -5419,7 +5484,7 @@ async function makeTopGrid(year, o = {}){
   const what = kind === 'singles' ? 'single' : {LP:'albumy (LP)', EP:'EP-ki', Inne:'wydania (mixtape, live, kompilacje)'}[type] || 'albumy';
   ctx.fillStyle = '#9097a3'; ctx.font = `500 28px ${F}`; ctx.fillText(`${o.who || pname(uid)} · ${o.sub || `najlepsze ${what} ${year === 'all' ? 'wszech czasów' : 'roku'}`}`, P, oy + P + 118);
   const medal = ['#f5c542', '#c7ccd4', '#d08a4c'];
-  const cover = (i, x, y, sz) => { const a = S.albums.get(list[i].album_id), rad = Math.max(10, Math.round(sz * .08));
+  const cover = (i, x, y, sz) => { const a = IT(list[i]), rad = Math.max(10, Math.round(sz * .08));
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; rrect(ctx, x, y, sz, sz, rad); ctx.fillStyle = '#2a2e35'; ctx.fill(); ctx.restore();
     ctx.save(); rrect(ctx, x, y, sz, sz, rad); ctx.clip();
     if(covers[i]) ctx.drawImage(covers[i], x, y, sz, sz);
@@ -5437,7 +5502,7 @@ async function makeTopGrid(year, o = {}){
     ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; tl.forEach(l => { ctx.fillText(l, tx, ty); ty += tf * 1.2; });
     ty += 8 - tf * 1.2 + af * 1.05; ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; al.forEach(l => { ctx.fillText(l, tx, ty); ty += af * 1.25; }); };
   if(hero){ // 1. miejsce duże, okładka + napisy obok, całość na środku
-    const a = S.albums.get(list[0].album_id), htf = 38, haf = 30; ctx.font = `700 ${htf}px ${F}`;
+    const a = IT(list[0]), htf = 38, haf = 30; ctx.font = `700 ${htf}px ${F}`;
     const tw = Math.min(460, Math.max(ctx.measureText(a.title).width, (ctx.font = `500 ${haf}px ${F}`, ctx.measureText(a.artist).width)) + 4), x0 = (W - (bs + 28 + tw)) / 2;
     cover(0, x0, top0, bs); sideTxt(a, x0 + bs + 28, top0, bs, tw, htf, haf); }
   list.forEach((r, i) => {
@@ -5451,7 +5516,7 @@ async function makeTopGrid(year, o = {}){
       ctx.fillStyle = '#ffffff'; ctx.font = `700 ${tf}px ${F}`; ctx.fillText(wrapLines(ctx, a.title, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3));
       ctx.fillStyle = '#9aa1ab'; ctx.font = `500 ${af}px ${F}`; ctx.fillText(wrapLines(ctx, a.artist, cs, 1)[0] || '', x, y + cs + Math.round(tf * 1.3 + af * 1.4)); }
   });
-  const missing = list.filter((r, i) => !covers[i] && safeUrl(S.albums.get(r.album_id).cover_url)).length;
+  const missing = list.filter((r, i) => !covers[i] && safeUrl(IT(r).cover_url)).length;
   return new Promise(res => c.toBlob(b => res({blob:b, missing, total:full.length}), 'image/png'));
 }
 async function makeTopImage(year, o = {}){
@@ -5924,7 +5989,7 @@ async function viewPoll(arg){
     const L = cand().filter(x => !picks.includes(x.a.id) && (!q || simp(x.a.artist + ' ' + x.a.title).includes(q)));
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
     const open = pollOpen();
-    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1>${me().is_admin ? '<a class="btn-like" href="#/plebiscyt/wyniki">Wyniki (admin)</a>' : ''}</div>
+    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1>${me().is_admin ? '<a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Sprawdź wyniki</a>' : ''}</div>
       <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}
         <div class="pollcnt"><small>Wysłane głosy</small><div><span>albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div></div></div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
@@ -7132,7 +7197,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v349'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '30.12 · v350'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
