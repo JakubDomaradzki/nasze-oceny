@@ -285,7 +285,7 @@ img.flag{width:1.15em;height:.86em;object-fit:cover;border-radius:2px;vertical-a
 .songm>.btns{justify-content:center;gap:8px}.sgshare{text-decoration:none}
 .stpos{border:0;background:none;font:inherit;font-weight:800;font-size:17px;color:var(--text);cursor:pointer;padding:4px 0;border-radius:8px;width:100%}.stpos:hover{background:var(--card);color:var(--g)}
 .stposin{width:46px;padding:5px 4px;text-align:center;font-weight:800;font-size:15px}
-.stl li{grid-template-columns:42px 40px minmax(0,1fr) auto}.sgshare{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.sgshare:hover{border-color:var(--g);color:var(--g)}.sgshare:disabled{opacity:.5}.sgshare svg{flex:none}
+.stl li{grid-template-columns:42px 40px minmax(0,1fr) auto}.stl .st5{font-size:11.5px;font-weight:800;min-width:36px;letter-spacing:-.02em}@media (max-width:520px){.stl li{grid-template-columns:36px 40px minmax(0,1fr);row-gap:6px}.stl .pollb{grid-column:1/-1;justify-content:flex-end}}.sgshare{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.sgshare:hover{border-color:var(--g);color:var(--g)}.sgshare:disabled{opacity:.5}.sgshare svg{flex:none}
 .favm{width:min(520px,100%);gap:10px;max-height:min(calc(100vh - 32px),760px);max-height:min(calc(100dvh - 32px),760px)}
 .favm h2{display:flex;align-items:center;gap:8px}.favst svg{width:22px;height:22px;fill:#f5b301;stroke:#f5b301;stroke-width:1.4;stroke-linejoin:round;display:block}
 .favl{overflow:auto;margin:0 -6px;padding:0 6px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
@@ -4244,7 +4244,7 @@ async function viewSongTop(){
         <section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">Twoja topka</h2><span class="muted small">${P.length}/${SONG_MAX}</span></div>
           ${T.fresh ? '<div class="pollst">Na start wstawiłem Twoje najwyżej ocenione piosenki - poprzestawiaj je po swojemu.</div>' : ''}
           ${P.length ? `<ol class="polll stl">${P.map((x, i) => `<li><button type="button" class="stpos" data-pos="${i}" title="Przenieś na inne miejsce">${i + 1}.</button>${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.t)}</b><span>${esc(x.a.artist)} · ${num(x.sc)}</span></div>
-            <span class="pollb"><button type="button" class="sm" data-top="${i}" ${i ? '' : 'disabled'} title="Na 1. miejsce" aria-label="Na 1. miejsce">⤒</button><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < P.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń z topki">✕</button></span></li>`).join('')}</ol>`
+            <span class="pollb"><button type="button" class="sm st5" data-up5="${i}" ${i ? '' : 'disabled'} title="5 miejsc wyżej" aria-label="5 miejsc wyżej">▲5</button><button type="button" class="sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-dn="${i}" ${i < P.length - 1 ? '' : 'disabled'} aria-label="Niżej">▼</button><button type="button" class="sm st5" data-dn5="${i}" ${i < P.length - 1 ? '' : 'disabled'} title="5 miejsc niżej" aria-label="5 miejsc niżej">▼5</button><button type="button" class="sm" data-rm="${i}" aria-label="Usuń z topki">✕</button></span></li>`).join('')}</ol>`
             : '<div class="empty" style="padding:18px 0">Topka jest pusta - dodaj piosenki z listy obok albo kliknij „Wypełnij z moich ocen”.</div>'}
           <div class="btns" style="margin-top:12px">${P.length ? `<button type="button" class="btn-p" id="stShare">Zrób grafikę</button>` : ''}<button type="button" id="stFill">Wypełnij z moich ocen</button>${P.length ? '<button type="button" id="stClr">Wyczyść</button>' : ''}</div>
         </section>
@@ -4257,7 +4257,8 @@ async function viewSongTop(){
     app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { T.picks.splice(+b.dataset.rm, 1); T.fresh = false; save(); draw(); });
     app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(+b.dataset.up, +b.dataset.up - 1));
     app.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => move(+b.dataset.dn, +b.dataset.dn + 1));
-    app.querySelectorAll('[data-top]').forEach(b => b.onclick = () => move(+b.dataset.top, 0));
+    app.querySelectorAll('[data-up5]').forEach(b => b.onclick = () => move(+b.dataset.up5, +b.dataset.up5 - 5));
+    app.querySelectorAll('[data-dn5]').forEach(b => b.onclick = () => move(+b.dataset.dn5, +b.dataset.dn5 + 5));
     // numer miejsca -> pole do wpisania nowego miejsca (przeniesienie o wiele pozycji naraz)
     app.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { const i = +b.dataset.pos;
       const inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = T.picks.length; inp.value = i + 1; inp.className = 'stposin'; inp.setAttribute('aria-label', 'Nowe miejsce');
@@ -7253,7 +7254,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '30.12 · v354'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '31.12 · v355'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
