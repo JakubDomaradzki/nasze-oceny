@@ -6242,10 +6242,14 @@ async function plGraphic(K, s, L){
       cov(0, (W - sz) / 2, top, sz, 34); if(s.from <= 3){ g.strokeStyle = badgeC(s.from); g.lineWidth = 7; rr((W - sz) / 2 - 4, top - 4, sz + 8, sz + 8, 37); g.stroke(); }
       g.fillStyle = '#fff'; g.fillText(fit(x.a.title, W - 140, `800 64px ${FONT}`), W / 2, top + sz + 96);
       g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(fit(x.a.artist, W - 160, `600 40px ${FONT}`), W / 2, top + sz + 152);
-      if(x.pts != null){ // liczba punktów w pigułce pod wykonawcą
-        const t = `${num(x.pts)} pkt`; g.font = `800 40px ${FONT}`; const pw = g.measureText(t).width + 64, px = (W - pw) / 2, py = top + sz + 192, c = s.from <= 3 ? badgeC(s.from) : '#ff7a1a';
-        g.fillStyle = 'rgba(255,255,255,.08)'; rr(px, py, pw, 68, 34); g.fill(); g.strokeStyle = c; g.lineWidth = 3; rr(px, py, pw, 68, 34); g.stroke();
-        g.fillStyle = c; g.fillText(t, W / 2, py + 48); } } }
+      if(x.pts != null){ // liczba punktów: duża cyfra + małe „pkt”, po bokach cienkie kreski
+        const c = s.from <= 3 ? badgeC(s.from) : '#ff7a1a', py = top + sz + 250, nT = num(x.pts), f1 = `900 78px ${FONT}`, f2 = `700 32px ${FONT}`;
+        g.font = f1; const w1 = g.measureText(nT).width; g.font = f2; const w2 = g.measureText(' pkt').width, tw = w1 + w2, x0 = (W - tw) / 2;
+        g.textAlign = 'left'; g.fillStyle = c; g.font = f1; g.fillText(nT, x0, py); g.font = f2; g.globalAlpha = .85; g.fillText(' pkt', x0 + w1, py); g.globalAlpha = 1;
+        const ly = py - 26, gr1 = g.createLinearGradient(x0 - 190, 0, x0 - 30, 0); gr1.addColorStop(0, 'rgba(0,0,0,0)'); gr1.addColorStop(1, c);
+        g.fillStyle = gr1; g.fillRect(x0 - 190, ly, 160, 3);
+        const gr2 = g.createLinearGradient(x0 + tw + 30, 0, x0 + tw + 190, 0); gr2.addColorStop(0, c); gr2.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr2; g.fillRect(x0 + tw + 30, ly, 160, 3); g.textAlign = 'center'; } } }
   else if(!s.hm){ // lista: duży numer miejsca, okładka, tytuł i wykonawca obok
     const n = its.length, rh = Math.min(170, (bottom - y) / Math.max(n, 1)), sz = rh - 26, y0 = y + Math.max(0, (bottom - y - n * rh) / 2);
     its.forEach((x, i) => { const ty = y0 + i * rh + 13, tx = 260 + sz + 34;
@@ -7680,7 +7684,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v397'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v398'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
