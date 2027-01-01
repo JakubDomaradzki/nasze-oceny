@@ -6265,12 +6265,18 @@ async function plGraphic(K, s, L){
         const gr2 = g.createLinearGradient(x0 + tw + 30, 0, x0 + tw + 190, 0); gr2.addColorStop(0, c); gr2.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr2; g.fillRect(x0 + tw + 30, ly, 160, 3); g.textAlign = 'center'; } } }
   else if(!s.hm){ // lista: duży numer miejsca, okładka, tytuł i wykonawca obok
-    const n = its.length, rh = Math.min(170, (bottom - y) / Math.max(n, 1)), sz = rh - 26, y0 = y + Math.max(0, (bottom - y - n * rh) / 2);
-    its.forEach((x, i) => { const ty = y0 + i * rh + 13, tx = 260 + sz + 34;
-      g.textAlign = 'center'; g.fillStyle = '#ff7a1a'; g.font = `900 ${Math.round(sz * .48)}px ${FONT}`; g.textBaseline = 'middle'; g.fillText(String(x.place), 170, ty + sz / 2); g.textBaseline = 'alphabetic';
-      cov(i, 260, ty, sz, 14);
-      g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(fit(x.a.title, W - tx - 70, `800 ${Math.round(sz * .27)}px ${FONT}`), tx, ty + sz / 2 - 4);
-      g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText(fit(x.a.artist, W - tx - 70, `600 ${Math.round(sz * .21)}px ${FONT}`), tx, ty + sz / 2 + sz * .27); });
+    const n = its.length, rh = Math.min(n <= 5 ? 270 : n <= 7 ? 200 : 170, (bottom - y) / Math.max(n, 1)), sz = rh - 26, /* mniej płyt - większe wiersze */ y0 = y + Math.max(0, (bottom - y - n * rh) / 2);
+    its.forEach((x, i) => { const ty = y0 + i * rh + 13, nx = sz > 180 ? 150 : 170, cx0 = sz > 180 ? 240 : 260, tx = cx0 + sz + 40;
+      g.textAlign = 'center'; g.fillStyle = '#ff7a1a'; g.font = `900 ${Math.round(Math.min(110, sz * .48))}px ${FONT}`; g.textBaseline = 'middle'; g.fillText(String(x.place), nx, ty + sz / 2); g.textBaseline = 'alphabetic';
+      cov(i, cx0, ty, sz, 14);
+      // tytuł do 2 linijek (dłuższy zawija się zamiast ucinać), wykonawca pod spodem; całość wyśrodkowana przy okładce
+      const tf = Math.round(Math.min(50, sz * .27)), af = Math.round(Math.min(38, sz * .21)), mw = W - tx - 60;
+      g.font = `800 ${tf}px ${FONT}`; const tl = []; let ln = '';
+      for(const wd of String(x.a.title || '').split(/\s+/)){ const tt = ln ? ln + ' ' + wd : wd; if(g.measureText(tt).width > mw && ln){ tl.push(ln); ln = wd; } else ln = tt; } if(ln) tl.push(ln);
+      if(tl.length > 2){ tl.length = 2; tl[1] = fit(tl[1] + '…', mw, g.font); } tl[0] = fit(tl[0], mw, g.font); if(tl[1]) tl[1] = fit(tl[1], mw, g.font);
+      const bh = tl.length * tf * 1.15 + af * 1.35, by = ty + (sz - bh) / 2 + tf * .9;
+      g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 ${tf}px ${FONT}`; tl.forEach((l, j) => g.fillText(l, tx, by + j * tf * 1.15));
+      g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText(fit(x.a.artist, mw, `600 ${af}px ${FONT}`), tx, by + (tl.length - 1) * tf * 1.15 + af * 1.35); });
     g.textAlign = 'center'; }
   else { // wyróżnienia: siatka okładek dobrana tak, żeby były jak największe
     const n = its.length, room = bottom - y; let cols = 2, cs = 0, gap = 16, capH = 50;
@@ -7698,7 +7704,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v402'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v403'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
