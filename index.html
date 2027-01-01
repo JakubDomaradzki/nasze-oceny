@@ -6443,7 +6443,30 @@ async function awWinGraphic(c, ranking){
   let ts = 76; const T = c.n.toUpperCase(); g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
   g.fillStyle = '#fff'; g.fillText(T, W / 2, 150 + ts + 20);
   let y = 150 + ts + 90;
-  // zwycięzca
+  // komentarze: osobny układ - całe teksty z nickami, wszystko skalowane, żeby się zmieściło
+  if(cm){ const y0 = y, lim = H - 130, med = ['#c7ccd4', '#d08a4c'];
+    const wrapT = (t, max, f) => { g.font = f; const out = []; let line = ''; for(const wd of String(t || '').split(/\s+/)){ const tt = line ? line + ' ' + wd : wd; if(g.measureText(tt).width > max && line){ out.push(line); line = wd; } else line = tt; } if(line) out.push(line); return out; };
+    const q = x => '„' + String(x.label || '').replace(/^„|”$/g, '').trim() + '”';
+    const lay = (k, draw) => { let y = y0; const F = (wt, px) => `${wt} ${Math.round(px * k)}px ${FONT}`;
+      if(draw){ g.textAlign = 'center'; g.fillStyle = '#f5c400'; g.font = F(800, 30); g.fillText('🏆  ZWYCIĘZCA', W / 2, y); } y += 30 * k;
+      if(w){ const fs = 46 * k, pad = 46 * k, ls = wrapT(q(w), W - 180 - pad * 2, F(700, 46)), bh = pad * 2 + ls.length * fs * 1.28 + (w.sub ? 56 * k : 0);
+        if(draw){ g.fillStyle = 'rgba(255,255,255,.08)'; rr(90, y, W - 180, bh, 36); g.fill(); g.strokeStyle = 'rgba(245,196,0,.75)'; g.lineWidth = 4; rr(90, y, W - 180, bh, 36); g.stroke();
+          g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = F(700, 46); ls.forEach((l, i) => g.fillText(l, W / 2, y + pad + fs * (i + 1) * 1.28 - fs * .28));
+          if(w.sub){ g.fillStyle = '#f5c400'; g.font = F(700, 32); g.fillText(fit(w.sub, W - 260, g.font), W / 2, y + bh - pad + 8 * k); } }
+        y += bh + 56 * k; }
+      if(rest.length){ if(draw){ g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(90, y, W - 180, 3); } y += 46 * k; }
+      rest.forEach((x, i) => { const top = i < 2, fs = (top ? 34 : 27) * k, tx = 190, ls = wrapT(q(x), W - tx - 90, F(top ? 700 : 600, top ? 34 : 27));
+        if(draw){ const mx = 130, my = y + fs * .62;
+          if(top){ g.fillStyle = med[i]; g.beginPath(); g.arc(mx, my, 26 * k, 0, 7); g.fill(); g.fillStyle = '#16181c'; g.font = F(800, 28); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 2), mx, my + 1); g.textBaseline = 'alphabetic'; }
+          else { g.fillStyle = 'rgba(255,255,255,.55)'; g.font = F(800, 26); g.textAlign = 'center'; g.fillText(`${i + 2}.`, mx, y + fs); }
+          g.textAlign = 'left'; g.fillStyle = top ? '#fff' : 'rgba(255,255,255,.85)'; g.font = F(top ? 700 : 600, top ? 34 : 27); ls.forEach((l, j) => g.fillText(l, tx, y + fs + j * fs * 1.28));
+          if(x.sub){ g.fillStyle = top ? '#f5c400' : 'rgba(245,196,0,.75)'; g.font = F(600, top ? 24 : 21); g.fillText(fit(x.sub, W - tx - 90, g.font), tx, y + fs + (ls.length - 1) * fs * 1.28 + (top ? 36 : 30) * k); } }
+        y += fs + (ls.length - 1) * fs * 1.28 + (x.sub ? (top ? 36 : 30) * k : 0) + (top ? 44 : 30) * k; });
+      return y; };
+    let k = 1; while(k > .5 && lay(k, false) > lim) k -= .04;
+    const used = lay(k, false) - y0, shift = Math.max(0, (lim - y0 - used) * .35);
+    g.save(); g.translate(0, shift); lay(k, true); g.restore(); }
+  else {
   g.fillStyle = '#f5c400'; g.font = `800 30px ${FONT}`; g.fillText('🏆  ZWYCIĘZCA', W / 2, y); y += 40;
   if(w){
     if(cm){ g.fillStyle = 'rgba(255,255,255,.08)'; rr(90, y, W - 180, 560, 36); g.fill(); g.strokeStyle = 'rgba(245,196,0,.6)'; g.lineWidth = 4; rr(90, y, W - 180, 560, 36); g.stroke();
@@ -6481,6 +6504,7 @@ async function awWinGraphic(c, ranking){
     y = yEnd; }
   if(moreLines.length){ g.textAlign = 'center'; y += 70;
     moreLines.forEach(l => { g.fillStyle = 'rgba(255,255,255,.78)'; g.font = `600 30px ${FONT}`; g.fillText(l, W / 2, y); y += 46; }); }
+  }
   g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 28px ${FONT}`; g.fillText('Nasze oceny', W / 2, H - 70); g.textAlign = 'left';
   let b; try { b = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
   const url = URL.createObjectURL(b), name = `wyniki-${c.k}-${WRAP_YEAR}.png`;
@@ -7503,7 +7527,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v388'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v389'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
