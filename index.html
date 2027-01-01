@@ -7069,7 +7069,7 @@ async function viewKrillion(){
       ft.set(x.user_id, (ft.get(x.user_id) || 0) + sc); fg.set(x.user_id, (fg.get(x.user_id) || 0) + 1); fb.set(x.user_id, Math.max(fb.get(x.user_id) || 0, sc)); }
     const L = [...ft].map(([u, sc]) => ({u, sc, g:fg.get(u), b:fb.get(u)})).sort((a, b) => b.sc - a.sc || a.g - b.g);
     const rk = x => 1 + L.filter(y => y.sc > x.sc).length, days = new Set(K.plays.filter(x => x.day <= KR_END).map(x => x.day)).size;
-    const podium = [1, 0, 2].map(i => L[i] ? `<div class="krfp p${rk(L[i])}"><a href="#/osoba/${L[i].u}" class="krfa">${avatar(L[i].u, i ? 64 : 84)}</a><b>${esc(pname(L[i].u))}</b><span>${L[i].sc} pkt</span><div class="krfs">${rk(L[i])}</div></div>` : '<div></div>').join('');
+    const podium = [1, 0, 2].map(i => L[i] ? `<div class="krfp p${rk(L[i])}"><a href="#/osoba/${L[i].u}" class="krfa">${avatar(L[i].u, i ? 64 : 84)}</a><b>${nmH(L[i].u)}</b><span>${L[i].sc} pkt</span><div class="krfs">${rk(L[i])}</div></div>` : '<div></div>').join('');
     app.innerHTML = head + `<section class="krfin"><div class="krfh"><small>Sezon zakończony</small><h2>Końcowa tabela ${KR_END.slice(0, 4)}</h2></div>
       ${L.length ? `<div class="krfpod">${podium}</div>
       <div class="krft"><div class="krftr krfth"><span>#</span><span>Gracz</span><span>Punkty</span><span>Gry</span><span>Średnio</span><span>Rekord dnia</span></div>
@@ -7300,7 +7300,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v366'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v367'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
