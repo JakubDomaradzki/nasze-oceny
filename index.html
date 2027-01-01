@@ -6164,24 +6164,26 @@ async function viewPollResults(){
   app.innerHTML = `<a class="link small" href="#/plebiscyt">← Plebiscyt</a><h1>Wyniki plebiscytu ${Y}</h1>
     <p class="sub">Widzisz tylko Ty. Przyciskiem „Ujawnij” odsłaniasz kolejne miejsca - dopiero wtedy zobaczą je wszyscy. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
-  const put = async (k, idx) => { const L = LS[k], st = plSteps(L.length), v = plState(L, st, idx);
+  const put = async (k, idx) => { const L = LS[k], st = plSteps(L.length, k), v = plState(L, st, idx);
     const q = idx < 0 ? sb.from('poll_results').delete().eq('year', Y).eq('kind', k)
       : sb.from('poll_results').upsert({year:Y, kind:k, items:v.items, hm:v.hm, top:Math.min(L.length, 50), revealed_at:new Date().toISOString()}, {onConflict:'year,kind'});
     const { error } = await q; if(error) return toast(errMsg(error), true); viewPollResults(); };
-  app.querySelectorAll('[data-plr]').forEach(b => b.onclick = () => { const k = b.dataset.plr, i = +b.dataset.i, s = plSteps(LS[k].length)[i];
+  app.querySelectorAll('[data-plr]').forEach(b => b.onclick = () => { const k = b.dataset.plr, i = +b.dataset.i, s = plSteps(LS[k].length, k)[i];
     if(confirm(`Ujawnić wszystkim: ${POLL[k].name} - ${plStepName(s)}?`)) put(k, i); });
-  app.querySelectorAll('[data-plu]').forEach(b => b.onclick = () => { const k = b.dataset.plu, st = plSteps(LS[k].length), last = st.reduce((m, s, i) => plDone(s, PR[k]) ? i : m, -1);
+  app.querySelectorAll('[data-plu]').forEach(b => b.onclick = () => { const k = b.dataset.plu, st = plSteps(LS[k].length, k), last = st.reduce((m, s, i) => plDone(s, PR[k]) ? i : m, -1);
     if(confirm(`Cofnąć: ${plStepName(st[last])}? Ludzie przestaną to widzieć.`)) put(k, last - 1); });
-  app.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { const k = b.dataset.plg; plGraphic(k, plSteps(LS[k].length)[+b.dataset.i], LS[k]); });
+  app.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { const k = b.dataset.plg; plGraphic(k, plSteps(LS[k].length, k)[+b.dataset.i], LS[k]); });
 }
 /* ---------- Plebiscyt: ogłaszanie wyników (update44.sql) ----------
    Admin odsłania po kolei: wyróżnienia (51+), dziesiątki (41-50 … 11-20), potem top 10 pojedynczo.
    W bazie jest tylko to, co już odsłonięte - reszty wyników nikt poza adminem nie może podejrzeć. */
-function plSteps(n){
+function plSteps(n, k){
   const st = [], top = Math.min(n, 50);
   if(n > 50) st.push({hm:true, from:51, to:n});
   for(let hi = top; hi > 10;){ const lo = Math.max(11, Math.floor((hi - 1) / 10) * 10 + 1); st.push({from:lo, to:hi}); hi = lo - 1; }
-  for(let p = Math.min(10, top); p >= 1; p--) st.push({from:p, to:p});
+  // EP-ki: miejsca 4-10 razem, potem podium pojedynczo; albumy: całe top 10 pojedynczo
+  let p = Math.min(10, top); if(k === 'ep' && p >= 4){ st.push({from:4, to:p}); p = 3; }
+  for(; p >= 1; p--) st.push({from:p, to:p});
   return st;
 }
 const plStepName = s => s.hm ? `Honorable mentions (miejsca ${s.from}–${s.to})` : s.from === s.to ? `${s.from}. miejsce` : `Miejsca ${s.from}–${s.to}`;
@@ -6291,7 +6293,7 @@ async function viewPollPublic(){
 }
 // panel admina: kolejne kroki ogłaszania + grafiki
 function plAdminHtml(k, L, R){
-  const st = plSteps(L.length); if(!st.length) return '';
+  const st = plSteps(L.length, k); if(!st.length) return '';
   const last = st.reduce((m, s, i) => plDone(s, R) ? i : m, -1);
   return `<div class="plsteps"><div class="shead" style="margin:0 0 6px"><b>Ogłaszanie</b>${last >= 0 ? `<button type="button" class="sm" data-plu="${k}">Cofnij ostatnie</button>` : ''}</div>
     ${st.map((s, i) => { const done = i <= last, next = i === last + 1;
@@ -7674,7 +7676,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v395'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v396'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
