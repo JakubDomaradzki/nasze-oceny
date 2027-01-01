@@ -6459,7 +6459,11 @@ async function awWinGraphic(c, ranking){
     for(const wd of w0){ const tt = line ? line + ' ' + wd : wd; if(g.measureText(tt).width > max && line){ out.push(line); line = wd; if(out.length === 2) break; } else line = tt; }
     if(out.length < 2 && line) out.push(line); if(out.length === 2){ const rest2 = w0.join(' ').slice(out.join(' ').length).trim(); if(rest2) out[1] = fit(out[1] + ' ' + rest2, max, f); } return out; };
   g.font = `600 30px ${FONT}`; const moreLines = []; { let line = '';
-    for(const [i, x] of more.entries()){ const piece = `${i + 4}. ${x.label}`; const tt = line ? line + '   ·   ' + piece : piece; if(g.measureText(tt).width > W - 200 && line){ moreLines.push(line); line = piece; } else line = tt; }
+    for(const [i, x] of more.entries()){ let piece = `${i + 4}. ${x.label}`; g.font = `600 30px ${FONT}`;
+      // bardzo długi tytuł - zawijamy na kilka linijek zamiast ucinać
+      if(g.measureText(piece).width > W - 200){ if(line){ moreLines.push(line); line = ''; } let cur = '';
+        for(const wd of piece.split(' ')){ const tt = cur ? cur + ' ' + wd : wd; if(g.measureText(tt).width > W - 200 && cur){ moreLines.push(cur); cur = wd; } else cur = tt; }
+        moreLines.push(cur); continue; } const tt = line ? line + '   ·   ' + piece : piece; if(g.measureText(tt).width > W - 200 && line){ moreLines.push(line); line = piece; } else line = tt; }
     if(line) moreLines.push(line); }
   const blockH = (two.length ? 44 + (s2 || 40) + 130 : 0) + (moreLines.length ? 70 + moreLines.length * 46 : 0);
   y = Math.max(y, y + Math.max(0, (H - 150 - y - blockH) / 2) * .6);
@@ -7421,7 +7425,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v383'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v384'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
