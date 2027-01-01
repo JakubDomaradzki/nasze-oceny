@@ -492,6 +492,14 @@ tr.cl:hover td{background:var(--soft)}
 :root[data-theme=dark] .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}}
 .pname h1 .krch{font-size:inherit}
 .krbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;white-space:nowrap;align-self:center}
+.awres .awrw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 0 14px}.awrwl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c99a00}
+.awres .awrw .c260{width:min(240px,70%);height:auto;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 4px #f5c542,0 14px 40px rgba(245,180,0,.35)}.awres .awrw b{font-size:20px;line-height:1.2}.awres .awrw small{color:var(--muted)}
+.awres .awrw.cm b{font-size:17px;font-weight:600;font-style:italic;max-width:520px}
+.awr23{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:12px}.awr2{display:flex;align-items:center;gap:10px;min-width:0;position:relative}.awr2 .awpl{position:static;flex:none}
+.awr2>span:last-child{display:grid;min-width:0}.awr2 b,.awr2 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awr2 small{color:var(--muted);font-size:12px}
+.awrest{margin:12px 0 0;padding:10px 0 0 22px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:14px}.awrest li::marker{color:var(--muted);font-weight:700}
+.awsoonc .awh{opacity:.7}.awpubb{margin:0 0 10px}.awpubd{box-shadow:inset 0 0 0 2px var(--g)}
+@media (max-width:560px){.awr23{grid-template-columns:1fr}}
 .y26g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .y26t{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:178px;padding:22px 24px;border-radius:20px;color:var(--tt);cursor:default;box-shadow:var(--tsh);
   background:radial-gradient(95% 150% at 0% 0%,color-mix(in srgb,var(--c1) var(--a1),transparent),transparent 60%),radial-gradient(80% 140% at 100% 110%,color-mix(in srgb,var(--c2) var(--a2),transparent),transparent 62%),radial-gradient(45% 80% at 70% -20%,color-mix(in srgb,var(--c3,var(--c1)) 22%,transparent),transparent 70%),var(--tb)}
@@ -6218,6 +6226,9 @@ async function viewAwards(arg){
   // głosowanie (update38.sql): moje głosy + ile osób zagłosowało
   const [vq, cq] = await Promise.all([sb.from('award_votes').select('cat,p1,p2,p3').eq('year', Y).eq('user_id', S.user.id), sb.rpc('award_vote_counts', {y:Y})]);
   const VOTES = new Map((vq.data || []).map(v => [v.cat, v])), VC = new Map((cq.data || []).map(x => [x.cat, Number(x.n)]));
+  // ogłoszone wyniki (update43.sql) - po głosowaniu admin odsłania kategorie po kolei
+  const rq = await sb.from('award_results').select('cat,ranking').eq('year', Y);
+  const RESW = new Map((rq.data || []).map(x => [x.cat, x.ranking || []]));
   const SEL = S.awSel || (S.awSel = {});
   if(route().page !== 'nagrody') return;
   const draw = () => {
@@ -6226,10 +6237,13 @@ async function viewAwards(arg){
       ${awOpen() ? `<div class="pclkw"><small>Do końca zgłaszania nominacji</small>${pollClock(true, AW_END, 'Zgłaszanie zakończone')}</div>` : ''}
       ${awOpen() ? `<p class="sub">Zgłaszaj w każdej kategorii tyle propozycji, ile chcesz - do 27 grudnia. Każdy zgłasza samodzielnie, a z najczęściej zgłaszanych powstanie po 6 nominacji, a potem głosowanie. Nikt nie widzi, kto co zgłosił.</p>
       <div class="awprog"><span><b>${done}</b> z ${AW_CATS.length} kategorii z Twoimi propozycjami</span><i style="--p:${done / AW_CATS.length * 100}%"></i></div>`
-      : `<div class="pclkw"><small>${pollOpen() ? 'Do końca głosowania' : 'Głosowanie zakończone'}</small>${pollClock(true, POLL_END, 'Głosowanie zakończone')}</div>
+      : !pollOpen() ? '' : `<div class="pclkw"><small>${pollOpen() ? 'Do końca głosowania' : 'Głosowanie zakończone'}</small>${pollClock(true, POLL_END, 'Głosowanie zakończone')}</div>
       <p class="sub"><b>Głosujemy!</b><br>W każdej kategorii wybierz 1., 2. i 3. miejsce i wyślij głos.${NOMS.size < AW_CATS.length ? ` Nominacje odsłaniamy stopniowo - zaglądaj co jakiś czas po kolejne kategorie.${NOMS.size ? ` Odsłonięte: <b>${NOMS.size}</b> z ${AW_CATS.length}.` : ''}` : ''}${VC.get('*') ? ` Zagłosowało już: <b>${VC.get('*')}</b> ${pl(VC.get('*'), 'osoba', 'osoby', 'osób')}.` : ''}</p>
       ${NOMS.size ? '' : '<div class="card empty">Pierwsze nominacje już wkrótce.</div>'}`}
-      <div class="awg">${[...AW_CATS].filter(c => awOpen() || NOMS.has(c.k)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
+      ${!awOpen() && !pollOpen() ? `<p class="sub"><b>Ogłaszamy zwycięzców!</b> Wyniki odsłaniamy po kolei - zaglądaj co jakiś czas. Odsłonięte: <b>${RESW.size}</b> z ${NOMS.size || AW_CATS.length}.</p>` : ''}
+      <div class="awg">${[...AW_CATS].filter(c => awOpen() || NOMS.has(c.k)).sort((a, b) => (RESW.has(b.k) ? 1 : 0) - (RESW.has(a.k) ? 1 : 0)).map(c => { const P = awPool(c), my = mine.filter(x => x.cat === c.k), full = !awOpen(); // po 27.12 tylko podgląd
+        if(RESW.has(c.k)) return awResCard(c, RESW.get(c.k), P);
+        if(NOMS.has(c.k) && !pollOpen() && !awOpen()) return `<section class="card awc awsoonc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">🔒 Wyniki wkrótce</small></div></div></section>`;
         if(NOMS.has(c.k)) return awNomCard(c, NOMS.get(c.k), P, {vote:VOTES.get(c.k), sel:SEL[c.k] || [], n:VC.get(c.k) || 0});
         return `<section class="card awc" data-c="${c.k}"><div class="awh" data-br="${c.k}" role="button" tabindex="0" title="Pokaż wszystkie"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2>${c.d ? `<small>${c.d}</small>` : ''}</div>
             <span class="awn ${my.length ? 'full' : ''}" title="Twoje propozycje">${my.length}</span></div>
@@ -6387,24 +6401,112 @@ function awNomCard(c, items, P, V = {}){
     <div class="${big ? 'awng' : 'awvl'}">${L.map(one).join('')}</div>${foot}</section>`;
 }
 
+// ranking kategorii z głosów: 3-2-1 pkt, remis - więcej 1. miejsc, potem 2.
+function awRank(c, V, noms){
+  const m = new Map();
+  for(const x of noms || []) m.set(x.item, {item:x.item, label:x.label, pts:0, f:[0, 0, 0]});
+  for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
+  return [...m.values()].sort((a, b) => b.pts - a.pts || b.f[0] - a.f[0] || b.f[1] - a.f[1] || String(a.label).localeCompare(String(b.label), 'pl'));
+}
+// pozycja rankingu z okładką i podpisem (album/piosenka/wykonawca/opinia)
+const awResIt = (c, o, P) => { const it = awItem(c, o.item, o.label, P); return {...it, label:it.label || o.label, sub:(c.kind === 'track' && it.a ? it.a.artist : it.sub) || '', pts:o.pts}; };
+// karta z ogłoszonym wynikiem: zwycięzca duży, 2. i 3. mniejsze, dalsze miejsca wypisane
+function awResCard(c, ranking, P){
+  P = P || awPool(c); const L = ranking.map(o => awResIt(c, o, P)), [w, ...rest] = L, cm = c.kind === 'comment';
+  const cover = (x, cls) => cm ? '' : (x.a ? coverHtml(x.a, cls) : '<span class="noimg"></span>');
+  return `<section class="card awc awres"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small class="awpub">Wyniki</small></div></div>
+    ${w ? `<div class="awrw ${cm ? 'cm' : ''}"><span class="awrwl">Zwycięzca</span>${cover(w, 'c260')}<b>${esc(w.label)}</b>${w.sub ? `<small>${esc(w.sub)}</small>` : ''}</div>` : ''}
+    ${rest.length ? `<div class="awr23">${rest.slice(0, 2).map((x, i) => `<div class="awr2"><span class="awpl awq${i + 2}">${i + 2}</span>${cover(x, 'c64')}<span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></div>`).join('')}</div>` : ''}
+    ${rest.length > 2 ? `<ol class="awrest" start="4">${rest.slice(2).map(x => `<li><b>${esc(x.label)}</b>${x.sub ? ` <span class="muted">${esc(x.sub)}</span>` : ''}</li>`).join('')}</ol>` : ''}
+  </section>`;
+}
+// grafika z wynikami kategorii (1080×1920): zwycięzca ogromny, 2. i 3. małe, dalsze miejsca wypisane
+async function awWinGraphic(c, ranking){
+  const P = awPool(c), L = ranking.map(o => awResIt(c, o, P)), [w, ...rest] = L, cm = c.kind === 'comment';
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily; await (document.fonts && document.fonts.ready);
+  g.fillStyle = '#0c0e11'; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  blob(540, 760, 760, 'rgba(245,196,0,.26)'); blob(120, 200, 560, 'rgba(63,163,77,.30)'); blob(1000, 1700, 640, 'rgba(124,58,237,.26)');
+  const rr = (x, y, w2, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w2, y, x + w2, y + h, r); g.arcTo(x + w2, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w2, y, r); g.closePath(); };
+  const fit = (t, max, f) => { g.font = f; t = String(t || ''); if(g.measureText(t).width <= max) return t; while(t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const load = a => new Promise(res => { const u = a && (a.cover_url || a.cover); if(!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = u; setTimeout(() => res(null), 8000); });
+  const imgs = cm ? [] : await Promise.all(L.slice(0, 3).map(x => load(x.a)));
+  const cov = (i, x, y, s, r) => { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.fillStyle = '#222'; rr(x, y, s, s, r); g.fill(); g.restore();
+    g.save(); rr(x, y, s, s, r); g.clip(); if(imgs[i]) g.drawImage(imgs[i], x, y, s, s); else { const gr = g.createLinearGradient(x, y, x + s, y + s); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#22262c'); g.fillStyle = gr; g.fillRect(x, y, s, s);
+      g.fillStyle = '#e5e7eb'; g.font = `800 ${s * .4}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((L[i].label || '?').replace(/^„/, '')[0].toUpperCase(), x + s / 2, y + s / 2); g.textBaseline = 'alphabetic'; } g.restore(); };
+  // nagłówek
+  g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  g.fillStyle = '#f5c400'; g.font = `800 34px ${FONT}`; g.fillText(`NAGRODY GRUPY ${WRAP_YEAR}`, W / 2, 150);
+  let ts = 76; const T = c.n.toUpperCase(); g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
+  g.fillStyle = '#fff'; g.fillText(T, W / 2, 150 + ts + 20);
+  let y = 150 + ts + 90;
+  // zwycięzca
+  g.fillStyle = '#f5c400'; g.font = `800 30px ${FONT}`; g.fillText('🏆  ZWYCIĘZCA', W / 2, y); y += 40;
+  if(w){
+    if(cm){ g.fillStyle = 'rgba(255,255,255,.08)'; rr(90, y, W - 180, 560, 36); g.fill(); g.strokeStyle = 'rgba(245,196,0,.6)'; g.lineWidth = 4; rr(90, y, W - 180, 560, 36); g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 44px ${FONT}`; g.textAlign = 'left'; const words = w.label.split(' '); let line = '', ly = y + 90, n = 0;
+      for(const wd of words){ if(g.measureText(line + wd).width > W - 300){ g.fillText(line, 140, ly); line = ''; ly += 58; if(++n >= 7) break; } line += wd + ' '; }
+      if(line && n < 7) g.fillText(line, 140, ly); g.textAlign = 'center'; y += 600;
+      g.fillStyle = '#f5c400'; g.font = `700 34px ${FONT}`; g.fillText(fit(w.sub, W - 160, g.font), W / 2, y); y += 70; }
+    else { const s = 620; cov(0, (W - s) / 2, y, s, 34); g.strokeStyle = '#f5c400'; g.lineWidth = 6; rr((W - s) / 2 - 3, y - 3, s + 6, s + 6, 36); g.stroke(); y += s + 86;
+      g.fillStyle = '#fff'; const f1 = `800 64px ${FONT}`; g.fillText(fit(w.label, W - 140, f1), W / 2, y); y += 56;
+      if(w.sub){ const f2 = `600 38px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(fit(w.sub, W - 160, f2), W / 2, y); } y += 60; }
+  }
+  // 2. i 3. miejsce - małe, obok siebie
+  const two = rest.slice(0, 2);
+  if(two.length){ g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(90, y, W - 180, 3); y += 40;
+    const colW = (W - 180) / 2, s = cm ? 0 : 150, med = ['#c7ccd4', '#d08a4c'];
+    two.forEach((x, i) => { const x0 = 90 + i * colW; g.textAlign = 'left';
+      g.fillStyle = med[i]; g.beginPath(); g.arc(x0 + 24, y + 24, 24, 0, 7); g.fill(); g.fillStyle = '#16181c'; g.font = `800 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 2), x0 + 24, y + 25); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      let tx = x0 + 62; if(s){ cov(i + 1, tx, y, s, 16); tx += s + 20; }
+      const tw = x0 + colW - tx - 16; g.fillStyle = '#fff'; g.fillText(fit(x.label, tw, `800 30px ${FONT}`), tx, y + (s ? 60 : 34));
+      if(x.sub){ g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fit(x.sub, tw, `600 24px ${FONT}`), tx, y + (s ? 96 : 68)); } });
+    y += (s || 80) + 40; }
+  // dalsze miejsca
+  const more = rest.slice(2);
+  if(more.length){ g.textAlign = 'left'; const lh = Math.min(50, (H - 140 - y) / more.length);
+    more.forEach((x, i) => { if(y + lh > H - 130) return; g.fillStyle = 'rgba(255,255,255,.45)'; g.font = `800 28px ${FONT}`; g.fillText(`${i + 4}.`, 110, y + 30);
+      g.fillStyle = 'rgba(255,255,255,.88)'; g.fillText(fit(x.label + (x.sub ? ' – ' + x.sub : ''), W - 300, `600 28px ${FONT}`), 170, y + 30); y += lh; }); }
+  g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 28px ${FONT}`; g.fillText('Nasze oceny', W / 2, H - 70); g.textAlign = 'left';
+  let b; try { b = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
+  const url = URL.createObjectURL(b), name = `wyniki-${c.k}-${WRAP_YEAR}.png`;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal awgm" role="dialog" aria-modal="true"><img src="${url}" alt="Wyniki: ${esc(c.n)}"><div class="awpb"><a class="btn-like" href="${url}" download="${name}">Pobierz</a>${navigator.canShare ? '<button type="button" class="sm" data-sh>Udostępnij</button>' : ''}<button type="button" class="sm" data-x>Zamknij</button></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); URL.revokeObjectURL(url); };
+  bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('[data-x]').onclick = close;
+  const sh = bg.querySelector('[data-sh]'); if(sh) sh.onclick = async () => { const f = new File([b], name, {type:'image/png'}); if(navigator.canShare({files:[f]})) try { await navigator.share({files:[f], title:c.n}); } catch(e){} else toast('Udostępnianie niedostępne - użyj „Pobierz”', true); };
+}
 // wyniki głosowania w nagrodach (tylko admin): 3-2-1 pkt, remis - więcej 1. miejsc, potem 2.
 async function viewAwardsResults(){
   const Y = WRAP_YEAR;
   app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
   try { await allTrLoad(); } catch(e){}
-  const [r, nq] = await Promise.all([fetchPaged(() => sb.from('award_votes').select('cat,p1,p2,p3,user_id').eq('year', Y).order('cat').order('user_id')), sb.from('award_noms').select('cat,items').eq('year', Y)]);
+  const [r, nq, pq] = await Promise.all([fetchPaged(() => sb.from('award_votes').select('cat,p1,p2,p3,user_id').eq('year', Y).order('cat').order('user_id')), sb.from('award_noms').select('cat,items').eq('year', Y), sb.from('award_results').select('cat,published_at').eq('year', Y)]);
+  const PUB = new Set((pq.data || []).map(x => x.cat)), RK = new Map();
   if(route().page !== 'nagrody') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update38.sql w Supabase.</small></div>`; return; }
   const NOMS = new Map((nq.data || []).map(x => [x.cat, x.items || []])), people = new Set(r.data.map(x => x.user_id)).size;
   app.innerHTML = `<a class="link small" href="#/nagrody">← Nagrody grupy</a><h1>Wyniki nagród ${Y}</h1>
-    <p class="sub">Widzisz tylko Ty. ${people} ${pl(people, 'osoba zagłosowała', 'osoby zagłosowały', 'osób zagłosowało')}. Punkty: 1. miejsce 3 pkt, 2. miejsce 2 pkt, 3. miejsce 1 pkt; przy remisie wyżej ta z większą liczbą 1. miejsc, potem 2.</p>
+    ${pq.error ? '<div class="card empty">Publikowanie wyników wymaga <b>update43.sql</b> w Supabase.</div>' : ''}
+    <p class="sub">Widzisz tylko Ty. Kategorie publikujesz po kolei przyciskiem „Opublikuj wyniki” - wtedy zobaczą je wszyscy. ${people} ${pl(people, 'osoba zagłosowała', 'osoby zagłosowały', 'osób zagłosowało')}. Punkty: 1. miejsce 3 pkt, 2. miejsce 2 pkt, 3. miejsce 1 pkt; przy remisie wyżej ta z większą liczbą 1. miejsc, potem 2.</p>
     <div class="awg">${AW_CATS.filter(c => NOMS.has(c.k)).map(c => { const P = awPool(c), V = r.data.filter(x => x.cat === c.k), m = new Map();
       for(const x of NOMS.get(c.k)) m.set(x.item, {item:x.item, label:x.label, pts:0, f:[0, 0, 0]});
       for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
-      const L = [...m.values()].sort((a, b) => b.pts - a.pts || b.f[0] - a.f[0] || b.f[1] - a.f[1] || String(a.label).localeCompare(String(b.label), 'pl'));
-      return `<section class="card awc"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small>${V.length} ${pl(V.length, 'głos', 'głosy', 'głosów')}</small></div></div>
+      const L = awRank(c, V, NOMS.get(c.k)); RK.set(c.k, L); const pub = PUB.has(c.k);
+      return `<section class="card awc ${pub ? 'awpubd' : ''}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small>${V.length} ${pl(V.length, 'głos', 'głosy', 'głosów')}${pub ? ' · <b style="color:var(--g)">opublikowane ✓</b>' : ''}</small></div></div>
+        <div class="awpb awpubb"><button type="button" class="sm ${pub ? '' : 'primary'}" data-pub="${c.k}">${pub ? 'Cofnij publikację' : 'Opublikuj wyniki'}</button><button type="button" class="sm" data-rg="${c.k}">Grafika</button></div>
         <div class="awrk">${L.map((o, i) => `<div class="${i === 0 && o.pts ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}<small class="muted awf" title="1. / 2. / 3. miejsca">${o.f.join(' / ')}</small><b class="cnt">${o.pts}</b></div>`).join('')}</div>
       </section>`; }).join('') || '<div class="card empty">Brak ogłoszonych kategorii.</div>'}</div>`;
+  app.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.rg); awWinGraphic(c, RK.get(c.k) || []); });
+  app.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => { const k = b.dataset.pub, c = AW_CATS.find(x => x.k === k), pub = PUB.has(k);
+    if(!confirm(pub ? `Cofnąć publikację wyników „${c.n}”? Zniknie u wszystkich.` : `Opublikować wyniki „${c.n}”? Od razu zobaczą je wszyscy.`)) return;
+    b.disabled = true;
+    const { error } = pub ? await sb.from('award_results').delete().eq('year', Y).eq('cat', k)
+      : await sb.from('award_results').upsert({year:Y, cat:k, ranking:(RK.get(k) || []).map(o => ({item:o.item, label:o.label, pts:o.pts, f:o.f})), published_at:new Date().toISOString()}, {onConflict:'year,cat'});
+    if(error){ b.disabled = false; return toast(errMsg(error), true); }
+    toast(pub ? 'Cofnięto publikację' : 'Opublikowano wyniki: ' + c.n); viewAwardsResults(); });
 }
 
 // grafika z nominowanymi (1080×1920, do udostępnienia) - styl „Nasze oceny”
@@ -7312,7 +7414,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v379'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v381'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7747,7 +7849,7 @@ function viewHome(){
     ${feed.length ? `<div class="feedh">${feed.slice(0, n).map(feedItem).join('')}</div>` : '<div class="empty">Znajomi jeszcze nic nie ocenili.</div>'}</section>`;
   app.innerHTML = `
   <div class="hello">${avatar(uid, 56)}<div class="htx"><h1>${hi}, ${esc(me().display_name)}!</h1>
-    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${favs.length} ulubionych · ${listen.length} do posłuchania</div></div>${pollBannerHtml()}</div>
+    <div class="muted small">${ocen((S.byUser.get(uid) || []).length)} · ${listen.length} do posłuchania</div></div>${pollBannerHtml()}</div>
   <div class="home">
     <div class="hmain">
       <section class="card">
