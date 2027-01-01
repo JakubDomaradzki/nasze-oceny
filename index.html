@@ -6236,9 +6236,12 @@ async function plGraphic(K, s, L){
   let ts = 80; g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
   g.fillStyle = '#fff'; g.fillText(T, W / 2, y + 24 + ts); y += 24 + ts;
   const sub = s.hm ? `miejsca ${s.from}–${s.to} · alfabetycznie` : one ? (gold ? '🏆  1. MIEJSCE' : `${s.from}. MIEJSCE`) : `MIEJSCA ${s.from}–${s.to}`;
-  g.fillStyle = s.hm ? 'rgba(255,255,255,.7)' : badgeC(one ? s.from : 0); g.font = s.hm ? `600 34px ${FONT}` : `800 ${one ? 46 : 40}px ${FONT}`; g.fillText(sub, W / 2, y + (one ? 76 : 66)); y += one ? 130 : 110;
+  if(one){ // pojedyncze miejsce: wielka cyfra + „MIEJSCE” pod spodem
+    const c = badgeC(s.from); g.fillStyle = c; g.font = `900 220px ${FONT}`; g.fillText(String(s.from), W / 2, y + 240);
+    g.font = `800 34px ${FONT}`; g.fillText('M I E J S C E', W / 2, y + 296); y += 330; }
+  else { g.fillStyle = s.hm ? 'rgba(255,255,255,.7)' : badgeC(0); g.font = s.hm ? `600 34px ${FONT}` : `800 40px ${FONT}`; g.fillText(sub, W / 2, y + 66); y += 110; }
   const bottom = H - 130;
-  if(one){ const x = its[0]; if(x){ const sz = 680, top = y + Math.max(0, (bottom - y - (sz + 280)) / 2);
+  if(one){ const x = its[0]; if(x){ const sz = Math.min(820, bottom - y - 330), top = y + Math.max(0, (bottom - y - (sz + 290)) / 2);
       cov(0, (W - sz) / 2, top, sz, 34); if(s.from <= 3){ g.strokeStyle = badgeC(s.from); g.lineWidth = 7; rr((W - sz) / 2 - 4, top - 4, sz + 8, sz + 8, 37); g.stroke(); }
       g.fillStyle = '#fff'; g.fillText(fit(x.a.title, W - 140, `800 64px ${FONT}`), W / 2, top + sz + 96);
       g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(fit(x.a.artist, W - 160, `600 40px ${FONT}`), W / 2, top + sz + 152);
@@ -7684,7 +7687,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v398'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v399'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
