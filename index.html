@@ -6446,21 +6446,21 @@ function viewGames(){
   if(!gamesOn()){ location.hash = '#/rok'; return; }
   // gra z flagą 1 na końcu = test, widzi ją tylko admin
   const G = [
-    ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', '#/krillion', '#22d3ee', '#6366f1', 'big'],
-    ['💿', 'Album dnia', 'Jeden album z ' + WRAP_YEAR + ' na dzień, 6 prób. Po każdej pomyłce nowa podpowiedź.', 'daily', '#eab308', '#db2777'],
+    ['💿', 'Album dnia', 'Jeden album z całej bazy na dzień, 6 prób. Po każdej pomyłce nowa podpowiedź.', 'daily', '#eab308', '#db2777'],
     ['🎯', 'Zgadnij ocenę', 'Album i osoba - ile dał? Im bliżej, tym więcej punktów.', 'guess', '#3fa64d', '#22d3ee'],
     ['💬', 'Czyja to opinia?', 'Komentarz bez podpisu - zgadnij, kto go napisał.', 'who', '#f59e0b', '#ef4444'],
     ['🎵', 'Najlepszy utwór', 'Który utwór z płyty grupa oceniła najwyżej?', 'track', '#8b5cf6', '#ec4899'],
-    ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z roku - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed'],
+    ['🙈', 'Ślepy test okładki', 'Rozmyta okładka płyty z bazy - zgadnij, co to za album.', 'blind', '#ff4fa3', '#7c3aed'],
     ['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316'],
-    ['🕵️', 'Czyj to gust?', 'Trzy oceny płyt z ' + WRAP_YEAR + ' jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1'],
-    ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e']].filter(g => !g[7] || me().is_admin);
+    ['🕵️', 'Czyj to gust?', 'Trzy oceny płyt jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1'],
+    ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
+    ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', '#/krillion', '#22d3ee', '#6366f1', 'big']].filter(g => !g[7] || me().is_admin);
   if(route().page === 'gry'){ location.replace('#/rozrywka'); return; }
   // Typer skoków - na razie tylko admin
   const tcsTile = true ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">▶ Typuj</span></div>` : '';
-  app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery<br><span>Kto zna nasz rok najlepiej?</span></div></section>
-    <div class="y26g">${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
-      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>${k === '#/krillion' ? tcsTile : ''}`).join('')}</div></div>`;
+  app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery</div></section>
+    <div class="y26g">${tcsTile}${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
   const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame, hl:gameHL, taste:gameTaste, daily:gameDaily})[k]();
   app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter'){ location.hash = t.dataset.go; } }; });
@@ -6672,7 +6672,7 @@ async function makeGameImage(o){
     ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = `${two ? 700 : 600} 25px ${F}`; ctx.fillText(wrapLines(ctx, r.t, tw, 1)[0] || '', tx, y + (two ? (r.t2 ? 36 : 48) : 35));
     if(r.t2){ ctx.fillStyle = 'rgba(255,255,255,.66)'; ctx.font = `600 21px ${F}`; ctx.fillText(wrapLines(ctx, r.t2, tw, 1)[0] || '', tx, y + 66); } });
   if(logo) ctx.drawImage(logo, P, H - P - 52, 52, 52);
-  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry ' + WRAP_YEAR, P + (logo ? 68 : 0), H - P - 16);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry', P + (logo ? 68 : 0), H - P - 16);
   return new Promise(res => c.toBlob(b => res({blob:b}), 'image/png'));
 }
 // Krillion: grafika z pytaniami i Twoimi odpowiedziami
@@ -6707,7 +6707,7 @@ async function makeKrImage(D, mine){
     ctx.fillStyle = a.id ? '#fff' : 'rgba(255,255,255,.5)'; ctx.font = `700 25px ${F}`; ctx.fillText(wrapLines(ctx, lab, 330, 1)[0] || '', P + 52, y + 38);
     ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = `600 22px ${F}`; ctx.fillText(wrapLines(ctx, q.q, W - 2 * P - 420, 1)[0] || '', P + 400, y + 37); });
   if(logo) ctx.drawImage(logo, P, H - P - 52, 52, 52);
-  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry ' + WRAP_YEAR, P + (logo ? 68 : 0), H - P - 16);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `700 30px ${F}`; ctx.fillText('Nasze oceny · Gry', P + (logo ? 68 : 0), H - P - 16);
   return new Promise(res => c.toBlob(b => res({blob:b}), 'image/png'));
 }
 const gameShare = o => openShareImg(() => makeGameImage(o), `${o.title} - ${pname(S.user.id)}`, `${o.title}: ${o.score}/${o.max}`, 'Udostępnij wynik');
@@ -6736,7 +6736,7 @@ function gameHL(){
     const same = a => Math.round(stats(a.id).avg) === Math.round(stats(L.id).avg);
     let j = pool.findIndex(a => !same(a));
     if(j < 0){ pool.push(...gMix(gameAlbums(10).filter(a => stats(a.id).n >= 2 && a.id !== L.id && !same(a)))); j = 0; }
-    if(!pool.length) return gameEnd(box, score, null, log.slice(-12), gameHL, {title:'Wyżej czy niżej', sub:`Średnie grupy płyt z ${WRAP_YEAR} · gra do pierwszej pomyłki${rows.length > 12 ? ' · ostatnie 12 rund' : ''}`, c1:'#06b6d4', c2:'#f97316', cells:cells.slice(-12), rows:rows.slice(-12)});
+    if(!pool.length) return gameEnd(box, score, null, log.slice(-12), gameHL, {title:'Wyżej czy niżej', sub:`Średnie grupy płyt · gra do pierwszej pomyłki${rows.length > 12 ? ' · ostatnie 12 rund' : ''}`, c1:'#06b6d4', c2:'#f97316', cells:cells.slice(-12), rows:rows.slice(-12)});
     if(j > 0) pool.unshift(pool.splice(j, 1)[0]);
     const R = pool[0], la = stats(L.id).avg, ra = stats(R.id).avg, done = pick != null;
     const ok = done && (pick === 'up') === (ra > la);
@@ -6748,13 +6748,13 @@ function gameHL(){
       if(good) score++; cells.push(good ? 1 : 0); rows.push({t:`${R.artist} – ${R.title}`, t2:`średnia ${avgN(ra)} (${ocen(stats(R.id).n)}) · poprzedni ${avgN(la)} · Twój typ: ${up ? '▲ wyższa' : '▼ niższa'}`, img:R.cover_url, r:good ? '✓' : '✕', v:good ? 1 : 0});
       log.push(`<div class="${good ? 'gy' : 'gn'}">${coverHtml(R, 'c40')}<span>${esc(R.title)} · ${avgN(ra)}</span><b>${good ? '+1' : '✕'}</b></div>`); draw(b.dataset.hl); });
     const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { if(ok){ L = pool.shift(); draw(null); }
-      else gameEnd(box, score, null, log.slice(-12), gameHL, {title:'Wyżej czy niżej', sub:`Średnie grupy płyt z ${WRAP_YEAR} · gra do pierwszej pomyłki${rows.length > 12 ? ' · ostatnie 12 rund' : ''}`, c1:'#06b6d4', c2:'#f97316', cells:cells.slice(-12), rows:rows.slice(-12)}); };
+      else gameEnd(box, score, null, log.slice(-12), gameHL, {title:'Wyżej czy niżej', sub:`Średnie grupy płyt · gra do pierwszej pomyłki${rows.length > 12 ? ' · ostatnie 12 rund' : ''}`, c1:'#06b6d4', c2:'#f97316', cells:cells.slice(-12), rows:rows.slice(-12)}); };
   };
   draw(null);
 }
 // Czyj to gust? 3 oceny jednej osoby (płyty z roku) (najbardziej odstających od średniej grupy) - zgadnij, kto to
 function gameTaste(){
-  const vis = u => (S.byUser.get(u) || []).filter(r => S.albums.has(r.album_id) && S.albums.get(r.album_id).year === WRAP_YEAR && !isSingle(S.albums.get(r.album_id)) && !isHidden(r) && stats(r.album_id).n >= 2); // tylko płyty z roku
+  const vis = u => (S.byUser.get(u) || []).filter(r => S.albums.has(r.album_id) && !isSingle(S.albums.get(r.album_id)) && !isHidden(r) && stats(r.album_id).n >= 2); // tylko płyty z roku
   const people = [...S.profiles.keys()].filter(u => u !== S.user.id && vis(u).length >= 5);
   if(people.length < 2) return toast('Za mało ocen do gry', true);
   const N = Math.min(8, Math.max(5, people.length * 2)), Q = [];
@@ -6775,7 +6775,7 @@ function gameTaste(){
       rows.push({t:`${pname(R.u)}${ok ? '' : ' · Ty: ' + pname(b.dataset.u)}`, t2:R.rs.map(r => { const a = S.albums.get(r.album_id); return `${a.title} ${num(r.score)} (gr. ${avgN(stats(a.id).avg)})`; }).join(' · '), r:ok ? '+1' : '✕', v:ok ? 1 : 0});
       log.push(`<div class="${ok ? 'gy' : 'gn'}">${avatar(R.u, 40)}<span>${esc(pname(R.u))}${ok ? '' : ' · Ty: ' + esc(pname(b.dataset.u))}</span><b>${ok ? '+1' : '✕'}</b></div>`); draw(b.dataset.u); });
     const n = box.B.querySelector('#gN'); if(n) n.onclick = () => { i++; if(i < order.length){ R = round(order[i]); draw(null); }
-      else gameEnd(box, score, order.length, log, gameTaste, {title:'Czyj to gust?', sub:`Trafione ${score} z ${order.length} · oceny płyt z ${WRAP_YEAR}`, c1:'#10b981', c2:'#6366f1', cells, rows}); };
+      else gameEnd(box, score, order.length, log, gameTaste, {title:'Czyj to gust?', sub:`Trafione ${score} z ${order.length}`, c1:'#10b981', c2:'#6366f1', cells, rows}); };
   };
   draw(null);
 }
@@ -6783,13 +6783,13 @@ function gameTaste(){
 const AD_MAX = 6;
 function adTarget(day){
   const key = 'oceny_ad2_' + S.user.id + '_' + day; let st = null; try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
-  if(st && S.albums.has(st.id) && S.albums.get(st.id).year === WRAP_YEAR) return {key, st};
+  if(st && S.albums.has(st.id)) return {key, st};
   const id = adPick(day, S.adSalt || ''); if(id == null) return null;
   return {key, st:{id, g:[], done:false, own:!!S.adSalt}};
 }
 // album dnia wyliczany z daty - ten sam dla wszystkich (salt tylko przy testowym losowaniu admina)
 function adPick(day, salt = ''){
-  const C = [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !hiddenAlbum(a.id) && stats(a.id).n >= 3 && (!a.created_at || a.created_at.slice(0, 10) < day)).sort((x, y) => x.id - y.id);
+  const C = [...S.albums.values()].filter(a => !isSingle(a) && !hiddenAlbum(a.id) && stats(a.id).n >= 3 && (!a.created_at || a.created_at.slice(0, 10) < day)).sort((x, y) => x.id - y.id);
   if(!C.length) return null;
   let h = 7; for(const ch of 'albumdnia' + day + salt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return C[h % C.length].id;
@@ -6817,7 +6817,7 @@ async function gameDaily(){
       .then(({ error }) => { if(error){ console.warn('album dnia', error); if(/album_day_plays|relation|schema cache/i.test(error.message || '')) S.adDb = false; } }); };
   save();
   const kn = v => norm(v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/\$/g, 's').replace(/[^\p{L}\p{N}]+/gu, '');
-  const C = [...S.albums.values()].filter(a => a.year === WRAP_YEAR && !isSingle(a) && !hiddenAlbum(a.id)).map(a => ({a, k:kn(a.artist + ' ' + a.title)})); // tylko płyty z roku
+  const C = [...S.albums.values()].filter(a => !isSingle(a) && !hiddenAlbum(a.id)).map(a => ({a, k:kn(a.artist + ' ' + a.title)}));
   const ta = stats(A.id).avg, tg = genresOf(A.genre).map(simp), tc = albumCountries(A);
   const cmp = g => { const ga = stats(g.id).avg, chip = (ok, t) => `<i class="${ok ? 'ady' : 'adn'}">${t}</i>`;
     // bez miesiąca/typu - to już jest w 1. podpowiedzi
@@ -6863,11 +6863,10 @@ async function gameDaily(){
   };
   draw();
 }
-// płyty z roku (bez singli i ukrytych); gdy za mało - wszystkie
+// płyty z całej bazy (bez singli i ukrytych)
 function gameAlbums(min){
   const ok = a => a && !isSingle(a) && !hiddenAlbum(a.id);
-  const y = [...S.albums.values()].filter(a => ok(a) && a.year === WRAP_YEAR);
-  return y.length >= min ? y : [...S.albums.values()].filter(ok);
+  return [...S.albums.values()].filter(ok);
 }
 /* Zgadnij ocenę: suwak 0-100, 10 pkt za trafienie, -1 pkt za każde 2 punkty różnicy */
 function gameGuess(){
@@ -6922,7 +6921,7 @@ function gameWho(){
 async function gameTrack(){
   const box = gameBox('Najlepszy utwór', '#8b5cf6', '#ec4899');
   box.B.innerHTML = '<div class="muted" style="padding:40px 0;text-align:center;color:rgba(255,255,255,.7)">Wczytuję oceny piosenek…</div>';
-  const albums = gameAlbums(6), ids = albums.map(a => a.id), tr = [], tt = [];
+  const albums = gMix(gameAlbums(6).filter(a => stats(a.id).n >= 2)).slice(0, 80), ids = albums.map(a => a.id), tr = [], tt = []; // losowa próbka z całej bazy
   try {
     for(let k = 0; k < ids.length; k += 40){ const chunk = ids.slice(k, k + 40);
       const a1 = await fetchPaged(() => sb.from('track_ratings').select('album_id,position,score,user_id').in('album_id', chunk).not('score', 'is', null).order('album_id').order('position'));
@@ -7218,9 +7217,9 @@ const KR_LBL = {min:'min. ocen', from:'średnia od', to:'do', x:''};
 const krParams = sl => { const T = KR_TPL[sl.t], p = {}; for(const [k, , def] of T.ps) p[k] = sl.p[k] ?? def ?? ''; if(sl.p.ign) p.ign = sl.p.ign; if(sl.p.only) p.only = sl.p.only; return p; };
 /* ---------- Ślepy test okładki: rozmyta okładka płyty z roku, 4 odpowiedzi, odsłanianie kosztuje punkty ---------- */
 function blindGame(){
-  const Y = WRAP_YEAR, R = 10, BL = [38, 22, 12, 5], PTS = [4, 3, 2, 1];
-  const pool = [...S.albums.values()].filter(a => a.year === Y && !isSingle(a) && safeUrl(a.cover_url) && (S.byAlbum.get(a.id) || []).some(r => !isHidden(r)));
-  if(pool.length < 4) return toast('Za mało płyt z okładkami z ' + Y + ' roku', true);
+  const R = 10, BL = [38, 22, 12, 5], PTS = [4, 3, 2, 1];
+  const pool = [...S.albums.values()].filter(a => !isSingle(a) && safeUrl(a.cover_url) && (S.byAlbum.get(a.id) || []).some(r => !isHidden(r)));
+  if(pool.length < 4) return toast('Za mało płyt z okładkami', true);
   const mix = arr => { const x = arr.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
   const order = mix(pool).slice(0, Math.min(R, pool.length));
   const G = {i:0, score:0, lvl:0, done:false, opts:[], log:[]};
@@ -7264,7 +7263,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v358'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v359'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
