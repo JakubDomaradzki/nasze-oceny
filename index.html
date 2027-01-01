@@ -4364,7 +4364,7 @@ function viewPerson(id){
   const recent = (S.byUser.get(id) || []).filter(r => S.albums.has(r.album_id)).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 24);
   const favs = favsOf(id);
   const what = S.f.kind === 'singles' ? 'singli' : 'albumów';
-  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${isKrChamp(id) ? `<span class="krch">${esc(name)}</span>` : esc(name)}</h1>${isKrChamp(id) ? '<span class="krbadge" title="Zwycięzca Krilliona 2026">🌊 Mistrz Krilliona 2026</span>' : ''}${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
+  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${isKrChamp(id) ? `<span class="krch">${esc(name)}</span>` : esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
     <div class="pstats"><a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a><button type="button" class="duelgo sggo" data-songs="${id}" title="Piosenki - Top ${WRAP_YEAR} i ulubione${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Piosenki"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6.2a1 1 0 0 1 .78-.97l9-2A1 1 0 0 1 20 4.2v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.5l11-2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><ellipse cx="6.4" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="17.4" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/></svg></button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
@@ -7300,7 +7300,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v367'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v368'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
