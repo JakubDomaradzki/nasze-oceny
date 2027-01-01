@@ -1678,6 +1678,13 @@ a.ps-row[href]:hover{background:var(--soft)}
 .pclock.big b{font-size:46px;letter-spacing:-.03em}.pclock.big small{font-size:12.5px}
 @media (max-width:560px){.pclock.big span{min-width:70px;padding:10px 8px}.pclock.big b{font-size:32px}}
 .y26clk{margin:10px 0 4px}.y26clk>small{display:block;font-weight:700;font-size:12px;opacity:.85;margin-bottom:6px}.y26clk .pclock{justify-content:flex-start}.y26clk .pclock span{background:color-mix(in srgb,currentColor 9%,transparent);min-width:54px;padding:6px 8px}.y26clk .pclock b{font-size:20px;color:inherit}.y26clk .pclock small{color:inherit;opacity:.75}
+.plsteps{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--soft)}.plsteps .shead{display:flex;justify-content:space-between;align-items:center}
+.plst{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.plst .awpb{margin:0;display:flex;gap:6px}.plst.done span:first-child{color:var(--g);font-weight:700}.plst.next span:first-child{font-weight:800}
+.plpub>.card{margin-bottom:14px}.plst button{padding:5px 12px;font-size:13px;min-height:0}
+.pllock{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 16px}.pllock>span{font-size:30px}.pllock b{font-size:18px}
+.plwin .hero .cover{box-shadow:0 0 0 4px #f5c542,0 14px 40px rgba(245,180,0,.35)}.plwin .k{color:#d99a00;font-weight:800}
+.plpl{width:34px;flex:none;text-align:center;font-weight:900;font-size:15px;color:var(--muted)}.plrow.big .plpl{font-size:19px;color:var(--text)}.plpl.m1{color:#d99a00!important}.plpl.m2{color:#8e97a5!important}.plpl.m3{color:#c0743a!important}.plrow.big .meta b{font-size:16px}
+.plhm{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}.plhmi{display:flex;flex-direction:column;gap:3px;min-width:0;text-decoration:none;color:inherit}.plhmi b{font-size:13px;line-height:1.25;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plhmi small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pollrk{width:26px;text-align:right;font-weight:800;color:var(--muted)}.pollres{text-align:right;margin-left:auto}.pollres b{display:block}.pollres small{font-size:12px;color:var(--muted)}
 .btn-like{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;background:var(--card)}
 .pollpts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 18px;margin-top:14px;font-size:13px;color:var(--muted)}.pollpts>b{grid-column:1/-1;color:var(--text);margin-bottom:2px}.pollpts>i{font-style:normal;font-weight:700;color:var(--text)}
@@ -6066,6 +6073,7 @@ setInterval(() => { document.querySelectorAll('[data-pclock]').forEach(el => { c
 const pollKindOk = (a, k) => !isSingle(a) && (k === 'ep' ? a.type === 'EP' : a.type !== 'EP'); // album tygodnia też można wybrać (ukryte są tylko oceny)
 async function viewPoll(arg){
   if(arg === 'wyniki'){ if(!me().is_admin){ location.hash = '#/plebiscyt'; return; } return viewPollResults(); } // wyniki tylko dla admina
+  if(!pollOpen() && arg !== 'glos') return viewPollPublic(); // po zamknięciu głosowania - ogłaszane wyniki
   const Y = WRAP_YEAR, P = S.poll || (S.poll = {kind:'lp', q:'', b:null, counts:null});
   const loadAll = async () => {
     const [b, c] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('user_id', S.user.id), sb.rpc('poll_counts', {y:Y})]);
@@ -6091,7 +6099,7 @@ async function viewPoll(arg){
     const L = cand().filter(x => !picks.includes(x.a.id) && (!q || simp(x.a.artist + ' ' + x.a.title).includes(q)));
     const cnt = k => P.counts ? (P.counts[k] || 0) : '?';
     const open = pollOpen();
-    app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1></div>${me().is_admin ? '<div style="text-align:center;margin:6px 0 4px"><a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Sprawdź wyniki</a></div>' : ''}
+    app.innerHTML = `${open ? `<a class="link small" href="#/rok">← ${Y}</a>` : '<a class="link small" href="#/plebiscyt">← Wyniki plebiscytu</a>'}<div class="shead"><h1 style="margin:0">Plebiscyt na album roku ${Y}</h1></div>${me().is_admin ? '<div style="text-align:center;margin:6px 0 4px"><a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Sprawdź wyniki</a></div>' : ''}
       <div class="pclkw"><small>${open ? 'Do końca głosowania' : 'Głosowanie zamknięte'}</small>${pollClock(true)}
         <div class="pollcnt"><small>Wysłane głosy</small><div><span>albumy: <b>${cnt('lp')}</b></span><span>EP-ki: <b>${cnt('ep')}</b></span></div></div></div>
       <p class="sub">Ułóż swoją topkę: do ${POLL.lp.max} albumów i osobno do ${POLL.ep.max} EP-ek. Z głosów wszystkich powstanie ranking roku. Nikt nie widzi, jak głosowałeś.</p>
@@ -6113,7 +6121,7 @@ async function viewPoll(arg){
           <div class="pollc">${L.length ? L.map(x => `<div class="pollr">${coverHtml(x.a, 'c40')}<div class="meta"><b>${esc(x.a.title)}</b><span>${esc(x.a.artist)}</span></div>
             ${x.my ? badge(x.my.score, 'sm') : '<small class="muted">nie oceniłeś</small>'}<button type="button" class="sm" data-add="${x.a.id}" ${full ? 'disabled' : ''}>+</button></div>`).join('') : '<div class="empty">Brak płyt.</div>'}</div></section>
       </div>`;
-    bindSeg('pk', v => { P.kind = v; viewPoll(); });
+    bindSeg('pk', v => { P.kind = v; viewPoll(arg); });
     const pd = app.querySelector('.pollptsd'); if(pd) pd.ontoggle = () => { P.ptsOpen = pd.open; }; // pamiętaj rozwinięcie przy przerysowaniu
     // po 31.12 albo po wysłaniu tylko podgląd
     if(!open || B.submitted) app.querySelectorAll('.pollg button').forEach(b => b.disabled = true);
@@ -6137,8 +6145,9 @@ async function viewPoll(arg){
 async function viewPollResults(){
   const Y = WRAP_YEAR;
   app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
-  const r = await sb.from('poll_ballots').select('*').eq('year', Y).eq('submitted', true);
+  const [r, pr] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('submitted', true), sb.from('poll_results').select('*').eq('year', Y)]);
   if(route().page !== 'plebiscyt') return;
+  const PR = {}; for(const x of (pr.data || [])) PR[x.kind] = x; const LS = {};
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const res = k => { const m = new Map(), B = r.data.filter(x => x.kind === k);
     for(const b of B) (b.picks || []).map(Number).forEach((id, i) => { const o = m.get(id) || {id, pts:0, votes:0, first:0, best:99, f:[]};
@@ -6146,14 +6155,148 @@ async function viewPollResults(){
     // remis punktów jak w nagrodach: wyżej płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (liczba głosów dopiero na końcu)
     const byPlaces = (a, b) => { for(let i = 0; i < Math.max(a.f.length, b.f.length); i++){ const d = (b.f[i] || 0) - (a.f[i] || 0); if(d) return d; } return 0; };
     return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || byPlaces(a, b) || b.votes - a.votes)}; };
-  const box = k => { const {n, L} = res(k);
+  const box = k => { const {n, L} = res(k); LS[k] = L;
     return `<section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${POLL[k].name}</h2><span class="muted small">${n} ${pl(n, 'głos', 'głosy', 'głosów')}</span></div>
+      ${pr.error ? '<div class="empty">Ogłaszanie wyników wymaga <b>update44.sql</b>.</div>' : plAdminHtml(k, L, PR[k])}
       ${L.length ? `<div class="list">${L.map((o, i) => { const a = S.albums.get(o.id);
         return `<a class="row" href="#/album/${a.id}"><span class="pollrk">${i + 1}</span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
           <div class="pollres"><b>${num(o.pts)} pkt</b><small>${o.votes} ${pl(o.votes, 'głos', 'głosy', 'głosów')}${o.first ? ` · ${o.first}× 1. miejsce` : ''}</small></div></a>`; }).join('')}</div>` : '<div class="empty">Brak wysłanych głosów.</div>'}</section>`; };
   app.innerHTML = `<a class="link small" href="#/plebiscyt">← Plebiscyt</a><h1>Wyniki plebiscytu ${Y}</h1>
-    <p class="sub">Widzisz tylko Ty. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
+    <p class="sub">Widzisz tylko Ty. Przyciskiem „Ujawnij” odsłaniasz kolejne miejsca - dopiero wtedy zobaczą je wszyscy. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
+  const put = async (k, idx) => { const L = LS[k], st = plSteps(L.length), v = plState(L, st, idx);
+    const q = idx < 0 ? sb.from('poll_results').delete().eq('year', Y).eq('kind', k)
+      : sb.from('poll_results').upsert({year:Y, kind:k, items:v.items, hm:v.hm, top:Math.min(L.length, 50), revealed_at:new Date().toISOString()}, {onConflict:'year,kind'});
+    const { error } = await q; if(error) return toast(errMsg(error), true); viewPollResults(); };
+  app.querySelectorAll('[data-plr]').forEach(b => b.onclick = () => { const k = b.dataset.plr, i = +b.dataset.i, s = plSteps(LS[k].length)[i];
+    if(confirm(`Ujawnić wszystkim: ${POLL[k].name} - ${plStepName(s)}?`)) put(k, i); });
+  app.querySelectorAll('[data-plu]').forEach(b => b.onclick = () => { const k = b.dataset.plu, st = plSteps(LS[k].length), last = st.reduce((m, s, i) => plDone(s, PR[k]) ? i : m, -1);
+    if(confirm(`Cofnąć: ${plStepName(st[last])}? Ludzie przestaną to widzieć.`)) put(k, last - 1); });
+  app.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { const k = b.dataset.plg; plGraphic(k, plSteps(LS[k].length)[+b.dataset.i], LS[k]); });
+}
+/* ---------- Plebiscyt: ogłaszanie wyników (update44.sql) ----------
+   Admin odsłania po kolei: wyróżnienia (51+), dziesiątki (41-50 … 11-20), potem top 10 pojedynczo.
+   W bazie jest tylko to, co już odsłonięte - reszty wyników nikt poza adminem nie może podejrzeć. */
+function plSteps(n){
+  const st = [], top = Math.min(n, 50);
+  if(n > 50) st.push({hm:true, from:51, to:n});
+  for(let hi = top; hi > 10;){ const lo = Math.max(11, Math.floor((hi - 1) / 10) * 10 + 1); st.push({from:lo, to:hi}); hi = lo - 1; }
+  for(let p = Math.min(10, top); p >= 1; p--) st.push({from:p, to:p});
+  return st;
+}
+const plStepName = s => s.hm ? `Honorable mentions (miejsca ${s.from}–${s.to})` : s.from === s.to ? `${s.from}. miejsce` : `Miejsca ${s.from}–${s.to}`;
+const plMin = R => R && (R.items || []).length ? Math.min(...R.items.map(x => x.place)) : Infinity;
+const plDone = (s, R) => s.hm ? !!(R && (R.hm || []).length) : plMin(R) <= s.from;
+const plHmSort = ids => ids.filter(id => S.albums.has(id)).sort((a, b) => { const x = S.albums.get(a), y = S.albums.get(b); return x.artist.localeCompare(y.artist, 'pl') || x.title.localeCompare(y.title, 'pl'); });
+// stan po odsłonięciu kroków 0..k (k = -1 - nic)
+function plState(L, st, k){
+  let items = [], hm = [];
+  for(let i = 0; i <= k; i++){ const s = st[i];
+    if(s.hm) hm = plHmSort(L.slice(50).map(o => o.id));
+    else items = L.slice(s.from - 1, Math.min(L.length, 50)).map((o, j) => ({place:s.from + j, id:o.id, pts:o.pts})); }
+  return {items, hm};
+}
+// okienko z gotową grafiką (pobierz / udostępnij)
+async function gfxModal(cv, name, alt){
+  let b; try { b = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
+  const url = URL.createObjectURL(b);
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal awgm" role="dialog" aria-modal="true"><img src="${url}" alt="${esc(alt)}"><div class="awpb"><a class="btn-like" href="${url}" download="${name}">Pobierz</a>${navigator.canShare ? '<button type="button" class="sm" data-sh>Udostępnij</button>' : ''}<button type="button" class="sm" data-x>Zamknij</button></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); URL.revokeObjectURL(url); };
+  bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('[data-x]').onclick = close;
+  const sh = bg.querySelector('[data-sh]'); if(sh) sh.onclick = async () => { const f = new File([b], name, {type:'image/png'}); if(navigator.canShare({files:[f]})) try { await navigator.share({files:[f], title:alt}); } catch(e){} else toast('Udostępnianie niedostępne - użyj „Pobierz”', true); };
+}
+// grafika 1080×1920 dla jednego kroku: wyróżnienia (siatka), dziesiątka (2 kolumny) albo pojedyncze miejsce (duża okładka)
+async function plGraphic(K, s, L){
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily; await (document.fonts && document.fonts.ready);
+  const one = s.from === s.to && !s.hm, gold = one && s.from === 1;
+  g.fillStyle = '#0c0e11'; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  blob(540, 800, 760, gold ? 'rgba(245,196,0,.30)' : 'rgba(255,122,26,.20)'); blob(120, 200, 560, 'rgba(255,92,138,.24)'); blob(1000, 1700, 640, 'rgba(124,58,237,.26)');
+  const rr = (x, y, w2, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w2, y, x + w2, y + h, r); g.arcTo(x + w2, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w2, y, r); g.closePath(); };
+  const fit = (t, max, f) => { g.font = f; t = String(t || ''); if(g.measureText(t).width <= max) return t; while(t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const load = a => new Promise(res => { const u = a && (a.cover_url || a.cover); if(!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = u; setTimeout(() => res(null), 8000); });
+  const its = (s.hm ? plHmSort(L.slice(50).map(o => o.id)).map(id => ({id})) : L.slice(s.from - 1, s.to).map((o, j) => ({id:o.id, place:s.from + j})))
+    .filter(x => S.albums.has(x.id)).map(x => ({...x, a:S.albums.get(x.id)}));
+  if(!s.hm && !one) its.reverse(); // dziesiątka od najniższego miejsca (50 → 41)
+  const imgs = await Promise.all(its.map(x => load(x.a)));
+  const cov = (i, x, y, sz, r) => { g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = sz > 300 ? 50 : 26; g.shadowOffsetY = sz > 300 ? 18 : 8; g.fillStyle = '#222'; rr(x, y, sz, sz, r); g.fill(); g.restore();
+    g.save(); rr(x, y, sz, sz, r); g.clip(); if(imgs[i]) g.drawImage(imgs[i], x, y, sz, sz); else { const gr = g.createLinearGradient(x, y, x + sz, y + sz); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#22262c'); g.fillStyle = gr; g.fillRect(x, y, sz, sz);
+      g.fillStyle = '#e5e7eb'; g.font = `800 ${sz * .4}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((its[i].a.title || '?')[0].toUpperCase(), x + sz / 2, y + sz / 2); g.textBaseline = 'alphabetic'; } g.restore(); };
+  const badgeC = p => p === 1 ? '#f5c400' : p === 2 ? '#c7ccd4' : p === 3 ? '#d08a4c' : '#ff7a1a';
+  const what = K === 'ep' ? 'EP' : 'ALBUM';
+  // nagłówek
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  let y = 150;
+  g.fillStyle = '#ffb020'; g.font = `800 34px ${FONT}`; g.fillText(`PLEBISCYT GRUPY ${WRAP_YEAR}`, W / 2, y);
+  const T = s.hm ? 'HONORABLE MENTIONS' : gold ? `${what} ROKU ${WRAP_YEAR}` : K === 'ep' ? 'EP-KI ROKU' : 'ALBUMY ROKU';
+  let ts = 80; g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
+  g.fillStyle = '#fff'; g.fillText(T, W / 2, y + 24 + ts); y += 24 + ts;
+  const sub = s.hm ? `miejsca ${s.from}–${s.to} · alfabetycznie` : one ? (gold ? '🏆  1. MIEJSCE' : `${s.from}. MIEJSCE`) : `MIEJSCA ${s.from}–${s.to}`;
+  g.fillStyle = s.hm ? 'rgba(255,255,255,.7)' : badgeC(one ? s.from : 0); g.font = s.hm ? `600 34px ${FONT}` : `800 ${one ? 46 : 40}px ${FONT}`; g.fillText(sub, W / 2, y + (one ? 76 : 66)); y += one ? 130 : 110;
+  const bottom = H - 130;
+  if(one){ const x = its[0]; if(x){ const sz = 700, top = y + Math.max(0, (bottom - y - (sz + 190)) / 2);
+      cov(0, (W - sz) / 2, top, sz, 34); if(s.from <= 3){ g.strokeStyle = badgeC(s.from); g.lineWidth = 7; rr((W - sz) / 2 - 4, top - 4, sz + 8, sz + 8, 37); g.stroke(); }
+      g.fillStyle = '#fff'; g.fillText(fit(x.a.title, W - 140, `800 64px ${FONT}`), W / 2, top + sz + 96);
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(fit(x.a.artist, W - 160, `600 40px ${FONT}`), W / 2, top + sz + 152); } }
+  else if(!s.hm){ // lista: duży numer miejsca, okładka, tytuł i wykonawca obok
+    const n = its.length, rh = Math.min(170, (bottom - y) / Math.max(n, 1)), sz = rh - 26, y0 = y + Math.max(0, (bottom - y - n * rh) / 2);
+    its.forEach((x, i) => { const ty = y0 + i * rh + 13, tx = 260 + sz + 34;
+      g.textAlign = 'center'; g.fillStyle = '#ff7a1a'; g.font = `900 ${Math.round(sz * .48)}px ${FONT}`; g.textBaseline = 'middle'; g.fillText(String(x.place), 170, ty + sz / 2); g.textBaseline = 'alphabetic';
+      cov(i, 260, ty, sz, 14);
+      g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(fit(x.a.title, W - tx - 70, `800 ${Math.round(sz * .27)}px ${FONT}`), tx, ty + sz / 2 - 4);
+      g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText(fit(x.a.artist, W - tx - 70, `600 ${Math.round(sz * .21)}px ${FONT}`), tx, ty + sz / 2 + sz * .27); });
+    g.textAlign = 'center'; }
+  else { // wyróżnienia: siatka okładek dobrana tak, żeby były jak największe
+    const n = its.length, room = bottom - y; let cols = 2, cs = 0, gap = 16, capH = 50;
+    for(let k = 3; k <= 9; k++){ const gp = k >= 6 ? 14 : 20, cp = k >= 7 ? 44 : 56, rw = Math.ceil(n / k), sz = Math.min(Math.floor((W - 120 - gp * (k - 1)) / k), Math.floor(room / rw) - cp - 10);
+      if(sz > cs){ cs = sz; cols = k; gap = gp; capH = cp; } }
+    const rowH = cs + capH + 10, rows = Math.ceil(n / cols); y += Math.max(0, (room - rows * rowH) / 2);
+    its.forEach((x, i) => { const r0 = Math.floor(i / cols), inRow = Math.min(cols, n - r0 * cols), k = i - r0 * cols;
+      const cx = (W - (inRow * cs + (inRow - 1) * gap)) / 2 + k * (cs + gap), cy = y + r0 * rowH;
+      cov(i, cx, cy, cs, 10);
+      const f1 = `800 ${cols >= 7 ? 17 : 20}px ${FONT}`, f2 = `600 ${cols >= 7 ? 15 : 17}px ${FONT}`;
+      g.fillStyle = '#fff'; g.fillText(fit(x.a.title, cs + gap - 6, f1), cx + cs / 2, cy + cs + (cols >= 7 ? 21 : 25));
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fit(x.a.artist, cs + gap - 6, f2), cx + cs / 2, cy + cs + (cols >= 7 ? 39 : 46)); }); }
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 28px ${FONT}`; g.textAlign = 'center'; g.fillText('Nasze oceny', W / 2, H - 70); g.textAlign = 'left';
+  await gfxModal(cv, `plebiscyt-${K}-${s.hm ? 'honorable-mentions' : s.from === s.to ? s.from : s.from + '-' + s.to}-${WRAP_YEAR}.png`, `${K === 'ep' ? 'EP-ki' : 'Albumy'}: ${plStepName(s)}`);
+}
+// publiczne wyniki plebiscytu (po zamknięciu głosowania) - tylko to, co admin już odsłonił
+async function viewPollPublic(){
+  const Y = WRAP_YEAR, P = S.poll || (S.poll = {kind:'lp', q:'', b:null, counts:null});
+  if(!P.res){ app.innerHTML = '<div class="card empty">Wczytuję wyniki…</div>'; }
+  const r = await sb.from('poll_results').select('*').eq('year', Y);
+  if(route().page !== 'plebiscyt' || route().arg) return;
+  const R = {}; for(const x of (r.data || [])) R[x.kind] = x; P.res = R;
+  const has = k => R[k] && ((R[k].items || []).length || (R[k].hm || []).length);
+  if(!P.rk) P.rk = has('lp') ? 'lp' : has('ep') ? 'ep' : 'lp';
+  const K = P.rk, x = R[K] || {}, items = (x.items || []).filter(o => S.albums.has(+o.id)).sort((a, b) => a.place - b.place), hm = plHmSort((x.hm || []).map(Number));
+  const minP = items.length ? items[0].place : null, nm = K === 'ep' ? 'EP' : 'Album';
+  const row = o => { const a = S.albums.get(+o.id); return `<a class="row plrow ${o.place <= 10 ? 'big' : ''}" href="#/album/${a.id}"><span class="plpl ${o.place <= 3 ? 'm' + o.place : ''}">${o.place}</span>${coverHtml(a, o.place <= 10 ? 'c64' : 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div></a>`; };
+  const win = items.find(o => o.place === 1), wa = win && S.albums.get(+win.id);
+  const lock = t => `<section class="card pllock"><span aria-hidden="true">🔒</span><b>${t}</b><small class="muted">Wyniki ogłaszamy po kolei - zaglądaj tu co jakiś czas.</small></section>`;
+  app.innerHTML = `<a class="link small" href="#/rok">← ${Y}</a><h1>Plebiscyt na album roku ${Y}</h1>
+    ${me().is_admin ? '<div style="text-align:center;margin:6px 0 10px"><a class="plbres" href="#/plebiscyt/wyniki"><span aria-hidden="true">🏆</span> Ogłaszaj wyniki</a></div>' : ''}
+    ${segHtml('prk', K, [['lp', 'Albumy'], ['ep', 'EP-ki']])}<div class="plpub">
+    ${r.error ? '<div class="card empty">Wyniki wymagają <b>update44.sql</b> w Supabase.</div>'
+      : !items.length && !hm.length ? lock('Wyniki wkrótce')
+      : `${minP > 1 ? lock(`Miejsca 1–${minP - 1} wkrótce`) : ''}
+        ${wa ? `<section class="card plwin"><div class="hero"><a href="#/album/${wa.id}">${coverHtml(wa, 'cfull')}</a><div><div class="k">🏆 ${nm} roku ${Y}</div><h2>${esc(wa.title)}</h2><div class="artist" style="font-size:17px">${artistLinks(wa.artist)}</div></div></div></section>` : ''}
+        ${items.filter(o => o.place > 1).length ? `<section class="card"><div class="list">${items.filter(o => o.place > 1).map(row).join('')}</div></section>` : ''}
+        ${hm.length ? `<section class="card"><h2>Honorable mentions</h2><p class="muted small" style="margin:-4px 0 12px">Miejsca ${Math.max(51, (x.top || 50) + 1)}–${50 + hm.length}, alfabetycznie.</p>
+          <div class="plhm">${hm.map(id => { const a = S.albums.get(id); return `<a class="plhmi" href="#/album/${a.id}">${coverHtml(a, 'cfull')}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></a>`; }).join('')}</div></section>` : ''}`}</div>
+    <p style="text-align:center;margin-top:18px"><a class="link small" href="#/plebiscyt/glos">Zobacz swój głos</a></p>`;
+  bindSeg('prk', v => { P.rk = v; viewPollPublic(); });
+}
+// panel admina: kolejne kroki ogłaszania + grafiki
+function plAdminHtml(k, L, R){
+  const st = plSteps(L.length); if(!st.length) return '';
+  const last = st.reduce((m, s, i) => plDone(s, R) ? i : m, -1);
+  return `<div class="plsteps"><div class="shead" style="margin:0 0 6px"><b>Ogłaszanie</b>${last >= 0 ? `<button type="button" class="sm" data-plu="${k}">Cofnij ostatnie</button>` : ''}</div>
+    ${st.map((s, i) => { const done = i <= last, next = i === last + 1;
+      return `<div class="plst ${done ? 'done' : ''} ${next ? 'next' : ''}"><span>${done ? '✓ ' : ''}${plStepName(s)}</span><span class="awpb">${next ? `<button type="button" class="sm primary" data-plr="${k}" data-i="${i}">Ujawnij</button>` : ''}<button type="button" class="sm" data-plg="${k}" data-i="${i}">Grafika</button></span></div>`; }).join('')}</div>`;
 }
 /* ---------- Nagrody grupy: zgłaszanie propozycji (na razie tylko admin) ---------- */
 const AW_CATS = [
@@ -7532,7 +7675,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v391'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v393'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
