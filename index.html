@@ -479,7 +479,8 @@ tr.cl:hover td{background:var(--soft)}
 .krfh{position:relative;text-align:center}.krfh small{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffd34d;font-size:12px}.krfh h2{color:#fff;margin:4px 0 6px;font-size:clamp(28px,6vw,42px);font-weight:800}.krfh p{margin:0;color:#c9d6f2}
 .krfpod{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:10px;max-width:520px;margin:22px auto 18px}
 .krfp{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}.krfp b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.krfp>span{font-size:13px;font-weight:700;color:#c9d6f2}
-.krfa{display:flex;justify-content:center;align-self:stretch;flex:none;line-height:0;margin:4px 0}.krfp b{line-height:1.25}.krfp b .krch{font-size:1em}.krfa .av{box-shadow:0 0 0 3px rgba(255,255,255,.35)}.krfp.p1 .krfa .av{box-shadow:0 0 0 4px #f5c542,0 0 24px rgba(245,197,66,.55)}.krfp.p2 .krfa .av{box-shadow:0 0 0 3px #c7ccd4}.krfp.p3 .krfa .av{box-shadow:0 0 0 3px #d08a4c}
+.krwinp{line-height:0;flex:none;filter:drop-shadow(0 3px 8px rgba(124,58,237,.35))}.krwinb{position:absolute;left:calc(50% - 88px);bottom:-10px;line-height:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));transform:rotate(-12deg)}.krwin{display:block}
+.krfa{position:relative;display:flex;justify-content:center;align-self:stretch;flex:none;line-height:0;margin:4px 0}.krfp b{line-height:1.25}.krfp b .krch,.krftr .krch{font-size:1em;background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}.krfa .av{box-shadow:0 0 0 3px rgba(255,255,255,.35)}.krfp.p1 .krfa .av{box-shadow:0 0 0 4px #f5c542,0 0 24px rgba(245,197,66,.55)}.krfp.p2 .krfa .av{box-shadow:0 0 0 3px #c7ccd4}.krfp.p3 .krfa .av{box-shadow:0 0 0 3px #d08a4c}
 .krfs{width:100%;display:grid;place-items:center;border-radius:14px 14px 4px 4px;font-weight:900;font-size:28px;color:#0b1a33}.krfp.p1 .krfs{height:92px;background:linear-gradient(180deg,#ffe07a,#f5b400)}.krfp.p2 .krfs{height:66px;background:linear-gradient(180deg,#eef2f7,#b8c4d4)}.krfp.p3 .krfs{height:48px;background:linear-gradient(180deg,#f0b27a,#c7773a)}
 .krft{position:relative;display:grid;gap:5px}.krftr{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 46px 64px 110px;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px}
 .krftr>span{text-align:right;font-weight:700;color:#c9d6f2}.krftr>span:first-child{text-align:center;font-weight:900;color:#fff}.krftr a{display:flex;align-items:center;gap:8px;min-width:0;color:#fff;text-decoration:none}.krftr a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1870,6 +1871,15 @@ function coverHtml(a, cls = 'c64'){
 const AV_COLORS = ['#e0573a','#2f9e44','#3b7dd8','#9c4fd6','#d6872f','#1f9e98','#d64f8a','#6b7a2f','#5a63d6','#a0522d'];
 function avColor(id){ let h = 0; for(const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
 function pname(id){ const p = S.profiles.get(id); return p ? (p.display_name || p.username || '?') : '(usunięty)'; }
+// okrągła odznaka zwycięzcy Krilliona 2026 (napis dookoła, fala w środku)
+const krWinBadge = (sz = 64, uid = 'kw') => `<svg class="krwin" width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Krillion 2026 - zwycięzca"><defs>
+  <linearGradient id="${uid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+  <linearGradient id="${uid}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#f5b400"/><stop offset="1" stop-color="#fff1b8"/></linearGradient>
+  <path id="${uid}t" d="M50 82.6 a32.6 32.6 0 1 1 0 -65.2 a32.6 32.6 0 1 1 0 65.2"/><path id="${uid}b" d="M10.6 50 a39.4 39.4 0 0 0 78.8 0"/></defs>
+  <circle cx="50" cy="50" r="48" fill="url(#${uid}r)"/><circle cx="50" cy="50" r="44.5" fill="url(#${uid}g)"/><circle cx="50" cy="50" r="27" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+  <g font-size="10" font-weight="800" fill="#fff" font-family="system-ui,sans-serif" letter-spacing="2" text-anchor="middle"><text><textPath href="#${uid}t" startOffset="65.5">KRILLION</textPath></text><text><textPath href="#${uid}t" startOffset="139.3">WINNER</textPath></text><text letter-spacing="2.6"><textPath href="#${uid}b" startOffset="50%">2026</textPath></text></g>
+  <path d="M33 57c4-5 8-5 12 0s8 5 12 0 7-5 10 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 47c3.2-3.8 6.4-3.8 9.6 0s6.4 3.8 9.6 0 5.6-3.4 8 0" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`;
 // Mistrz Krilliona 2026 - nick w kolorach Krilliona (wszędzie), odznaka tylko na profilu
 const KR_CHAMP = 'durvesont';
 const isKrChamp = id => { const p = S.profiles.get(id); return !!p && [p.display_name, p.username].some(n => (n || '').toLowerCase() === KR_CHAMP); };
@@ -4364,7 +4374,7 @@ function viewPerson(id){
   const recent = (S.byUser.get(id) || []).filter(r => S.albums.has(r.album_id)).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 24);
   const favs = favsOf(id);
   const what = S.f.kind === 'singles' ? 'singli' : 'albumów';
-  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${isKrChamp(id) ? `<span class="krch">${esc(name)}</span>` : esc(name)}</h1>${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
+  app.innerHTML = `<div class="phead">${avatar(id, 72)}<div><div class="pname"><h1>${isKrChamp(id) ? `<span class="krch">${esc(name)}</span>` : esc(name)}</h1>${isKrChamp(id) ? `<span class="krwinp" title="Zwycięzca Krilliona 2026">${krWinBadge(44, 'kwprof')}</span>` : ''}${isMe ? `<a class="pen gear" href="#/konto" title="Ustawienia konta" aria-label="Ustawienia konta">${GEAR}</a>` : ''}</div><div class="lfm"><span data-listen="${esc(id)}"></span></div>${lfmLine(p, isMe)}
       ${cp ? `<div class="btns" style="margin-top:8px">Zgodność gustu z Tobą: ${pctBadge(cp)}<span class="muted small">${cp.n} ${pl(cp.n,'wspólny album','wspólne albumy','wspólnych albumów')}</span>${cp.n ? `<a href="#/porownaj/${S.user.id}/${id}"><button>Porównaj oceny</button></a>` : ''}</div>`
         : ''}</div>
     <div class="pstats"><a class="duelgo" href="#/nadrob/${id}" title="Do nadrobienia - nieocenione albumy" aria-label="Do nadrobienia">📋</a><button type="button" class="duelgo sggo" data-songs="${id}" title="Piosenki - Top ${WRAP_YEAR} i ulubione${isMe ? '' : ' - ' + esc(pname(id))}" aria-label="Piosenki"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V6.2a1 1 0 0 1 .78-.97l9-2A1 1 0 0 1 20 4.2v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.5l11-2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><ellipse cx="6.4" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="17.4" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/></svg></button><a href="#/staty/${id}" title="Statystyki i wykresy"><div class="v" style="color:${avg == null ? 'var(--muted)' : colT(Math.round(avg))}">${avgN(avg)}</div><div class="l">Średnia ›</div></a>
@@ -7300,7 +7310,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v369'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v373'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
