@@ -1680,7 +1680,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .y26clk{margin:10px 0 4px}.y26clk>small{display:block;font-weight:700;font-size:12px;opacity:.85;margin-bottom:6px}.y26clk .pclock{justify-content:flex-start}.y26clk .pclock span{background:color-mix(in srgb,currentColor 9%,transparent);min-width:54px;padding:6px 8px}.y26clk .pclock b{font-size:20px;color:inherit}.y26clk .pclock small{color:inherit;opacity:.75}
 .plsteps{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--soft)}.plsteps .shead{display:flex;justify-content:space-between;align-items:center}
 .plst{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.plst .awpb{margin:0;display:flex;gap:6px}.plst.done span:first-child{color:var(--g);font-weight:700}.plst.next span:first-child{font-weight:800}
-.plpub>.card{margin-bottom:14px}.plst button{padding:5px 12px;font-size:13px;min-height:0}
+.plpub>.card{margin-bottom:14px}.plres{display:flex;align-items:center;gap:10px}.plres>span:last-child{display:block}.plmv{display:flex;flex-direction:column;gap:2px;flex:none}.plmv button{padding:0 7px;font-size:10px;line-height:16px;min-height:0}.plcut{padding:8px 12px;font-size:12px;font-weight:800;text-align:center;color:#ff7a1a;border-top:2px dashed #ff7a1a;border-bottom:2px dashed #ff7a1a;background:var(--soft)}.plst button{padding:5px 12px;font-size:13px;min-height:0}
 .pllock{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 16px}.pllock>span{font-size:30px}.pllock b{font-size:18px}
 .plwin .hero .cover{box-shadow:0 0 0 4px #f5c542,0 14px 40px rgba(245,180,0,.35)}.plwin .k{color:#d99a00;font-weight:800}
 .plpl{width:34px;flex:none;text-align:center;font-weight:900;font-size:15px;color:var(--muted)}.plrow.big .plpl{font-size:19px;color:var(--text)}.plpl.m1{color:#d99a00!important}.plpl.m2{color:#8e97a5!important}.plpl.m3{color:#c0743a!important}.plrow.big .meta b{font-size:16px}
@@ -6145,8 +6145,10 @@ async function viewPoll(arg){
 async function viewPollResults(){
   const Y = WRAP_YEAR;
   app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
-  const [r, pr] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('submitted', true), sb.from('poll_results').select('*').eq('year', Y)]);
+  const [r, pr, po] = await Promise.all([sb.from('poll_ballots').select('*').eq('year', Y).eq('submitted', true), sb.from('poll_results').select('*').eq('year', Y), sb.from('poll_order').select('*').eq('year', Y)]);
   if(route().page !== 'plebiscyt') return;
+  // ręczna kolejność płyt z równą liczbą punktów (tylko admin, update45.sql)
+  const ORD = {}; for(const x of (po.data || [])) ORD[x.kind] = (x.ids || []).map(Number);
   const PR = {}; for(const x of (pr.data || [])) PR[x.kind] = x; const LS = {};
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const res = k => { const m = new Map(), B = r.data.filter(x => x.kind === k);
@@ -6154,15 +6156,16 @@ async function viewPollResults(){
       o.pts += POLL[k].pts[i] || 0; o.votes++; if(i === 0) o.first++; o.f[i] = (o.f[i] || 0) + 1; o.best = Math.min(o.best, i + 1); m.set(id, o); });
     // remis punktów jak w nagrodach: wyżej płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (liczba głosów dopiero na końcu)
     const byPlaces = (a, b) => { for(let i = 0; i < Math.max(a.f.length, b.f.length); i++){ const d = (b.f[i] || 0) - (a.f[i] || 0); if(d) return d; } return 0; };
-    return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || byPlaces(a, b) || b.votes - a.votes)}; };
+    const oi = new Map((ORD[k] || []).map((id, i) => [id, i])), byOrd = (a, b) => oi.has(a.id) && oi.has(b.id) ? oi.get(a.id) - oi.get(b.id) : 0;
+    return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || byOrd(a, b) || byPlaces(a, b) || b.votes - a.votes)}; };
   const box = k => { const {n, L} = res(k); LS[k] = L;
     return `<section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${POLL[k].name}</h2><span class="muted small">${n} ${pl(n, 'głos', 'głosy', 'głosów')}</span></div>
       ${pr.error ? '<div class="empty">Ogłaszanie wyników wymaga <b>update44.sql</b>.</div>' : plAdminHtml(k, L, PR[k])}
-      ${L.length ? `<div class="list">${L.map((o, i) => { const a = S.albums.get(o.id);
-        return `<a class="row" href="#/album/${a.id}"><span class="pollrk">${i + 1}</span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
-          <div class="pollres"><b>${num(o.pts)} pkt</b><small>${o.votes} ${pl(o.votes, 'głos', 'głosy', 'głosów')}${o.first ? ` · ${o.first}× 1. miejsce` : ''}</small></div></a>`; }).join('')}</div>` : '<div class="empty">Brak wysłanych głosów.</div>'}</section>`; };
+      ${L.length ? `<div class="list">${L.map((o, i) => { const a = S.albums.get(o.id), up = i > 0 && L[i - 1].pts === o.pts, dn = i < L.length - 1 && L[i + 1].pts === o.pts;
+        return `${i === 50 ? '<div class="plcut">granica top 50 - niżej honorable mentions</div>' : ''}<a class="row" href="#/album/${a.id}"><span class="pollrk">${i + 1}</span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
+          <div class="pollres plres">${up || dn ? `<span class="plmv"><button type="button" class="sm" data-pmv="${k}" data-i="${i}" data-d="-1" ${up ? '' : 'disabled'} aria-label="Wyżej">▲</button><button type="button" class="sm" data-pmv="${k}" data-i="${i}" data-d="1" ${dn ? '' : 'disabled'} aria-label="Niżej">▼</button></span>` : ''}<span><b>${num(o.pts)} pkt</b><small>${o.votes} ${pl(o.votes, 'głos', 'głosy', 'głosów')}${o.first ? ` · ${o.first}× 1. miejsce` : ''}</small></span></div></a>`; }).join('')}</div>` : '<div class="empty">Brak wysłanych głosów.</div>'}</section>`; };
   app.innerHTML = `<a class="link small" href="#/plebiscyt">← Plebiscyt</a><h1>Wyniki plebiscytu ${Y}</h1>
-    <p class="sub">Widzisz tylko Ty. Przyciskiem „Ujawnij” odsłaniasz kolejne miejsca - dopiero wtedy zobaczą je wszyscy. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
+    <p class="sub">Widzisz tylko Ty. Przyciskiem „Ujawnij” odsłaniasz kolejne miejsca - dopiero wtedy zobaczą je wszyscy. Liczą się wysłane głosy; przy remisie możesz sam ustawić kolejność strzałkami ▲▼ (pojawiają się tylko przy płytach z tą samą liczbą punktów); jeśli nie ustawisz, wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
   const put = async (k, idx) => { const L = LS[k], st = plSteps(L.length, k), v = plState(L, st, idx);
     const q = idx < 0 ? sb.from('poll_results').delete().eq('year', Y).eq('kind', k)
@@ -6173,6 +6176,12 @@ async function viewPollResults(){
   app.querySelectorAll('[data-plu]').forEach(b => b.onclick = () => { const k = b.dataset.plu, st = plSteps(LS[k].length, k), last = st.reduce((m, s, i) => plDone(s, PR[k]) ? i : m, -1);
     if(confirm(`Cofnąć: ${plStepName(st[last])}? Ludzie przestaną to widzieć.`)) put(k, last - 1); });
   app.querySelectorAll('[data-plg]').forEach(b => b.onclick = () => { const k = b.dataset.plg; plGraphic(k, plSteps(LS[k].length, k)[+b.dataset.i], LS[k]); });
+  // ▲▼ przy remisach: zamiana z sąsiadem o tej samej liczbie punktów, zapis całej kolejności
+  app.querySelectorAll('[data-pmv]').forEach(b => b.onclick = async e => { e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.pmv, i = +b.dataset.i, j = i + +b.dataset.d, L = LS[k].slice(); if(!L[j] || L[j].pts !== L[i].pts) return;
+    [L[i], L[j]] = [L[j], L[i]]; const y0 = window.scrollY;
+    const { error } = await sb.from('poll_order').upsert({year:Y, kind:k, ids:L.map(o => o.id), updated_at:new Date().toISOString()}, {onConflict:'year,kind'});
+    if(error) return toast(po.error ? 'Ręczna kolejność wymaga update45.sql' : errMsg(error), true); await viewPollResults(); window.scrollTo(0, y0); });
 }
 /* ---------- Plebiscyt: ogłaszanie wyników (update44.sql) ----------
    Admin odsłania po kolei: wyróżnienia (51+), dziesiątki (41-50 … 11-20), potem top 10 pojedynczo.
@@ -7687,7 +7696,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v399'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v400'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -9233,3 +9242,4 @@ init();
 </script>
 </body>
 </html>
+
