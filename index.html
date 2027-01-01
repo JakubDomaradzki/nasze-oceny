@@ -6189,7 +6189,9 @@ async function viewPollResults(){
 function plSteps(n, k){
   const st = [], top = Math.min(n, 50);
   if(n > 50) st.push({hm:true, from:51, to:n});
-  for(let hi = top; hi > 10;){ const lo = Math.max(11, Math.floor((hi - 1) / 10) * 10 + 1); st.push({from:lo, to:hi}); hi = lo - 1; }
+  for(let hi = top; hi > 10;){ const lo = Math.max(11, Math.floor((hi - 1) / 10) * 10 + 1);
+    if(k !== 'ep' && lo === 11 && hi > 15){ st.push({from:16, to:hi}, {from:11, to:15}); break; } // albumy: 16-20 i 11-15 osobno
+    st.push({from:lo, to:hi}); hi = lo - 1; }
   // EP-ki: miejsca 4-10 razem, potem podium pojedynczo; albumy: całe top 10 pojedynczo
   let p = Math.min(10, top); if(k === 'ep' && p >= 4){ st.push({from:4, to:p}); p = 3; }
   for(; p >= 1; p--) st.push({from:p, to:p});
@@ -7696,7 +7698,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v401'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v402'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
