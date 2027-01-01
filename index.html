@@ -6220,7 +6220,6 @@ async function plGraphic(K, s, L){
   const load = a => new Promise(res => { const u = a && (a.cover_url || a.cover); if(!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = u; setTimeout(() => res(null), 8000); });
   const its = (s.hm ? plHmSort(L.slice(50).map(o => o.id)).map(id => ({id})) : L.slice(s.from - 1, s.to).map((o, j) => ({id:o.id, place:s.from + j})))
     .filter(x => S.albums.has(x.id)).map(x => ({...x, a:S.albums.get(x.id)}));
-  if(!s.hm && !one) its.reverse(); // dziesiątka od najniższego miejsca (50 → 41)
   const imgs = await Promise.all(its.map(x => load(x.a)));
   const cov = (i, x, y, sz, r) => { g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = sz > 300 ? 50 : 26; g.shadowOffsetY = sz > 300 ? 18 : 8; g.fillStyle = '#222'; rr(x, y, sz, sz, r); g.fill(); g.restore();
     g.save(); rr(x, y, sz, sz, r); g.clip(); if(imgs[i]) g.drawImage(imgs[i], x, y, sz, sz); else { const gr = g.createLinearGradient(x, y, x + sz, y + sz); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#22262c'); g.fillStyle = gr; g.fillRect(x, y, sz, sz);
@@ -6287,7 +6286,7 @@ async function viewPollPublic(){
         ${items.filter(o => o.place > 1).length ? `<section class="card"><div class="list">${items.filter(o => o.place > 1).map(row).join('')}</div></section>` : ''}
         ${hm.length ? `<section class="card"><h2>Honorable mentions</h2><p class="muted small" style="margin:-4px 0 12px">Miejsca ${Math.max(51, (x.top || 50) + 1)}–${50 + hm.length}, alfabetycznie.</p>
           <div class="plhm">${hm.map(id => { const a = S.albums.get(id); return `<a class="plhmi" href="#/album/${a.id}">${coverHtml(a, 'cfull')}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></a>`; }).join('')}</div></section>` : ''}`}</div>
-    <p style="text-align:center;margin-top:18px"><a class="link small" href="#/plebiscyt/glos">Zobacz swój głos</a></p>`;
+`;
   bindSeg('prk', v => { P.rk = v; viewPollPublic(); });
 }
 // panel admina: kolejne kroki ogłaszania + grafiki
@@ -7675,7 +7674,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v393'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v395'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
