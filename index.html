@@ -6402,10 +6402,12 @@ function awNomCard(c, items, P, V = {}){
 }
 
 // ranking kategorii z głosów: 3-2-1 pkt, remis - więcej 1. miejsc, potem 2.
+// punkty za miejsce w głosie: domyślnie 3-2-1, admin może nadpisać kolumną pts (np. {1} - tylko 1 pkt za 1. miejsce)
+const awVp = (v, i) => Array.isArray(v.pts) && v.pts[i] != null ? +v.pts[i] : 3 - i;
 function awRank(c, V, noms){
   const m = new Map();
   for(const x of noms || []) m.set(x.item, {item:x.item, label:x.label, pts:0, f:[0, 0, 0]});
-  for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
+  for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += awVp(v, i); o.f[i]++; m.set(it, o); });
   return [...m.values()].sort((a, b) => b.pts - a.pts || b.f[0] - a.f[0] || b.f[1] - a.f[1] || String(a.label).localeCompare(String(b.label), 'pl'));
 }
 // pozycja rankingu z okładką i podpisem (album/piosenka/wykonawca/opinia)
@@ -6560,7 +6562,7 @@ async function viewAwardsResults(){
   const Y = WRAP_YEAR;
   app.innerHTML = '<div class="card empty">Liczę głosy…</div>';
   try { await allTrLoad(); } catch(e){}
-  const [r, nq, pq] = await Promise.all([fetchPaged(() => sb.from('award_votes').select('cat,p1,p2,p3,user_id').eq('year', Y).order('cat').order('user_id')), sb.from('award_noms').select('cat,items').eq('year', Y), sb.from('award_results').select('cat,published_at').eq('year', Y)]);
+  const [r, nq, pq] = await Promise.all([fetchPaged(() => sb.from('award_votes').select('*').eq('year', Y).order('cat').order('user_id')), sb.from('award_noms').select('cat,items').eq('year', Y), sb.from('award_results').select('cat,published_at').eq('year', Y)]);
   const PUB = new Set((pq.data || []).map(x => x.cat)), RK = new Map();
   if(route().page !== 'nagrody') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}<br><small class="muted">Uruchom update38.sql w Supabase.</small></div>`; return; }
@@ -6570,7 +6572,7 @@ async function viewAwardsResults(){
     <p class="sub">Widzisz tylko Ty. Kategorie publikujesz po kolei przyciskiem „Opublikuj wyniki” - wtedy zobaczą je wszyscy. ${people} ${pl(people, 'osoba zagłosowała', 'osoby zagłosowały', 'osób zagłosowało')}. Punkty: 1. miejsce 3 pkt, 2. miejsce 2 pkt, 3. miejsce 1 pkt; przy remisie wyżej ta z większą liczbą 1. miejsc, potem 2.</p>
     <div class="awg">${AW_CATS.filter(c => NOMS.has(c.k)).map(c => { const P = awPool(c), V = r.data.filter(x => x.cat === c.k), m = new Map();
       for(const x of NOMS.get(c.k)) m.set(x.item, {item:x.item, label:x.label, pts:0, f:[0, 0, 0]});
-      for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
+      for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += awVp(v, i); o.f[i]++; m.set(it, o); });
       const L = awRank(c, V, NOMS.get(c.k)); RK.set(c.k, L); const pub = PUB.has(c.k);
       return `<section class="card awc ${pub ? 'awpubd' : ''}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small>${V.length} ${pl(V.length, 'głos', 'głosy', 'głosów')}${pub ? ' · <b style="color:var(--g)">opublikowane ✓</b>' : ''}</small></div></div>
         <div class="awpb awpubb"><button type="button" class="sm ${pub ? '' : 'primary'}" data-pub="${c.k}">${pub ? 'Cofnij publikację' : 'Opublikuj wyniki'}</button><button type="button" class="sm" data-tz="${c.k}">Zapowiedź</button><button type="button" class="sm" data-rg="${c.k}">Grafika</button></div>
@@ -7492,7 +7494,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v386'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v387'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
