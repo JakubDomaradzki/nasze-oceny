@@ -6489,6 +6489,73 @@ async function awWinGraphic(c, ranking){
   bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('[data-x]').onclick = close;
   const sh = bg.querySelector('[data-sh]'); if(sh) sh.onclick = async () => { const f = new File([b], name, {type:'image/png'}); if(navigator.canShare({files:[f]})) try { await navigator.share({files:[f], title:c.n}); } catch(e){} else toast('Udostępnianie niedostępne - użyj „Pobierz”', true); };
 }
+// zapowiedź kategorii (1080×1920): punkty na kolejnych miejscach bez nazw + wszyscy nominowani (alfabetycznie, żeby nie zdradzić kolejności)
+async function awTeaserGraphic(c, ranking){
+  const P = awPool(c), cm = c.kind === 'comment';
+  const N = ranking.map(o => awResIt(c, o, P)).sort((a, b) => String(a.label).localeCompare(String(b.label), 'pl'));
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily; await (document.fonts && document.fonts.ready);
+  g.fillStyle = '#0c0e11'; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  blob(540, 620, 700, 'rgba(245,196,0,.20)'); blob(120, 200, 560, 'rgba(63,163,77,.30)'); blob(1000, 1700, 640, 'rgba(124,58,237,.28)');
+  const rr = (x, y, w2, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w2, y, x + w2, y + h, r); g.arcTo(x + w2, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w2, y, r); g.closePath(); };
+  const fit = (t, max, f) => { g.font = f; t = String(t || ''); if(g.measureText(t).width <= max) return t; while(t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const load = a => new Promise(res => { const u = a && (a.cover_url || a.cover); if(!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = u; setTimeout(() => res(null), 8000); });
+  const imgs = cm ? [] : await Promise.all(N.map(x => load(x.a)));
+  // siatka nominowanych
+  const n = N.length;
+  // kafelki z punktami (przy wielu miejscach - po 4 w rzędzie i niższe)
+  const pc = Math.min(ranking.length, ranking.length > 6 ? 5 : 3) || 1, tw = Math.min(290, Math.floor((W - 160 - 24 * (pc - 1)) / pc)), th = ranking.length > 6 ? 104 : 150, prow = Math.ceil(ranking.length / pc);
+  const titleH = 290;
+  // okładki zmniejszają się, żeby wszystko zmieściło się na grafice
+  const room = H - 150 - 110 - titleH - (60 + prow * (th + 22)) - 70;
+  // liczba kolumn dobrana tak, żeby okładki były jak największe
+  let cols = 1, cs = 0, gap = 40, rows = n, capH = 0;
+  if(!cm) for(let k = 2; k <= 7; k++){ const gp = k >= 4 ? 26 : 40, cp = k >= 5 ? 58 : 76, rw = Math.ceil(n / k);
+    const sz = Math.min(k === 2 ? 300 : 999, Math.floor((W - 160 - gp * (k - 1)) / k), Math.floor(room / rw) - cp - 24);
+    if(sz > cs){ cs = sz; cols = k; gap = gp; rows = rw; capH = cp; } }
+  const rowH = cm ? 0 : cs + capH + 24;
+  const ptsH = 60 + prow * (th + 22), nomH = 70 + (cm ? n * 64 : rows * rowH);
+  let y = Math.max(110, (H - 120 - (titleH + ptsH + nomH + 40)) / 2);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f5c400'; g.font = `800 34px ${FONT}`; g.fillText(`NAGRODY GRUPY ${WRAP_YEAR}`, W / 2, y + 34);
+  let ts = 76; const T = c.n.toUpperCase(); g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
+  g.fillStyle = '#fff'; g.fillText(T, W / 2, y + 54 + ts);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `600 34px ${FONT}`; g.fillText('Wyniki już wkrótce', W / 2, y + 54 + ts + 66);
+  y += titleH;
+  // punkty na miejscach
+  g.fillStyle = '#f5c400'; g.font = `800 28px ${FONT}`; g.fillText('PUNKTY NA MIEJSCACH', W / 2, y); y += 36;
+  const tint = ['#f5c400', '#c7ccd4', '#d08a4c'];
+  ranking.forEach((o, i) => { const r0 = Math.floor(i / pc), inRow = Math.min(pc, ranking.length - r0 * pc), k = i - r0 * pc;
+    const x = (W - (inRow * tw + (inRow - 1) * 24)) / 2 + k * (tw + 24), ty = y + r0 * (th + 22), col = tint[i] || 'rgba(255,255,255,.35)';
+    g.fillStyle = i < 3 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,.05)'; rr(x, ty, tw, th, 24); g.fill();
+    g.strokeStyle = col; g.lineWidth = i < 3 ? 4 : 2; rr(x, ty, tw, th, 24); g.stroke();
+    g.fillStyle = i < 3 ? col : 'rgba(255,255,255,.7)'; g.font = `700 ${th < 120 ? 24 : 28}px ${FONT}`; g.fillText(`${i + 1}. miejsce`, x + tw / 2, ty + (th < 120 ? 38 : th < 150 ? 44 : 50));
+    g.fillStyle = '#fff'; g.font = `800 ${th < 120 ? 38 : th < 150 ? (i < 3 ? 48 : 42) : (i < 3 ? 58 : 50)}px ${FONT}`; g.fillText(`${o.pts} pkt`, x + tw / 2, ty + th - (th < 120 ? 24 : 32)); });
+  y += prow * (th + 22) + 60;
+  // nominowani
+  g.fillStyle = '#f5c400'; g.font = `800 28px ${FONT}`; g.fillText('NOMINOWANI', W / 2, y); y += 40;
+  if(cm){ N.forEach(x => { g.fillStyle = '#fff'; g.font = `700 32px ${FONT}`; g.fillText(fit('„' + String(x.label).replace(/^„|”$/g, '') + '”', W - 160, g.font), W / 2, y + 34); y += 64; }); }
+  else N.forEach((x, i) => { const r0 = Math.floor(i / cols), inRow = Math.min(cols, n - r0 * cols), k = i - r0 * cols;
+    const cx = (W - (inRow * cs + (inRow - 1) * gap)) / 2 + k * (cs + gap), cy = y + r0 * rowH;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 30; g.shadowOffsetY = 10; g.fillStyle = '#222'; rr(cx, cy, cs, cs, 16); g.fill(); g.restore();
+    g.save(); rr(cx, cy, cs, cs, 16); g.clip();
+    if(imgs[i]) g.drawImage(imgs[i], cx, cy, cs, cs); else { const gr = g.createLinearGradient(cx, cy, cx + cs, cy + cs); gr.addColorStop(0, '#3a3f47'); gr.addColorStop(1, '#22262c'); g.fillStyle = gr; g.fillRect(cx, cy, cs, cs);
+      g.fillStyle = '#e5e7eb'; g.font = `800 ${cs * .4}px ${FONT}`; g.textBaseline = 'middle'; g.fillText((x.label || '?').replace(/^„/, '')[0].toUpperCase(), cx + cs / 2, cy + cs / 2); g.textBaseline = 'alphabetic'; }
+    g.restore();
+    const f1 = `800 ${cols >= 5 ? 21 : 27}px ${FONT}`, f2 = `600 ${cols >= 5 ? 18 : 22}px ${FONT}`;
+    g.fillStyle = '#fff'; g.fillText(fit(x.label, cs + gap - 10, f1), cx + cs / 2, cy + cs + (cols >= 5 ? 30 : 38));
+    if(x.sub){ g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fit(x.sub, cs + gap - 10, f2), cx + cs / 2, cy + cs + (cols >= 5 ? 54 : 68)); } });
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 28px ${FONT}`; g.fillText('Nasze oceny', W / 2, H - 70); g.textAlign = 'left';
+  let b; try { b = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
+  const url = URL.createObjectURL(b), name = `zapowiedz-${c.k}-${WRAP_YEAR}.png`;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal awgm" role="dialog" aria-modal="true"><img src="${url}" alt="Zapowiedź: ${esc(c.n)}"><div class="awpb"><a class="btn-like" href="${url}" download="${name}">Pobierz</a>${navigator.canShare ? '<button type="button" class="sm" data-sh>Udostępnij</button>' : ''}<button type="button" class="sm" data-x>Zamknij</button></div></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); URL.revokeObjectURL(url); };
+  bg.onclick = e => { if(e.target === bg) close(); }; bg.querySelector('[data-x]').onclick = close;
+  const sh = bg.querySelector('[data-sh]'); if(sh) sh.onclick = async () => { const f = new File([b], name, {type:'image/png'}); if(navigator.canShare({files:[f]})) try { await navigator.share({files:[f], title:c.n}); } catch(e){} else toast('Udostępnianie niedostępne - użyj „Pobierz”', true); };
+}
 // wyniki głosowania w nagrodach (tylko admin): 3-2-1 pkt, remis - więcej 1. miejsc, potem 2.
 async function viewAwardsResults(){
   const Y = WRAP_YEAR;
@@ -6507,9 +6574,10 @@ async function viewAwardsResults(){
       for(const v of V) [v.p1, v.p2, v.p3].forEach((it, i) => { if(!it) return; const o = m.get(it) || {item:it, label:it, pts:0, f:[0, 0, 0]}; o.pts += 3 - i; o.f[i]++; m.set(it, o); });
       const L = awRank(c, V, NOMS.get(c.k)); RK.set(c.k, L); const pub = PUB.has(c.k);
       return `<section class="card awc ${pub ? 'awpubd' : ''}"><div class="awh"><span class="awi" aria-hidden="true">${c.ic}</span><div><h2>${c.n}</h2><small>${V.length} ${pl(V.length, 'głos', 'głosy', 'głosów')}${pub ? ' · <b style="color:var(--g)">opublikowane ✓</b>' : ''}</small></div></div>
-        <div class="awpb awpubb"><button type="button" class="sm ${pub ? '' : 'primary'}" data-pub="${c.k}">${pub ? 'Cofnij publikację' : 'Opublikuj wyniki'}</button><button type="button" class="sm" data-rg="${c.k}">Grafika</button></div>
+        <div class="awpb awpubb"><button type="button" class="sm ${pub ? '' : 'primary'}" data-pub="${c.k}">${pub ? 'Cofnij publikację' : 'Opublikuj wyniki'}</button><button type="button" class="sm" data-tz="${c.k}">Zapowiedź</button><button type="button" class="sm" data-rg="${c.k}">Grafika</button></div>
         <div class="awrk">${L.map((o, i) => `<div class="${i === 0 && o.pts ? 'top' : ''}"><span class="rk">${i + 1}</span>${awChip(c, awItem(c, o.item, o.label, P))}<small class="muted awf" title="1. / 2. / 3. miejsca">${o.f.join(' / ')}</small><b class="cnt">${o.pts}</b></div>`).join('')}</div>
       </section>`; }).join('') || '<div class="card empty">Brak ogłoszonych kategorii.</div>'}</div>`;
+  app.querySelectorAll('[data-tz]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.tz); awTeaserGraphic(c, RK.get(c.k) || []); });
   app.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { const c = AW_CATS.find(x => x.k === b.dataset.rg); awWinGraphic(c, RK.get(c.k) || []); });
   app.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => { const k = b.dataset.pub, c = AW_CATS.find(x => x.k === k), pub = PUB.has(k);
     if(!confirm(pub ? `Cofnąć publikację wyników „${c.n}”? Zniknie u wszystkich.` : `Opublikować wyniki „${c.n}”? Od razu zobaczą je wszyscy.`)) return;
@@ -7425,7 +7493,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v384'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v385'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
