@@ -977,7 +977,7 @@ main.feedw{max-width:780px}
 .feedh .fi{border-bottom:1px solid var(--line)}
 .only-m{display:none!important}
 @media (max-width:900px){.only-m{display:block!important}.only-d{display:none!important}}
-[data-listen-home]:empty.only-m,[data-listen-home]:empty.only-d{display:none!important}
+[data-listen-home]:empty,[data-prem-today]:empty{display:none!important}
 .side .feedh{grid-template-columns:1fr}
 .side .feedh .fi:last-child{border-bottom:none}
 @media (max-width:620px){.feedh .fi:last-child{border-bottom:none}}
@@ -1263,6 +1263,7 @@ main.feedw{max-width:780px}
 .pstats>a:hover .l{color:var(--text)}
 @media (max-width:640px){.pstats{margin-left:0;width:100%;justify-content:flex-start;text-align:left;gap:26px}.pstats .v{font-size:38px}}
 .hmain>*,.side>*,.prow>*,.home>*{min-width:0}
+.prem .rtile{position:relative}.prem .prm{position:absolute;top:8px;right:8px}.prem .prml{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff}
 .hx{max-width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:14px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .hx .tile{scroll-snap-align:start}
 @media (max-width:640px){.hx{grid-auto-columns:116px}}
@@ -7263,7 +7264,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '31.12 · v357'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v358'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -7707,9 +7708,11 @@ function viewHome(){
           return rTile(a, r); }).join('')}</div>`
           : '<div class="empty">Nie oceniłeś jeszcze żadnego albumu.</div>'}
       </section>
+      <div data-prem-today>${premTodayHtml()}</div>
 
       ${recG.length ? `<section class="card"><div class="shead"><h2>💌 Polecone dla Ciebie (${recG.length})</h2>${recG.length > 3 ? '<a class="link small" href="#/aktywnosc">Wszystkie →</a>' : ''}</div>${recListHtml(recG.slice(0, 3))}</section>` : ''}
 
+      <div data-listen-home></div>
       <section class="card">
         <div class="shead"><h2>Do posłuchania (${listen.length})</h2><div class="btns" style="gap:8px;flex-wrap:nowrap"><a href="#/plan" class="calb" title="Plan słuchania" aria-label="Plan słuchania">${CAL}</a>${listen.length ? '<a href="#/odkrywaj" data-rlist><button>Wylosuj z listy</button></a>' : ''}</div></div>
         ${planTodayHtml(true)}
@@ -7717,7 +7720,6 @@ function viewHome(){
         ${listenRowHtml(uid, true)}
       </section>
 
-      <div class="only-m" data-listen-home></div>
       ${actCard('only-m', 6)}
 
       <section class="card">
@@ -7745,7 +7747,6 @@ function viewHome(){
 
     <aside class="side">
       ${planTodayHtml()}
-      <div class="only-d" data-listen-home></div>
       ${actCard('only-d', 8)}
       ${upcomingHtml()}
       ${aotwHtml()}
@@ -8422,6 +8423,28 @@ function viewCalendar(tabs, mode = 'cal'){
 }
 const daysTo = ts => { const d0 = new Date(); d0.setHours(0, 0, 0, 0); return Math.max(0, Math.round((new Date(ts).setHours(0, 0, 0, 0) - d0) / 864e5)); };
 // karta na stronie głównej: najbliższe premiery z ostatniego sprawdzenia nowości (nic nie pobiera sama)
+/* ----- premiery dzisiaj (strona główna): albumy z bazy z dzisiejszą datą + wpisy z kalendarza premier ----- */
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function premTodayList(){
+  const t = todayStr(), out = [], seen = new Set(), k = (ar, ti) => keyOf(ar, ti);
+  for(const a of S.albums.values()){ if(isSingle(a) || relDate(a) !== t) continue; seen.add(k(a.artist, a.title)); out.push({a, artist:a.artist, title:a.title}); }
+  const C = S.premToday && S.premToday.day === t ? S.premToday.list : [];
+  for(const x of C){ if(x.type === 'Singiel' || seen.has(k(x.artist, x.title))) continue; seen.add(k(x.artist, x.title)); const a = findAlbum(x.artist, x.title);
+    out.push({a:a || null, artist:x.artist, title:x.title, cover:x.cover || ''}); }
+  return out;
+}
+function premTodayHtml(){
+  const t = todayStr();
+  if(!S.premToday || S.premToday.day !== t){ S.premToday = {day:t, list:[]};
+    sb.from('release_calendar').select('artist,title,rel_date,cover,type').eq('rel_date', t).then(({data}) => { S.premToday = {day:t, list:data || []};
+      document.querySelectorAll('[data-prem-today]').forEach(el => el.innerHTML = premTodayHtml()); }, () => {}); }
+  const L = premTodayList(); if(!L.length) return '';
+  return `<section class="card prem"><div class="shead"><h2><span aria-hidden="true">🎉</span> Premiery dziś</h2><a class="link small" href="#/albumy">Kalendarz →</a></div>
+    <div class="hx">${L.map(x => { const a = x.a, r = a && myRating(a.id), href = a ? '#/album/' + a.id : '#/albumy';
+      return `<a class="tile rtile" href="${href}"><span class="rcv">${a ? coverHtml(a, 'cfull') : coverHtml({title:x.title, cover_url:x.cover}, 'cfull')}</span>
+        ${r ? `<span class="prm">${badge(r.score, 'sm')}</span>` : a && inListen(a.id) ? '<span class="prm prml">na liście</span>' : ''}
+        <div><div class="t">${esc(x.title)}</div><div class="a">${esc(x.artist)}</div></div></a>`; }).join('')}</div></section>`;
+}
 function upcomingHtml(){
   if(!S.user) return '';
   let c = null; for(const sc of ['me','all']){ try { const x = JSON.parse(localStorage.getItem('oceny_news_' + S.user.id + '_' + sc) || 'null'); if(x && (!c || x.at > c.at)) c = x; } catch(e){} }
