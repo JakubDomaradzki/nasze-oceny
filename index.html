@@ -7263,7 +7263,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v359'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v360'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -8438,7 +8438,7 @@ function premTodayHtml(){
     sb.from('release_calendar').select('artist,title,rel_date,cover,type').eq('rel_date', t).then(({data}) => { S.premToday = {day:t, list:data || []};
       document.querySelectorAll('[data-prem-today]').forEach(el => el.innerHTML = premTodayHtml()); }, () => {}); }
   const L = premTodayList(); if(!L.length) return '';
-  return `<section class="card prem"><div class="shead"><h2><span aria-hidden="true">🎉</span> Premiery dziś</h2><a class="link small" href="#/albumy">Kalendarz →</a></div>
+  return `<section class="card prem"><div class="shead"><h2>Premiery dziś</h2><a class="link small" href="#/albumy">Kalendarz →</a></div>
     <div class="hx">${L.map(x => { const a = x.a, r = a && myRating(a.id), href = a ? '#/album/' + a.id : '#/albumy';
       return `<a class="tile rtile" href="${href}"><span class="rcv">${a ? coverHtml(a, 'cfull') : coverHtml({title:x.title, cover_url:x.cover}, 'cfull')}</span>
         ${r ? `<span class="prm">${badge(r.score, 'sm')}</span>` : a && inListen(a.id) ? '<span class="prm prml">na liście</span>' : ''}
