@@ -474,6 +474,19 @@ tr.cl:hover td{background:var(--soft)}
 .y26{--tb:#f6f6f9;--tt:#121317;--ts:rgba(18,19,23,.68);--a1:56%;--a2:48%;--pill:rgba(255,255,255,.62);--pillb:rgba(18,19,23,.08);--tsh:0 10px 28px -14px rgba(40,30,80,.28)}
 :root[data-theme=dark] .y26{--tb:#0d0e12;--tt:#fff;--ts:rgba(255,255,255,.74);--a1:58%;--a2:50%;--pill:rgba(255,255,255,.13);--pillb:rgba(255,255,255,.16);--tsh:0 10px 30px -12px rgba(0,0,0,.6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .y26{--tb:#0d0e12;--tt:#fff;--ts:rgba(255,255,255,.74);--a1:58%;--a2:50%;--pill:rgba(255,255,255,.13);--pillb:rgba(255,255,255,.16);--tsh:0 10px 30px -12px rgba(0,0,0,.6)}}
+.krfin{position:relative;overflow:hidden;margin-top:14px;padding:26px 22px 22px;border-radius:24px;color:#fff;background:radial-gradient(120% 80% at 0% 0%,#22d3ee55,transparent 60%),radial-gradient(100% 80% at 100% 100%,#6366f166,transparent 60%),linear-gradient(160deg,#0b1a33,#11143a)}
+.krfin::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#ffd34d 1.2px,transparent 1.6px),radial-gradient(#22d3ee 1.2px,transparent 1.6px),radial-gradient(#f472b6 1.2px,transparent 1.6px);background-size:90px 70px,130px 110px,170px 90px;background-position:10px 8px,40px 30px,70px 50px;opacity:.45}
+.krfh{position:relative;text-align:center}.krfh small{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffd34d;font-size:12px}.krfh h2{color:#fff;margin:4px 0 6px;font-size:clamp(28px,6vw,42px);font-weight:800}.krfh p{margin:0;color:#c9d6f2}
+.krfpod{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:10px;max-width:520px;margin:22px auto 18px}
+.krfp{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}.krfp b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.krfp span{font-size:13px;font-weight:700;color:#c9d6f2}
+.krfa{display:inline-flex;flex:none;width:fit-content;max-width:fit-content;align-self:center;line-height:0;border-radius:50%;padding:3px;background:linear-gradient(135deg,#fff5,#fff1)}.krfp.p1 .krfa{background:linear-gradient(135deg,#ffe07a,#f5b400)}.krfp.p2 .krfa{background:linear-gradient(135deg,#eef2f7,#9aa6b8)}.krfp.p3 .krfa{background:linear-gradient(135deg,#f0b27a,#b8692e)}
+.krfs{width:100%;display:grid;place-items:center;border-radius:14px 14px 4px 4px;font-weight:900;font-size:28px;color:#0b1a33}.krfp.p1 .krfs{height:92px;background:linear-gradient(180deg,#ffe07a,#f5b400)}.krfp.p2 .krfs{height:66px;background:linear-gradient(180deg,#eef2f7,#b8c4d4)}.krfp.p3 .krfs{height:48px;background:linear-gradient(180deg,#f0b27a,#c7773a)}
+.krft{position:relative;display:grid;gap:5px}.krftr{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 46px 64px 110px;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px}
+.krftr>span{text-align:right;font-weight:700;color:#c9d6f2}.krftr>span:first-child{text-align:center;font-weight:900;color:#fff}.krftr a{display:flex;align-items:center;gap:8px;min-width:0;color:#fff;text-decoration:none}.krftr a b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krftr>span:last-child{text-align:center}.krfrec{display:inline-block;min-width:46px;padding:3px 10px;border-radius:999px;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,rgba(34,211,238,.35),rgba(99,102,241,.45));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.krftr .krfpt{color:#ffd34d;font-size:16px;font-weight:900}.krfth>span:nth-child(2){text-align:left}.krfth{background:none;padding-top:0;padding-bottom:2px}.krfth span{font-size:11px;font-weight:700;color:#8ea3c9!important;text-transform:uppercase;letter-spacing:.04em}
+.krftr.m1>span:first-child{color:#f5c542}.krftr.m2>span:first-child{color:#d6dbe2}.krftr.m3>span:first-child{color:#e0a072}.krftr.krme{background:rgba(255,211,77,.18);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45)}
+@media (max-width:560px){.krftr{grid-template-columns:28px minmax(0,1fr) 56px 38px;font-size:13px}.krftr>span:nth-child(5),.krftr>span:nth-child(6){display:none}}
 .y26g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .y26t{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:178px;padding:22px 24px;border-radius:20px;color:var(--tt);cursor:default;box-shadow:var(--tsh);
   background:radial-gradient(95% 150% at 0% 0%,color-mix(in srgb,var(--c1) var(--a1),transparent),transparent 60%),radial-gradient(80% 140% at 100% 110%,color-mix(in srgb,var(--c2) var(--a2),transparent),transparent 62%),radial-gradient(45% 80% at 70% -20%,color-mix(in srgb,var(--c3,var(--c1)) 22%,transparent),transparent 70%),var(--tb)}
@@ -6454,13 +6467,13 @@ function viewGames(){
     ['↕️', 'Wyżej czy niżej', 'Średnia grupy następnej płyty - wyższa czy niższa? Gra do pierwszej pomyłki.', 'hl', '#06b6d4', '#f97316'],
     ['🕵️', 'Czyj to gust?', 'Trzy oceny płyt jednej osoby, bez podpisu - zgadnij, czyje to.', 'taste', '#10b981', '#6366f1'],
     ['⚔️', 'Pojedynek albumów', 'Dwie okładki, wybierasz lepszą - z wyborów powstaje Twój ranking.', '#/gra', '#64748b', '#f43f5e'],
-    ['🌊', 'Nasz Krillion', 'Codziennie 5 pytań. Im rzadsza odpowiedź, tym więcej punktów.', '#/krillion', '#22d3ee', '#6366f1', 'big']].filter(g => !g[7] || me().is_admin);
+    ['🌊', 'Nasz Krillion', '', '#/krillion', '#22d3ee', '#6366f1', 'big', 0, '🏆 Końcowa tabela 2026']].filter(g => !g[7] || me().is_admin);
   if(route().page === 'gry'){ location.replace('#/rozrywka'); return; }
   // Typer skoków - na razie tylko admin
   const tcsTile = true ? `<div class="y26t big go tcstile" role="link" tabindex="0" data-go="#/skoki"><span class="y26i" aria-hidden="true">🎿</span><b>Typer TCS</b><p>Turniej Czterech Skoczni 2026/27 - typuj podium, najlepszego Polaka, top 10 i pojedynki KO.</p><span class="y26p">▶ Typuj</span></div>` : '';
   app.innerHTML = `<div class="y26"><section class="y26h" style="margin-top:6px"><div class="y26n" style="font-size:clamp(52px,11vw,92px)">Rozrywka</div><div class="y26s">Gry i typery</div></section>
-    <div class="y26g">${tcsTile}${G.map(([ic, t, d, k, c1, c2, big, test]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
-      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b><p>${d}</p><span class="y26p">${k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj'}</span></div>`).join('')}</div></div>`;
+    <div class="y26g">${tcsTile}${G.map(([ic, t, d, k, c1, c2, big, test, lab]) => `<div class="y26t ${big ? 'big' : ''} ${k !== 'soon' ? 'go' : ''}" style="--c1:${c1};--c2:${c2}" ${k !== 'soon' ? `role="button" tabindex="0" data-game="${k}"` : 'aria-disabled="true"'}>
+      <span class="y26i" aria-hidden="true">${ic}</span><b>${t}</b>${d ? `<p>${d}</p>` : ''}<span class="y26p">${lab || (k === 'soon' ? '🔒 Wkrótce' : test ? '🧪 Test · tylko Ty' : '▶ Zagraj')}</span></div>`).join('')}</div></div>`;
   const run = k => k.startsWith('#') ? (location.hash = k) : ({guess:gameGuess, who:gameWho, track:gameTrack, blind:blindGame, hl:gameHL, taste:gameTaste, daily:gameDaily})[k]();
   app.querySelectorAll('[data-game]').forEach(t => { t.onclick = () => run(t.dataset.game); t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); run(t.dataset.game); } }; });
   app.querySelectorAll('[data-go]').forEach(t => { t.onclick = () => location.hash = t.dataset.go; t.onkeydown = e => { if(e.key === 'Enter'){ location.hash = t.dataset.go; } }; });
@@ -7040,6 +7053,23 @@ async function viewKrillion(){
   for(const x of K.plays) if(inRank(x.user_id)){ tot.set(x.user_id, (tot.get(x.user_id) || 0) + (x.score || 0)); if((x.answers || []).length) games.set(x.user_id, (games.get(x.user_id) || 0) + 1); }
   const totL = [...tot].map(([u, sc]) => [u, sc, games.get(u) || 0]).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
   let main;
+  // sezon 2026 zakończony - uroczysta końcowa tabela (tylko gry do 31 grudnia)
+  const KR_END = '2026-12-31';
+  if(!D && today > KR_END){
+    const ft = new Map(), fg = new Map(), fb = new Map();
+    for(const x of K.plays) if(inRank(x.user_id) && x.day <= KR_END && (x.answers || []).length){ const sc = x.score || 0;
+      ft.set(x.user_id, (ft.get(x.user_id) || 0) + sc); fg.set(x.user_id, (fg.get(x.user_id) || 0) + 1); fb.set(x.user_id, Math.max(fb.get(x.user_id) || 0, sc)); }
+    const L = [...ft].map(([u, sc]) => ({u, sc, g:fg.get(u), b:fb.get(u)})).sort((a, b) => b.sc - a.sc || a.g - b.g);
+    const rk = x => 1 + L.filter(y => y.sc > x.sc).length, days = new Set(K.plays.filter(x => x.day <= KR_END).map(x => x.day)).size;
+    const podium = [1, 0, 2].map(i => L[i] ? `<div class="krfp p${rk(L[i])}"><a href="#/osoba/${L[i].u}" class="krfa">${avatar(L[i].u, i ? 64 : 84)}</a><b>${esc(pname(L[i].u))}</b><span>${L[i].sc} pkt</span><div class="krfs">${rk(L[i])}</div></div>` : '<div></div>').join('');
+    app.innerHTML = head + `<section class="krfin"><div class="krfh"><small>Sezon zakończony</small><h2>Końcowa tabela ${KR_END.slice(0, 4)}</h2></div>
+      ${L.length ? `<div class="krfpod">${podium}</div>
+      <div class="krft"><div class="krftr krfth"><span>#</span><span>Gracz</span><span>Punkty</span><span>Gry</span><span>Średnio</span><span>Rekord dnia</span></div>
+      ${L.map(x => `<div class="krftr ${x.u === S.user.id ? 'krme' : ''} ${rk(x) <= 3 ? 'm' + rk(x) : ''}"><span>${rk(x)}</span><a href="#/osoba/${x.u}">${avatar(x.u, 26)}<b>${esc(pname(x.u))}</b></a><span class="krfpt">${x.sc}</span><span>${x.g}</span><span>${Math.round(x.sc / x.g)}</span><span><em class="krfrec">${x.b}</em></span></div>`).join('')}</div>` : '<p class="muted">Brak wyników.</p>'}
+      </section>` + (me().is_admin ? `<section class="card kradm" id="krAdm"></section>` : '') + '</div>';
+    if(me().is_admin) krAdmin(K);
+    return;
+  }
   if(!D) main = `<div class="krcard"><b>Na dziś nie ma pytań</b><p>Zajrzyj jutro.</p></div>`;
   else if(!doneMine) main = `<div class="krcard"><b>Dzisiejsze nurkowanie</b><p>${D.questions.length} pytań · ${KR_T} sekund na każde · jedno podejście. Wpisz odpowiedź i wybierz z listy - im mniej osób oceniło album lub utwór, tym więcej punktów (10 / 40 / 70 / 100).</p>
     <button type="button" class="btn-p" id="krGo">${mine && (mine.answers || []).length ? 'Dokończ' : 'Zagraj'}</button></div>`;
@@ -7263,7 +7293,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v360'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v363'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
