@@ -6461,9 +6461,9 @@ async function awWinGraphic(c, ranking){
   g.font = `600 30px ${FONT}`; const moreLines = []; { let line = '';
     for(const [i, x] of more.entries()){ const piece = `${i + 4}. ${x.label}`; const tt = line ? line + '   ·   ' + piece : piece; if(g.measureText(tt).width > W - 200 && line){ moreLines.push(line); line = piece; } else line = tt; }
     if(line) moreLines.push(line); }
-  const blockH = (two.length ? 40 + s2 + 30 + 100 : 0) + (moreLines.length ? 30 + moreLines.length * 46 : 0);
+  const blockH = (two.length ? 44 + (s2 || 40) + 130 : 0) + (moreLines.length ? 70 + moreLines.length * 46 : 0);
   y = Math.max(y, y + Math.max(0, (H - 150 - y - blockH) / 2) * .6);
-  if(two.length){ g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(90, y, W - 180, 3); y += 44;
+  if(two.length){ g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(90, y, W - 180, 3); y += 44; let yEnd = y;
     two.forEach((x, i) => { const cx = 90 + colW * i + colW / 2;
       if(s2){ cov(i + 1, cx - s2 / 2, y, s2, 20); }
       const mx = s2 ? cx - s2 / 2 + 4 : cx, my = s2 ? y + 4 : y + 24;
@@ -6471,9 +6471,9 @@ async function awWinGraphic(c, ranking){
       g.fillStyle = '#16181c'; g.font = `800 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 2), mx, my + 1); g.textBaseline = 'alphabetic';
       let ty = y + (s2 || 40) + 48; g.fillStyle = '#fff';
       for(const l of wrap2(x.label, colW - 40, `800 34px ${FONT}`)){ g.font = `800 34px ${FONT}`; g.fillText(l, cx, ty); ty += 40; }
-      if(x.sub){ g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fit(x.sub, colW - 40, `600 26px ${FONT}`), cx, ty); } });
-    y += (s2 || 40) + 30 + 110; }
-  if(moreLines.length){ g.textAlign = 'center'; y += 10;
+      if(x.sub){ g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fit(x.sub, colW - 40, `600 26px ${FONT}`), cx, ty); ty += 34; } yEnd = Math.max(yEnd, ty); });
+    y = yEnd; }
+  if(moreLines.length){ g.textAlign = 'center'; y += 70;
     moreLines.forEach(l => { g.fillStyle = 'rgba(255,255,255,.78)'; g.font = `600 30px ${FONT}`; g.fillText(l, W / 2, y); y += 46; }); }
   g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 28px ${FONT}`; g.fillText('Nasze oceny', W / 2, H - 70); g.textAlign = 'left';
   let b; try { b = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e){ return toast('Nie udało się zrobić grafiki (okładki z innego serwera)', true); }
@@ -7421,7 +7421,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v382'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v383'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
