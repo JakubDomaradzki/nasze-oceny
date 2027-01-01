@@ -487,7 +487,9 @@ tr.cl:hover td{background:var(--soft)}
 .krftr .krfpt{color:#ffd34d;font-size:16px;font-weight:900}.krfth>span:nth-child(2){text-align:left}.krfth{background:none;padding-top:0;padding-bottom:2px}.krfth span{font-size:11px;font-weight:700;color:#8ea3c9!important;text-transform:uppercase;letter-spacing:.04em}
 .krftr.m1>span:first-child{color:#f5c542}.krftr.m2>span:first-child{color:#d6dbe2}.krftr.m3>span:first-child{color:#e0a072}.krftr.krme{background:rgba(255,211,77,.18);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45)}
 @media (max-width:560px){.krftr{grid-template-columns:28px minmax(0,1fr) 56px 38px;font-size:13px}.krftr>span:nth-child(5),.krftr>span:nth-child(6){display:none}}
-.krch{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.krch{font-size:1.08em;font-weight:800;background:linear-gradient(90deg,#0891b2,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+:root[data-theme=dark] .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}}
+.pname h1 .krch{font-size:inherit}
 .krbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;white-space:nowrap;align-self:center}
 .y26g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .y26t{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:178px;padding:22px 24px;border-radius:20px;color:var(--tt);cursor:default;box-shadow:var(--tsh);
@@ -7298,7 +7300,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v365'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v366'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
