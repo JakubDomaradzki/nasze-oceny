@@ -1534,7 +1534,7 @@ a.ps-row[href]:hover{background:var(--soft)}
 .tcschip:disabled,.tcspair button:disabled{cursor:default;opacity:1}
 .tcsj{display:inline-flex;align-items:center;gap:8px;min-width:0}.tcsj .flag{width:22px;height:auto;border-radius:3px;flex:none}.tcsnf{display:inline-block;width:22px;height:15px;border-radius:3px;background:rgba(255,255,255,.18);flex:none}
 .tcsj>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tcsj small{font-size:11px;opacity:.8}.tcsj b{font-size:13px;letter-spacing:.01em}
-.tcsko{display:grid;gap:6px}
+.tcsko{display:grid;gap:6px}.tcspair:has(.tcstie){grid-template-columns:1fr auto 1fr}.tcspair .tcstie{flex:none;padding:4px 8px!important;font-size:11px!important;font-weight:800;min-height:0;align-self:center;border-radius:999px!important}
 .tcspair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
 .tcspair button{min-width:0;overflow:hidden}.tcspair button:last-child{justify-content:flex-end;text-align:right}
 .tcspair i{font-style:normal;font-size:11px;font-weight:800;opacity:.6;flex:none}
@@ -6894,7 +6894,7 @@ const TCS = {byId:new Map(TCS_J.map(([n, f, l, c]) => [n, {n, f, l, c}])),
   lock:Date.parse('2026-12-29T16:30:00+01:00')};
 const TCS_GAP_J = [[1,'Domen','Prevc','SI'],[2,'Daniel','Tschofenig','AT'],[3,'Stephan','Embacher','AT'],[4,'Marius','Lindvik','NO'],[5,'Ren','Nikaido','JP'],[6,'Kacper','Tomasiak','PL'],[7,'Ryoyu','Kobayashi','JP'],[8,'Maximilian','Ortner','AT'],[9,'Jason','Colby','US'],[10,'Paweł','Wąsek','PL'],[11,'Valentin','Foubert','FR'],[12,'Clemens','Aigner','AT'],[13,'Halvor Egner','Granerud','NO'],[14,'Raffael','Zimmermann','AT'],[15,'Jan','Hörl','AT'],[16,'Władimir','Zografski','BG'],[17,'Yukiya','Sato','JP'],[18,'Rok','Masle','SI'],[19,'Gregor','Deschwanden','CH'],[20,'Karl','Geiger','DE'],[21,'Timi','Zajc','SI'],[22,'Johann Andre','Forfang','NO'],[23,'Anže','Lanišek','SI'],[24,'Tate','Frantz','US'],[25,'Kristoffer Eriksen','Sundal','NO'],[26,'Kevin','Bickner','US'],[27,'Antti','Aalto','FI'],[28,'Pius','Paschke','DE'],[29,'Andreas','Wellinger','DE'],[30,'Hektor','Kapustik','SK'],[31,'Rok','Oblak','SI'],[32,'Philipp','Raimund','DE'],[33,'Kaimar','Vagul','EE'],[34,'Henry','Loher','US'],[35,'Lasse','Deimel','DE'],[36,'Luca','Roth','DE'],[37,'Jakob','Steinberger','AT'],[38,'Jannik','Faisst','DE'],[39,'Remo','Imhof','CH'],[40,'Danił','Wasiljew','KZ'],[41,'Killian','Peier','CH'],[42,'Roman','Koudelka','CZ'],[43,'Artti','Aigro','EE'],[44,'Kasperi','Valto','FI'],[45,'Felix','Hoffmann','DE'],[46,'Sandro','Hauswirth','CH'],[47,'Maciej','Kot','PL'],[48,'Naoki','Nakamura','JP'],[49,'Adrian Thon','Gundersrud','NO'],[50,'Juri','Kesseli','CH']];
 // konkursy Turnieju - każdy ma własne numery startowe (z kwalifikacji) i pary KO 26-25, 27-24 …
-const tcsEv = (id, name, date, hill, J) => ({id, name, date, time:'15:15', hill, J, byId:new Map(J.map(([n, f, l, c]) => [n, {n, f, l, c}])), pairs:Array.from({length:25}, (_, i) => [26 + i, 25 - i]), lock:0});
+const tcsEv = (id, name, date, hill, J) => ({id, name, date, time:'16:30', hill, J, byId:new Map(J.map(([n, f, l, c]) => [n, {n, f, l, c}])), pairs:Array.from({length:25}, (_, i) => [26 + i, 25 - i]), lock:0});
 const TCS_EV = [tcsEv('tcs2627-obe', 'Oberstdorf', '29 grudnia', 'Schattenbergschanze HS137', TCS_J), tcsEv('tcs2627-gap', 'Garmisch-Partenkirchen', '1 stycznia', 'Große Olympiaschanze HS142', TCS_GAP_J)];
 const tcsJ = (n, right, M = TCS.byId) => { const j = M.get(+n); if(!j) return ''; const fl = j.c ? flagHtml(j.c) : '<span class="tcsnf"></span>', nm = `<span><small>${esc(j.f)}</small> <b>${esc(j.l.toUpperCase())}</b></span>`; return `<span class="tcsj">${right ? nm + fl : fl + nm}</span>`; };
 async function viewTCS(){
@@ -6934,7 +6934,7 @@ async function viewTCS(){
     for(let i = 0; i < 3; i++){ const n = +pd[i]; if(!n) continue; if(rp[i] === n) p += 5; else if(rp.includes(n)) p += 3; }
     if(R.bestPl && +a.bestPl === +R.bestPl) p += 2; if(R.plPlace && +a.plPlace === +R.plPlace) p += 3; return p; };
   const scoreEv = (o, R, O = CUR) => { if(!R || !((R.top || []).some(Boolean) || Object.keys(R.ko || {}).length)) return null; let p = 0; const rk = R.ko || {}, rt = (R.top || []).map(Number), tp = o.top || [];
-    for(const [x] of O.pairs) if(rk[x] && +(o.ko || {})[x] === +rk[x]) p++;
+    for(const [x] of O.pairs) if(rk[x] && (+rk[x] === -1 ? +(o.ko || {})[x] > 0 : +(o.ko || {})[x] === +rk[x])) p++; // -1 = remis w parze: punkt za każdy typ
     for(let i = 0; i < 10; i++){ const n = +tp[i]; if(!n) continue; if(rt[i] === n) p += 3; else if(rt.includes(n)) p += 1; } return p; };
   const groupHtml = () => {
     const U = new Map(); for(const x of ALL){ const u = U.get(x.user_id) || {}; u[x.event] = x.picks || {}; U.set(x.user_id, u); }
@@ -6951,8 +6951,8 @@ async function viewTCS(){
       if(E === CUR && !P[E.id] && !me().is_admin && Date.now() < E.lock) return `<section class="tcscard tcslockd"><h2>${flagHtml('DE')} ${E.name}</h2><p class="tcshint">Wyślij swoje typy na ten konkurs, a zobaczysz typy pozostałych.</p></section>`;
       return sec(`${flagHtml('DE')} ${E.name}`, `${E.date} - kliknij, żeby rozwinąć typy i punkty`, E.id, (o, R) => scoreEv(o, R, E), o => { const tp = o.top || [], ko = o.ko || {}, R = RES[E.id], rk = (R && R.ko) || {}, kn = E.pairs.filter(([x]) => ko[x]).length;
         return `<p><b>Top 10</b></p>${tp.filter(Boolean).length ? placeList(tp, R && (R.top || []).filter(Boolean).length ? R.top : null, fn) : '<p>-</p>'}
-          <p><b>Pojedynki KO</b></p>${kn ? `<div class="tcskv">${E.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], cls = rw ? (rw === w ? 'ok2' : 'no') : '';
-            const c = n => w === n ? (rw ? (rw === n ? 'w hit' : 'w miss') : 'w') : 'l';
+          <p><b>Pojedynki KO</b></p>${kn ? `<div class="tcskv">${E.pairs.map(([x, y]) => { const w = +ko[x]; if(!w) return ''; const rw = +rk[x], tie = rw === -1, cls = rw ? (tie || rw === w ? 'ok2' : 'no') : '';
+            const c = n => w === n ? (rw ? (tie || rw === n ? 'w hit' : 'w miss') : 'w') : 'l';
             return `<div class="tcskvr ${cls}"><span class="${c(x)}">${fn(x)}</span><small>vs</small><span class="${c(y)}">${fn(y)}</span></div>`; }).join('')}</div>` : '<p>-</p>'}`; }, fold); };
     const evs = TCS_EV.filter(E => E.lock), done = E => ((RES[E.id] || {}).top || []).some(Boolean);
     const tot = [...U.keys()].map(id => { const u = U.get(id); let v = 0, any = false;
@@ -6997,7 +6997,7 @@ async function viewTCS(){
         <h3>Pojedynki KO - 1. seria <em>${nKo()}/25</em></h3>
         <p class="tcshint">Kliknij skoczka, który wygra parę.${!resMode && Object.keys((RES[CUR.id] || {}).ko || {}).length ? ' Pary już rozstrzygnięte są zablokowane.' : ''}</p>
         <div class="tcsko">${O.pairs.map(([a, b]) => `${(() => { const dec = !resMode && +((RES[CUR.id] || {}).ko || {})[a], dd = dec ? 'disabled' : dis;
-          return `<div class="tcspair ${dec ? 'dec' : ''}" ${dec ? 'title="Para już rozstrzygnięta"' : ''}><button type="button" class="${+ko[a] === a ? 'on' : ''} ${dec === a ? 'won' : ''}" data-ko="${a}" data-v="${a}" ${dd}><i>${a}</i>${tcsJ(a, false, CUR.byId)}</button><span class="tcsvs">vs</span><button type="button" class="${+ko[a] === b ? 'on' : ''} ${dec === b ? 'won' : ''}" data-ko="${a}" data-v="${b}" ${dd}>${tcsJ(b, true, CUR.byId)}<i>${b}</i></button></div>`; })()}`).join('')}</div>
+          return `<div class="tcspair ${dec ? 'dec' : ''}" ${dec ? 'title="Para już rozstrzygnięta"' : ''}><button type="button" class="${+ko[a] === a ? 'on' : ''} ${dec === a || dec === -1 ? 'won' : ''}" data-ko="${a}" data-v="${a}" ${dd}><i>${a}</i>${tcsJ(a, false, CUR.byId)}</button>${resMode ? `<button type="button" class="tcstie ${+ko[a] === -1 ? 'on' : ''}" data-ko="${a}" data-v="-1" title="Remis - punkt dla obu typów">remis</button>` : '<span class="tcsvs">vs</span>'}<button type="button" class="${+ko[a] === b ? 'on' : ''} ${dec === b || dec === -1 ? 'won' : ''}" data-ko="${a}" data-v="${b}" ${dd}>${tcsJ(b, true, CUR.byId)}<i>${b}</i></button></div>`; })()}`).join('')}</div>
         <h3>Top 10 konkursu <em>${nTop()}/10</em></h3>
         <div class="tcstop">${Array.from({length:10}, (_, i) => `<label class="tcsrow"><b class="tcsm m${i + 1}">${i + 1}</b><select data-top="${i}" ${dis}>${optJ(CUR.J)(top[i], top.filter((x, k) => x && k !== i).map(Number))}</select></label>`).join('')}</div>
       </section>
@@ -7696,7 +7696,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v400'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v401'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -9242,4 +9242,3 @@ init();
 </script>
 </body>
 </html>
-
