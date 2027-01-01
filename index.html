@@ -3258,7 +3258,7 @@ function blindNote(){
 // rankingi 2026 ukryte do końca plebiscytu - zamiast danych rozmyte puste wiersze (prawdziwe dane nie trafiają na stronę)
 const spoilOn = y => +y === WRAP_YEAR && pollOpen();
 // Statystyki → Podsumowanie roku: album roku i Top 10 albumów wg średnich zablokowane do ogłoszenia wyników (zmień na null, żeby odblokować)
-const STATS_LOCK = 2026;
+const STATS_LOCK = null;
 const statLock = y => spoilOn(y) || +y === STATS_LOCK;
 function spoilBox(title, n = 6, msg = ''){
   const rows = Array.from({length:n}, (_, i) => `<div class="spr"><i>${i + 1}</i><span class="spc"></span><span class="spl"><s style="width:${72 - i * 5}%"></s><s style="width:${46 - i * 3}%"></s></span><span class="spq"></span></div>`).join('');
@@ -6035,8 +6035,8 @@ function viewYear26(){
   const mine = yR.filter(r => r.user_id === uid).length;
   // [ikona, tytuł, opis, duży, kolor1, kolor2, kolor3]
   const T = [
-    ['🗳️', 'Plebiscyt na album roku', `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
-    ['🏆', 'Nagrody grupy', awOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Zgłaszaj nominacje!' : pollOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Głosuj w każdej kategorii!' : 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne.', 'big', '#f5c400', '#8b5cf6'],
+    ['🗳️', 'Plebiscyt na album roku', pollOpen() ? `Wyślij swoją topkę płyt z ${Y}. Z głosów całej grupy powstanie oficjalny ranking roku.` : `Zakończony! Sprawdź wyniki - album i EP roku ${Y}.`, 'big', '#ffb020', '#ff5c8a', '#ff7a1a'],
+    ['🏆', 'Nagrody grupy', awOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Zgłaszaj nominacje!' : pollOpen() ? 'Piosenka roku, debiut, okładka, rozczarowanie roku i inne. Głosuj w każdej kategorii!' : 'Zakończone! Sprawdź zwycięzców we wszystkich kategoriach.', 'big', '#f5c400', '#8b5cf6'],
     ['📊', 'Nasz rok w liczbach', 'Wszystko, czego nie ma we Wrapped.', '', '#22d3ee', '#3b82f6'],
   ];
   // Gry na samej górze
@@ -6045,7 +6045,7 @@ function viewYear26(){
   const blindOn = false;
   const tile = ([ic, t, d, big, c1, c2, c3]) => { const poll = ic === '🗳️', aw = ic === '🏆', play = big === 'games' || poll || aw;
       return `<div class="y26t ${big === 'big' ? 'big' : ''} ${play ? 'go' : ''}" style="--c1:${c1};--c2:${c2}${c3 ? ';--c3:' + c3 : ''}" ${play ? `role="link" tabindex="0" data-go="${poll ? '#/plebiscyt' : aw ? '#/nagrody' : '#/rozrywka'}"` : 'aria-disabled="true"'}><span class="y26i" aria-hidden="true">${ic}</span>
-      <b>${t}</b><p>${d}</p>${poll ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}${aw && awOpen() ? `<div class="y26clk"><small>Zgłaszanie nominacji kończy się za</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</div>` : aw ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false, POLL_END, 'Głosowanie zakończone')}</div>` : ''}<span class="y26p">${play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
+      <b>${t}</b><p>${d}</p>${poll && pollOpen() ? `<div class="y26clk"><small>${pollOpen() ? 'Głosowanie kończy się za' : ''}</small>${pollClock(false)}</div>` : ''}${aw && awOpen() ? `<div class="y26clk"><small>Zgłaszanie nominacji kończy się za</small>${pollClock(false, AW_END, 'Zgłaszanie zakończone')}</div>` : aw && pollOpen() ? `<div class="y26clk"><small>Głosowanie kończy się za</small>${pollClock(false, POLL_END, 'Głosowanie zakończone')}</div>` : ''}<span class="y26p">${(poll || aw) && !pollOpen() && !awOpen() ? '🏆 Sprawdź wyniki' : play ? 'Wejdź' : '🔒 Wkrótce'}</span></div>`; };
   // plebiscyt i nagrody nad grami, reszta kafelków pod Wrapped
   app.innerHTML = `<div class="y26"><section class="y26h"><div class="y26n">${Y}</div><div class="y26s">Nasz rok w muzyce<br><span>${yAlb.length} ${pl(yAlb.length,'album','albumy','albumów')} z ${Y} · ${yR.length} ${pl(yR.length,'ocena','oceny','ocen')} · Twoich: ${mine}</span></div></section>
     <div class="y26g" style="margin-bottom:14px">${tile(T[0])}</div><div class="y26g" style="margin-bottom:14px">${tile(T[1])}</div>${gamesTile}${wrapTeaserHtml(true)}
@@ -7704,7 +7704,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v403'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v404'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
