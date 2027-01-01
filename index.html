@@ -6138,16 +6138,18 @@ async function viewPollResults(){
   if(route().page !== 'plebiscyt') return;
   if(r.error){ app.innerHTML = `<div class="card empty">${esc(errMsg(r.error))}</div>`; return; }
   const res = k => { const m = new Map(), B = r.data.filter(x => x.kind === k);
-    for(const b of B) (b.picks || []).map(Number).forEach((id, i) => { const o = m.get(id) || {id, pts:0, votes:0, first:0, best:99};
-      o.pts += POLL[k].pts[i] || 0; o.votes++; if(i === 0) o.first++; o.best = Math.min(o.best, i + 1); m.set(id, o); });
-    return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || b.votes - a.votes || b.first - a.first || a.best - b.best)}; };
+    for(const b of B) (b.picks || []).map(Number).forEach((id, i) => { const o = m.get(id) || {id, pts:0, votes:0, first:0, best:99, f:[]};
+      o.pts += POLL[k].pts[i] || 0; o.votes++; if(i === 0) o.first++; o.f[i] = (o.f[i] || 0) + 1; o.best = Math.min(o.best, i + 1); m.set(id, o); });
+    // remis punktów jak w nagrodach: wyżej płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (liczba głosów dopiero na końcu)
+    const byPlaces = (a, b) => { for(let i = 0; i < Math.max(a.f.length, b.f.length); i++){ const d = (b.f[i] || 0) - (a.f[i] || 0); if(d) return d; } return 0; };
+    return {n:B.length, L:[...m.values()].filter(o => S.albums.has(o.id)).sort((a, b) => b.pts - a.pts || byPlaces(a, b) || b.votes - a.votes)}; };
   const box = k => { const {n, L} = res(k);
     return `<section class="card"><div class="shead" style="margin:0 0 8px"><h2 style="margin:0">${POLL[k].name}</h2><span class="muted small">${n} ${pl(n, 'głos', 'głosy', 'głosów')}</span></div>
       ${L.length ? `<div class="list">${L.map((o, i) => { const a = S.albums.get(o.id);
         return `<a class="row" href="#/album/${a.id}"><span class="pollrk">${i + 1}</span>${coverHtml(a, 'c40')}<div class="meta"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>
           <div class="pollres"><b>${num(o.pts)} pkt</b><small>${o.votes} ${pl(o.votes, 'głos', 'głosy', 'głosów')}${o.first ? ` · ${o.first}× 1. miejsce` : ''}</small></div></a>`; }).join('')}</div>` : '<div class="empty">Brak wysłanych głosów.</div>'}</section>`; };
   app.innerHTML = `<a class="link small" href="#/plebiscyt">← Plebiscyt</a><h1>Wyniki plebiscytu ${Y}</h1>
-    <p class="sub">Widzisz tylko Ty. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą głosów, potem z większą liczbą pierwszych miejsc.</p>
+    <p class="sub">Widzisz tylko Ty. Liczą się wysłane głosy; przy równej liczbie punktów wyżej jest płyta z większą liczbą 1. miejsc, potem 2., 3. itd. (jak w nagrodach); liczba głosów liczy się dopiero, gdy wszystko inne jest równe.</p>
     <div class="pollg">${box('lp')}${box('ep')}</div>`;
 }
 /* ---------- Nagrody grupy: zgłaszanie propozycji (na razie tylko admin) ---------- */
@@ -7527,7 +7529,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v389'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v390'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
