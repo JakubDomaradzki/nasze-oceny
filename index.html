@@ -6505,34 +6505,33 @@ async function awTeaserGraphic(c, ranking){
   // siatka nominowanych
   const n = N.length;
   // kafelki z punktami (przy wielu miejscach - po 4 w rzędzie i niższe)
-  const pc = Math.min(ranking.length, ranking.length > 6 ? 5 : 3) || 1, tw = Math.min(290, Math.floor((W - 160 - 24 * (pc - 1)) / pc)), th = ranking.length > 6 ? 104 : 150, prow = Math.ceil(ranking.length / pc);
-  const titleH = 290;
+  const pc = Math.min(ranking.length, ranking.length > 6 ? 5 : 3) || 1, tw = Math.min(250, Math.floor((W - 160 - 24 * (pc - 1)) / pc)), th = ranking.length > 6 ? 84 : 96, prow = Math.ceil(ranking.length / pc);
+  const titleH = 230;
   // okładki zmniejszają się, żeby wszystko zmieściło się na grafice
-  const room = H - 150 - 110 - titleH - (60 + prow * (th + 22)) - 70;
+  const room = H - 150 - 110 - titleH - (60 + prow * (th + 16)) - 70;
   // liczba kolumn dobrana tak, żeby okładki były jak największe
   let cols = 1, cs = 0, gap = 40, rows = n, capH = 0;
   if(!cm) for(let k = 2; k <= 7; k++){ const gp = k >= 4 ? 26 : 40, cp = k >= 5 ? 58 : 76, rw = Math.ceil(n / k);
     const sz = Math.min(k === 2 ? 300 : 999, Math.floor((W - 160 - gp * (k - 1)) / k), Math.floor(room / rw) - cp - 24);
     if(sz > cs){ cs = sz; cols = k; gap = gp; rows = rw; capH = cp; } }
   const rowH = cm ? 0 : cs + capH + 24;
-  const ptsH = 60 + prow * (th + 22), nomH = 70 + (cm ? n * 64 : rows * rowH);
+  const ptsH = 60 + prow * (th + 16), nomH = 70 + (cm ? n * 64 : rows * rowH);
   let y = Math.max(110, (H - 120 - (titleH + ptsH + nomH + 40)) / 2);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillStyle = '#f5c400'; g.font = `800 34px ${FONT}`; g.fillText(`NAGRODY GRUPY ${WRAP_YEAR}`, W / 2, y + 34);
   let ts = 76; const T = c.n.toUpperCase(); g.font = `800 ${ts}px ${FONT}`; while(g.measureText(T).width > W - 160 && ts > 44){ ts -= 4; g.font = `800 ${ts}px ${FONT}`; }
   g.fillStyle = '#fff'; g.fillText(T, W / 2, y + 54 + ts);
-  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `600 34px ${FONT}`; g.fillText('Wyniki już wkrótce', W / 2, y + 54 + ts + 66);
   y += titleH;
   // punkty na miejscach
   g.fillStyle = '#f5c400'; g.font = `800 28px ${FONT}`; g.fillText('PUNKTY NA MIEJSCACH', W / 2, y); y += 36;
   const tint = ['#f5c400', '#c7ccd4', '#d08a4c'];
   ranking.forEach((o, i) => { const r0 = Math.floor(i / pc), inRow = Math.min(pc, ranking.length - r0 * pc), k = i - r0 * pc;
-    const x = (W - (inRow * tw + (inRow - 1) * 24)) / 2 + k * (tw + 24), ty = y + r0 * (th + 22), col = tint[i] || 'rgba(255,255,255,.35)';
-    g.fillStyle = i < 3 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,.05)'; rr(x, ty, tw, th, 24); g.fill();
-    g.strokeStyle = col; g.lineWidth = i < 3 ? 4 : 2; rr(x, ty, tw, th, 24); g.stroke();
-    g.fillStyle = i < 3 ? col : 'rgba(255,255,255,.7)'; g.font = `700 ${th < 120 ? 24 : 28}px ${FONT}`; g.fillText(`${i + 1}. miejsce`, x + tw / 2, ty + (th < 120 ? 38 : th < 150 ? 44 : 50));
-    g.fillStyle = '#fff'; g.font = `800 ${th < 120 ? 38 : th < 150 ? (i < 3 ? 48 : 42) : (i < 3 ? 58 : 50)}px ${FONT}`; g.fillText(`${o.pts} pkt`, x + tw / 2, ty + th - (th < 120 ? 24 : 32)); });
-  y += prow * (th + 22) + 60;
+    const x = (W - (inRow * tw + (inRow - 1) * 24)) / 2 + k * (tw + 24), ty = y + r0 * (th + 16), col = tint[i] || 'rgba(255,255,255,.35)';
+    g.fillStyle = i < 3 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,.05)'; rr(x, ty, tw, th, 20); g.fill();
+    g.strokeStyle = col; g.lineWidth = i < 3 ? 3 : 2; rr(x, ty, tw, th, 20); g.stroke();
+    g.fillStyle = i < 3 ? col : 'rgba(255,255,255,.7)'; g.font = `700 ${th < 90 ? 20 : 22}px ${FONT}`; g.fillText(`${i + 1}. miejsce`, x + tw / 2, ty + (th < 90 ? 30 : 33));
+    g.fillStyle = '#fff'; g.font = `800 ${th < 90 ? 32 : 38}px ${FONT}`; g.fillText(`${o.pts} pkt`, x + tw / 2, ty + th - (th < 90 ? 16 : 18)); });
+  y += prow * (th + 16) + 60;
   // nominowani
   g.fillStyle = '#f5c400'; g.font = `800 28px ${FONT}`; g.fillText('NOMINOWANI', W / 2, y); y += 40;
   if(cm){ N.forEach(x => { g.fillStyle = '#fff'; g.font = `700 32px ${FONT}`; g.fillText(fit('„' + String(x.label).replace(/^„|”$/g, '') + '”', W - 160, g.font), W / 2, y + 34); y += 64; }); }
@@ -7493,7 +7492,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v385'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.01 · v386'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
