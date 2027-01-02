@@ -1795,6 +1795,26 @@ a.ps-row[href]:hover{background:var(--soft)}
 :where(:root[data-look=c]) .segpill.mv{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){:where(:root[data-look=c]) .segpill.mv{transition:none}}
 :root[data-theme=dark] .segpill{background:#343a44!important}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .segpill{background:#343a44!important}}
+/* ===== Wygląd C: spójne kafelki, wyszukiwarka, kalendarz (admin) ===== */
+:root[data-look=c] .seg,:root[data-look=c] .seg.seg-xs{border:0!important;border-radius:999px!important;padding:3px!important;background:color-mix(in srgb,var(--text) 7%,transparent)!important;box-shadow:none!important}
+:root[data-look=c] .seg button,:root[data-look=c] .seg.seg-xs button{border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important}
+:root[data-look=c] .seg.seg-xs button{padding:4px 12px!important}
+:root[data-look=c] .pshare{border:0;border-radius:50%;background:var(--soft)}:root[data-look=c] .pshare:hover{color:var(--accent)}
+:root[data-look=c] .pshare-w{border-radius:999px}
+:root[data-look=c] .sbox{border-color:transparent;border-radius:999px;background:var(--soft);padding:0 10px 0 13px}
+:root[data-look=c] .sbox kbd{border:0;background:var(--card);border-radius:999px;padding:3px 7px}
+:root[data-look=c] .tile2{border:0;box-shadow:none;border-radius:20px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+:root[data-look=c] .tilebtn{flex-direction:row;gap:7px;width:auto;height:36px;padding:0 15px;border:0;border-radius:999px;background:var(--soft)}
+:root[data-look=c] .tilebtn svg{width:17px;height:17px}:root[data-look=c] .tilebtn small{font-size:13px;color:var(--text);font-weight:600}
+:root[data-look=c] .calmbar{gap:6px;padding-bottom:12px}
+:root[data-look=c] .calmbar button{display:inline-flex;align-items:baseline;gap:6px;min-width:0;padding:8px 14px 9px;border:0;border-radius:999px;background:var(--soft)}
+:root[data-look=c] .calmbar button:hover{transform:none;filter:brightness(1.1)}
+:root[data-look=c] .calmbar button.on{background:color-mix(in srgb,#3fa34d 22%,var(--soft))}
+:root[data-look=c] .calmbar i{left:14px;right:14px;bottom:4px;height:3px;border-radius:3px}:root[data-look=c] .calmbar i::after{border-radius:3px}
+:root[data-look=c] .calmh{border-bottom:1px solid color-mix(in srgb,var(--text) 22%,transparent);padding-bottom:10px;margin-bottom:0}
+:root[data-look=c] .calwk{border:0;border-radius:0;background:transparent;margin:0;border-bottom:1px solid var(--line)}
+:root[data-look=c] .calwk>summary{padding:14px 2px}:root[data-look=c] .calwk>.list{margin:0 0 10px}
+:root[data-look=c] .avgbox{border:0;box-shadow:none;border-radius:22px;background:color-mix(in srgb,var(--text) 5%,transparent)}
 .avcam{position:relative;display:inline-block;cursor:pointer;line-height:0}.avcam input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .avcam .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--card);border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .avcam:focus-within .cam{outline:2px solid var(--focus);outline-offset:2px}
@@ -7754,7 +7774,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.02 · v407'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.02 · v408'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
