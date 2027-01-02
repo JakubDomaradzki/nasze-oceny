@@ -1773,6 +1773,31 @@ a.ps-row[href]:hover{background:var(--soft)}
 :root[data-look=c] .list{background:transparent;border:0;border-radius:0;box-shadow:none}
 :root[data-look=c] .row{padding-left:2px;padding-right:2px}
 :root[data-look=c] .cover{border-radius:4px}
+
+/* ===== „Pigułki plus” (tylko z wyglądem C, czyli na razie admin) ===== */
+:where(:root[data-look=c]) button{border:0;border-radius:999px;background:var(--soft);padding:8px 16px;min-height:34px;line-height:1.3}
+:where(:root[data-look=c]) button:hover:not(:disabled){filter:brightness(1.08);border:0}
+:where(:root[data-look=c]) button.sm{min-height:30px;padding:5px 13px}
+:where(:root[data-look=c]) .btn-p{background:var(--accent);color:var(--accent-ink)}
+:where(:root[data-look=c]) .btn-d{background:color-mix(in srgb,var(--r) 14%,transparent);color:var(--r)}
+:where(:root[data-look=c]) .btn-d.armed{background:var(--r);color:#fff}
+:where(:root[data-look=c]) button.link{background:none;padding:0;min-height:0;border-radius:0}
+:where(:root[data-look=c]) select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center;padding:7px 34px 7px 15px;font-weight:600;min-height:34px;cursor:pointer}
+:where(:root[data-look=c]) input:not([type=checkbox]):not([type=radio]):not([type=range]),:where(:root[data-look=c]) textarea{border-color:transparent;border-radius:12px}
+:where(:root[data-look=c]) input:focus,:where(:root[data-look=c]) textarea:focus{border-color:var(--focus)}
+:where(:root[data-look=c]) input[type=file]{padding:6px;border-radius:999px;color:var(--muted);font-size:13px}
+:where(:root[data-look=c]) input[type=file]::file-selector-button{border:0;border-radius:999px;background:var(--card);color:var(--text);font-weight:600;padding:6px 14px;margin-right:10px;cursor:pointer}
+:where(:root[data-look=c]) .seg{position:relative;border:0;border-radius:999px;padding:3px;gap:2px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+:where(:root[data-look=c]) .seg button{position:relative;z-index:1;border-radius:999px!important;background:transparent!important;box-shadow:none!important;min-height:30px;padding:5px 15px}
+:where(:root[data-look=c]) .seg button.on{color:var(--text)}
+:where(:root[data-look=c]) .seg.seg-xs button{min-height:0;padding:3px 11px}
+:where(:root[data-look=c]) .segpill{position:absolute;top:3px;left:0;bottom:3px;border-radius:999px;background:var(--raise);box-shadow:0 1px 3px rgba(0,0,0,.18);z-index:0;pointer-events:none}
+:where(:root[data-look=c]) .segpill.mv{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){:where(:root[data-look=c]) .segpill.mv{transition:none}}
+:root[data-theme=dark] .segpill{background:#343a44!important}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .segpill{background:#343a44!important}}
+.avcam{position:relative;display:inline-block;cursor:pointer;line-height:0}.avcam input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.avcam .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--card);border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.avcam:focus-within .cam{outline:2px solid var(--focus);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2018,6 +2043,21 @@ function timeAgo(d){
 function segHtml(id, cur, opts = [['albums','Albumy'],['singles','Single']]){
   return `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
+// „pigułki plus”: przesuwany wskaźnik w przełącznikach .seg (tylko z wyglądem C)
+const SEGP = {};
+function segPill(el){
+  if(document.documentElement.dataset.look !== 'c') return;
+  const on = el.querySelector('button.on'); if(!on || !on.offsetWidth) return;
+  let p = el.querySelector(':scope>.segpill'); const fresh = !p;
+  if(fresh){ p = document.createElement('span'); p.className = 'segpill'; el.prepend(p);
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if(b && el.contains(b)) move(b, true); }); }
+  const move = (b, anim) => { const to = {x:b.offsetLeft, w:b.offsetWidth}; p.classList.toggle('mv', anim); p.style.width = to.w + 'px'; p.style.transform = `translateX(${to.x}px)`; if(el.id) SEGP[el.id] = to; };
+  const from = el.id && SEGP[el.id];
+  if(fresh && from){ p.style.width = from.w + 'px'; p.style.transform = `translateX(${from.x}px)`; requestAnimationFrame(() => requestAnimationFrame(() => move(on, true))); }
+  else move(on, false);
+}
+let segRaf = 0;
+new MutationObserver(() => { if(segRaf) return; segRaf = requestAnimationFrame(() => { segRaf = 0; document.querySelectorAll('.seg').forEach(segPill); }); }).observe(document.body, {childList:true, subtree:true});
 function bindSeg(id, fn){ const el = document.getElementById(id); if(el) el.querySelectorAll('button').forEach(b => b.onclick = () => fn(b.dataset.v)); }
 function toast(msg, bad){ let box = document.getElementById('toasts'); if(!box){ box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
   const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
@@ -7714,7 +7754,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.02 · v406'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.02 · v407'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
@@ -9160,8 +9200,9 @@ function viewAccount(){
       .map(([k, l, d]) => `<label class="ntf"><input type="checkbox" data-ntf="${k}" ${notifPrefs()[k] ? 'checked' : ''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
     <p class="note">Wyłączone rodzaje nie liczą się w dzwoneczku i nie pokazują się w Aktywności znajomych (np. bez „Zmian recenzji” nie zobaczysz, że ktoś zmienił komentarz). Polecenia albumów pokazują się zawsze. Ustawienie zapisuje się na tym urządzeniu.</p></div>
   <div class="card" style="margin-bottom:18px"><h2>Avatar</h2>
-    <div class="btns" style="gap:18px"><span id="avp">${avatar(S.user.id, 96)}</span>
-      <div class="form"><label>Wgraj zdjęcie<input type="file" id="avf" accept="image/*"></label>
+    <div class="btns" style="gap:18px">${me().is_admin ? `<label class="avcam" title="Zmień zdjęcie"><span id="avp">${avatar(S.user.id, 96)}</span><input type="file" id="avf" accept="image/*" aria-label="Zmień zdjęcie"><span class="cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2"/><circle cx="12" cy="13" r="3"/></svg></span></label>
+      <div class="form"><p class="muted small" style="margin:0">Kliknij aparat, żeby zmienić zdjęcie.</p>` : `<span id="avp">${avatar(S.user.id, 96)}</span>
+      <div class="form"><label>Wgraj zdjęcie<input type="file" id="avf" accept="image/*"></label>`}
       ${safeUrl(p.avatar_url) ? '<div><button class="btn-d" id="avdel">Usuń avatar</button></div>' : ''}<div id="avm"></div></div></div></div>
   <div class="card" style="margin-bottom:18px"><h2>Last.fm</h2>
     <form class="form" id="lff"><label>Nazwa użytkownika na Last.fm<input id="lfu" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. kuba_123" value="${esc(p.lastfm || '')}"></label>
