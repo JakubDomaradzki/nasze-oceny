@@ -488,7 +488,7 @@ tr.cl:hover td{background:var(--soft)}
 .krftr .krfpt{color:#ffd34d;font-size:16px;font-weight:900}.krfth>span:nth-child(2){text-align:left}.krfth{background:none;padding-top:0;padding-bottom:2px}.krfth span{font-size:11px;font-weight:700;color:#8ea3c9!important;text-transform:uppercase;letter-spacing:.04em}
 .krftr.m1>span:first-child{color:#f5c542}.krftr.m2>span:first-child{color:#d6dbe2}.krftr.m3>span:first-child{color:#e0a072}.krftr.krme{background:rgba(255,211,77,.18);box-shadow:inset 0 0 0 1px rgba(255,211,77,.45)}
 @media (max-width:560px){.krftr{grid-template-columns:28px minmax(0,1fr) 56px 38px;font-size:13px}.krftr>span:nth-child(5),.krftr>span:nth-child(6){display:none}}
-.krch{font-size:1.08em;font-weight:800;background:linear-gradient(90deg,#0891b2,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.krch{font-size:inherit;font-weight:800;background:linear-gradient(90deg,#0891b2,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 :root[data-theme=dark] .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .krch{background-image:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}}
 .pname h1 .krch{font-size:inherit}
 .krbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;white-space:nowrap;align-self:center}
@@ -1765,6 +1765,14 @@ a.ps-row[href]:hover{background:var(--soft)}
 .login{max-width:360px;margin:9vh auto 0}
 .login h1{text-align:center;margin-bottom:4px}
 .login .sub{text-align:center}
+
+/* ===== Wygląd „C - linie” (na razie tylko admin: data-look="c" na <html>) ===== */
+:root[data-look=c] .card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 0 8px}
+:root[data-look=c] .card>h2{font-size:20px;letter-spacing:-.4px}:root[data-look=c] .card>h2,:root[data-look=c] .card>.shead{padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--text) 22%,transparent)}
+:root[data-look=c] .card>.shead h2,:root[data-look=c] .card>.shead h1{font-size:20px;letter-spacing:-.4px;margin:0;border:0;padding:0}
+:root[data-look=c] .list{background:transparent;border:0;border-radius:0;box-shadow:none}
+:root[data-look=c] .row{padding-left:2px;padding-right:2px}
+:root[data-look=c] .cover{border-radius:4px}
 </style>
 </head>
 <body>
@@ -3047,6 +3055,8 @@ function route(){
 let lastPage = null;
 function render(){
   if(!S.user){ renderNav(); return viewLogin(); }
+  // nowy wygląd „C - linie”: na razie tylko dla admina (podgląd)
+  if(me().is_admin) document.documentElement.dataset.look = 'c'; else delete document.documentElement.dataset.look;
   const {page, arg, arg2} = route();
   // wejście w aktywność (dzwoneczek albo „Zobacz wszystko”) oznacza wszystko jako widziane - wszędzie i na każdym urządzeniu
   if(page === 'aktywnosc' && lastPage !== 'aktywnosc'){ S.actPrev = S.prevSeen; markSeen(); }
@@ -7704,7 +7714,7 @@ function blindGame(){
 }
 /* ---------- WRAPPED (podgląd - na razie tylko dla admina) ---------- */
 const wrapPreview = () => !!me().is_admin;
-const APP_VERSION = '01.01 · v404'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
+const APP_VERSION = '01.02 · v406'; // podbijane przy każdej zmianie - widać w Ustawieniach konta, czy telefon ma nową wersję
 const MONTHS_FULL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 // data premiery: z bazy (update9.sql), a jak jej nie ma - raz z Deezera i zapis do bazy (albo do pamięci przeglądarki)
 function relCache(){ try { return JSON.parse(localStorage.getItem('oceny_rel') || '{}'); } catch(e){ return {}; } }
